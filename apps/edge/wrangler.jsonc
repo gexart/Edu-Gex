@@ -1,0 +1,301 @@
+// EduGex request-path Worker: SPA assets + Hono API + Durable Objects.
+// IDs marked REPLACE_ are created by `pnpm cf:provision` (docs/DEPLOY.md) and are not secrets.
+// The domain appears only in ROOT_DOMAIN and the `routes` patterns below.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "edugex-edge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "upload_source_maps": true,
+  "limits": { "cpu_ms": 30000 },
+
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/auth/*", "/ws/*", "/webhooks/*", "/files/*"],
+  },
+
+  "vars": {
+    "ENVIRONMENT": "development",
+    "ROOT_DOMAIN": "edugex.com",
+    "PORTAL_DOMAIN": "",
+    "DEV_SCHOOL_SLUG": "demo",
+    "MESSAGING_MODE": "log",
+  },
+
+  "hyperdrive": [
+    // Tenant data: created with --caching-disabled (ADR-database, Amendment 2).
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_HYPERDRIVE_ID",
+      "localConnectionString": "postgres://edugex_api:edugex_api@localhost:5432/edugex",
+    },
+    // Replica, caching ON: only via cachedReference() (docs/CACHED-QUERIES.md).
+    {
+      "binding": "HYPERDRIVE_CACHED",
+      "id": "REPLACE_HYPERDRIVE_CACHED_ID",
+      "localConnectionString": "postgres://edugex_api:edugex_api@localhost:5432/edugex",
+    },
+  ],
+  "kv_namespaces": [{ "binding": "KV", "id": "REPLACE_KV_ID" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "edugex-files-dev" }],
+  "d1_databases": [
+    {
+      "binding": "PLATFORM_DB",
+      "database_name": "edugex-platform-dev",
+      "database_id": "REPLACE_D1_ID",
+      "migrations_dir": "d1",
+    },
+  ],
+  "analytics_engine_datasets": [{ "binding": "METRICS", "dataset": "edugex_metrics_dev" }],
+
+  "queues": {
+    "producers": [
+      { "binding": "Q_IMPORT", "queue": "edugex-import-dev" },
+      { "binding": "Q_PDF", "queue": "edugex-pdf-dev" },
+      { "binding": "Q_NOTIFY_FANOUT", "queue": "edugex-notify-fanout-dev" },
+      { "binding": "Q_SEND_URGENT", "queue": "edugex-send-urgent-dev" },
+      { "binding": "Q_SEND_BULK", "queue": "edugex-send-bulk-dev" },
+      { "binding": "Q_READMODEL", "queue": "edugex-readmodel-dev" },
+      { "binding": "Q_PAYMENTS", "queue": "edugex-payments-dev" },
+      { "binding": "Q_ARCHIVE", "queue": "edugex-archive-dev" },
+    ],
+  },
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "RATE_LIMITER", "class_name": "RateLimiter" },
+      { "name": "TENANT_BUDGET", "class_name": "TenantBudget" },
+      { "name": "JOB_PROGRESS", "class_name": "JobProgress" },
+      { "name": "REALTIME", "class_name": "RealtimeRoom" },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RateLimiter", "TenantBudget", "JobProgress", "RealtimeRoom"],
+    },
+  ],
+
+  "workflows": [
+    {
+      "name": "edugex-import-dev",
+      "binding": "WF_IMPORT",
+      "class_name": "ImportWorkflow",
+      "script_name": "edugex-jobs",
+    },
+    {
+      "name": "edugex-report-cards-dev",
+      "binding": "WF_REPORT_CARDS",
+      "class_name": "ReportCardWorkflow",
+      "script_name": "edugex-jobs",
+    },
+    {
+      "name": "edugex-result-publish-dev",
+      "binding": "WF_RESULT_PUBLISH",
+      "class_name": "ResultPublishWorkflow",
+      "script_name": "edugex-jobs",
+    },
+    {
+      "name": "edugex-promotion-dev",
+      "binding": "WF_PROMOTION",
+      "class_name": "PromotionWorkflow",
+      "script_name": "edugex-jobs",
+    },
+    {
+      "name": "edugex-payroll-dev",
+      "binding": "WF_PAYROLL",
+      "class_name": "PayrollWorkflow",
+      "script_name": "edugex-jobs",
+    },
+    {
+      "name": "edugex-onboarding-dev",
+      "binding": "WF_ONBOARDING",
+      "class_name": "OnboardingWorkflow",
+      "script_name": "edugex-jobs",
+    },
+  ],
+
+  "env": {
+    "staging": {
+      "name": "edugex-edge-staging",
+      "routes": [
+        { "pattern": "staging-app.edugex.com", "custom_domain": true },
+        { "pattern": "staging-admin.edugex.com", "custom_domain": true },
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "ROOT_DOMAIN": "edugex.com",
+        "PORTAL_DOMAIN": "",
+        "DEV_SCHOOL_SLUG": "demo",
+        "MESSAGING_MODE": "sandbox",
+      },
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "REPLACE_STAGING_HYPERDRIVE_ID" },
+        { "binding": "HYPERDRIVE_CACHED", "id": "REPLACE_STAGING_HYPERDRIVE_CACHED_ID" },
+      ],
+      "kv_namespaces": [{ "binding": "KV", "id": "REPLACE_STAGING_KV_ID" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "edugex-files-staging" }],
+      "d1_databases": [
+        {
+          "binding": "PLATFORM_DB",
+          "database_name": "edugex-platform-staging",
+          "database_id": "REPLACE_STAGING_D1_ID",
+          "migrations_dir": "d1",
+        },
+      ],
+      "analytics_engine_datasets": [{ "binding": "METRICS", "dataset": "edugex_metrics_staging" }],
+      "queues": {
+        "producers": [
+          { "binding": "Q_IMPORT", "queue": "edugex-import-staging" },
+          { "binding": "Q_PDF", "queue": "edugex-pdf-staging" },
+          { "binding": "Q_NOTIFY_FANOUT", "queue": "edugex-notify-fanout-staging" },
+          { "binding": "Q_SEND_URGENT", "queue": "edugex-send-urgent-staging" },
+          { "binding": "Q_SEND_BULK", "queue": "edugex-send-bulk-staging" },
+          { "binding": "Q_READMODEL", "queue": "edugex-readmodel-staging" },
+          { "binding": "Q_PAYMENTS", "queue": "edugex-payments-staging" },
+          { "binding": "Q_ARCHIVE", "queue": "edugex-archive-staging" },
+        ],
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "RATE_LIMITER", "class_name": "RateLimiter" },
+          { "name": "TENANT_BUDGET", "class_name": "TenantBudget" },
+          { "name": "JOB_PROGRESS", "class_name": "JobProgress" },
+          { "name": "REALTIME", "class_name": "RealtimeRoom" },
+        ],
+      },
+      "workflows": [
+        {
+          "name": "edugex-import-staging",
+          "binding": "WF_IMPORT",
+          "class_name": "ImportWorkflow",
+          "script_name": "edugex-jobs-staging",
+        },
+        {
+          "name": "edugex-report-cards-staging",
+          "binding": "WF_REPORT_CARDS",
+          "class_name": "ReportCardWorkflow",
+          "script_name": "edugex-jobs-staging",
+        },
+        {
+          "name": "edugex-result-publish-staging",
+          "binding": "WF_RESULT_PUBLISH",
+          "class_name": "ResultPublishWorkflow",
+          "script_name": "edugex-jobs-staging",
+        },
+        {
+          "name": "edugex-promotion-staging",
+          "binding": "WF_PROMOTION",
+          "class_name": "PromotionWorkflow",
+          "script_name": "edugex-jobs-staging",
+        },
+        {
+          "name": "edugex-payroll-staging",
+          "binding": "WF_PAYROLL",
+          "class_name": "PayrollWorkflow",
+          "script_name": "edugex-jobs-staging",
+        },
+        {
+          "name": "edugex-onboarding-staging",
+          "binding": "WF_ONBOARDING",
+          "class_name": "OnboardingWorkflow",
+          "script_name": "edugex-jobs-staging",
+        },
+      ],
+    },
+    "production": {
+      "name": "edugex-edge-production",
+      "routes": [
+        { "pattern": "app.edugex.com", "custom_domain": true },
+        { "pattern": "api.edugex.com", "custom_domain": true },
+        { "pattern": "admin.edugex.com", "custom_domain": true },
+        { "pattern": "*.edugex.com/*", "zone_name": "edugex.com" },
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "ROOT_DOMAIN": "edugex.com",
+        "PORTAL_DOMAIN": "",
+        "DEV_SCHOOL_SLUG": "",
+        "MESSAGING_MODE": "live",
+      },
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "REPLACE_PROD_HYPERDRIVE_ID" },
+        { "binding": "HYPERDRIVE_CACHED", "id": "REPLACE_PROD_HYPERDRIVE_CACHED_ID" },
+      ],
+      "kv_namespaces": [{ "binding": "KV", "id": "REPLACE_PROD_KV_ID" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "edugex-files" }],
+      "d1_databases": [
+        {
+          "binding": "PLATFORM_DB",
+          "database_name": "edugex-platform",
+          "database_id": "REPLACE_PROD_D1_ID",
+          "migrations_dir": "d1",
+        },
+      ],
+      "analytics_engine_datasets": [{ "binding": "METRICS", "dataset": "edugex_metrics" }],
+      "queues": {
+        "producers": [
+          { "binding": "Q_IMPORT", "queue": "edugex-import" },
+          { "binding": "Q_PDF", "queue": "edugex-pdf" },
+          { "binding": "Q_NOTIFY_FANOUT", "queue": "edugex-notify-fanout" },
+          { "binding": "Q_SEND_URGENT", "queue": "edugex-send-urgent" },
+          { "binding": "Q_SEND_BULK", "queue": "edugex-send-bulk" },
+          { "binding": "Q_READMODEL", "queue": "edugex-readmodel" },
+          { "binding": "Q_PAYMENTS", "queue": "edugex-payments" },
+          { "binding": "Q_ARCHIVE", "queue": "edugex-archive" },
+        ],
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "RATE_LIMITER", "class_name": "RateLimiter" },
+          { "name": "TENANT_BUDGET", "class_name": "TenantBudget" },
+          { "name": "JOB_PROGRESS", "class_name": "JobProgress" },
+          { "name": "REALTIME", "class_name": "RealtimeRoom" },
+        ],
+      },
+      "workflows": [
+        {
+          "name": "edugex-import",
+          "binding": "WF_IMPORT",
+          "class_name": "ImportWorkflow",
+          "script_name": "edugex-jobs-production",
+        },
+        {
+          "name": "edugex-report-cards",
+          "binding": "WF_REPORT_CARDS",
+          "class_name": "ReportCardWorkflow",
+          "script_name": "edugex-jobs-production",
+        },
+        {
+          "name": "edugex-result-publish",
+          "binding": "WF_RESULT_PUBLISH",
+          "class_name": "ResultPublishWorkflow",
+          "script_name": "edugex-jobs-production",
+        },
+        {
+          "name": "edugex-promotion",
+          "binding": "WF_PROMOTION",
+          "class_name": "PromotionWorkflow",
+          "script_name": "edugex-jobs-production",
+        },
+        {
+          "name": "edugex-payroll",
+          "binding": "WF_PAYROLL",
+          "class_name": "PayrollWorkflow",
+          "script_name": "edugex-jobs-production",
+        },
+        {
+          "name": "edugex-onboarding",
+          "binding": "WF_ONBOARDING",
+          "class_name": "OnboardingWorkflow",
+          "script_name": "edugex-jobs-production",
+        },
+      ],
+    },
+  },
+}

@@ -228,6 +228,9 @@ export const authTwoFactor = pgTable('auth_two_factor', {
   userId: text('user_id').notNull(),
   secret: text('secret').notNull(),
   backupCodes: text('backup_codes').notNull(),
+  verified: boolean('verified').default(true),
+  failedVerificationCount: integer('failed_verification_count').default(0),
+  lockedUntil: ts('locked_until'),
 });
 
 // --- RBAC ---

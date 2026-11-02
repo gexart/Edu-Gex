@@ -6,6 +6,7 @@ import globals from 'globals';
 export default tseslint.config(
   {
     ignores: [
+      '**/worker-configuration.d.ts',
       '**/dist/**',
       '**/.wrangler/**',
       '**/node_modules/**',
@@ -52,6 +53,10 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: ['**/test/**/*.ts', '**/*.test.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },
   {
     files: ['apps/web/**/*.tsx', 'packages/ui/**/*.tsx'],

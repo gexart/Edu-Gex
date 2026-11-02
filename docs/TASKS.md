@@ -5,17 +5,17 @@ Legend: `[ ]` todo · `[~]` in progress / partial (see note) · `[x]` done (test
 ## Phase 1: Foundation
 
 - [x] T1.1 Monorepo scaffold, TypeScript strict, ESLint, Prettier, Husky, conventional commits
-- [ ] T1.2 Wrangler configs and bindings for dev/staging/prod; domain from a single config value
+- [x] T1.2 Wrangler configs and bindings for dev/staging/prod; domain from a single config value _(configs for dev/staging/prod validated by wrangler dry-run; resource IDs are placeholders until provisioning (BLOCKERS))_
 - [x] T1.3 Drizzle schema foundation + migrations, RLS with transaction-local tenant context, partition helpers
 - [x] T1.4 Tenant-scoped data-access layer; tenant-isolation and pooled-connection leak tests
-- [ ] T1.5 Better Auth: credentials, parent OTP, sessions, password reset, admin 2FA, devices, Turnstile
-- [ ] T1.6 RBAC engine: roles, permissions, custom roles, KV permission cache, route and UI guards
-- [ ] T1.7 Immutable audit log + viewer
+- [~] T1.5 Better Auth: credentials, parent OTP, sessions, password reset, admin 2FA, devices, Turnstile _(backend tested: password, phone OTP, sessions/devices, reset, TOTP plugin, Turnstile on auth; 2FA enrolment UI pending (T1.9))_
+- [~] T1.6 RBAC engine: roles, permissions, custom roles, KV permission cache, route and UI guards _(engine, custom roles, overrides, KV cache, route guards tested; UI guards pending (T1.9))_
+- [~] T1.7 Immutable audit log + viewer _(append-only log + API viewer tested; UI pending)_
 - [ ] T1.8 Design system (Gexart style)
 - [ ] T1.9 App shell: role-aware nav, branded login, per-school branding, i18n scaffolding
-- [ ] T1.10 Queue framework: typed messages, chunking, idempotency, retry/DLQ, job progress + UI
-- [ ] T1.11 Caching layer (KV + Cache API) with invalidation
-- [ ] T1.12 Tenant and settings module
+- [~] T1.10 Queue framework: typed messages, chunking, idempotency, retry/DLQ, job progress + UI _(envelopes, chunking, idempotent claims, retry/DLQ bookkeeping, job API tested; consumers pending)_
+- [~] T1.11 Caching layer (KV + Cache API) with invalidation _(versioned KV cache + invalidation done; Cache API layer with result publishing)_
+- [~] T1.12 Tenant and settings module _(API done and tested; UI pending)_
 - [ ] T1.13 Seed script (default 2,000 students; flag for 50,000), users for all 20 roles
 - [ ] T1.14 CI/CD to Cloudflare with previews, staging, production, rollback guide
 

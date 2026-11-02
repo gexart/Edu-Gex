@@ -323,7 +323,10 @@ create table auth_two_factor (
   id text primary key,
   user_id text not null references auth_user(id) on delete cascade,
   secret text not null,
-  backup_codes text not null
+  backup_codes text not null,
+  verified boolean default true,
+  failed_verification_count int default 0,
+  locked_until timestamptz
 );
 create index auth_two_factor_user on auth_two_factor (user_id);
 
