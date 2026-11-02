@@ -4,10 +4,10 @@ Legend: `[ ]` todo · `[~]` in progress / partial (see note) · `[x]` done (test
 
 ## Phase 1: Foundation
 
-- [ ] T1.1 Monorepo scaffold, TypeScript strict, ESLint, Prettier, Husky, conventional commits
+- [x] T1.1 Monorepo scaffold, TypeScript strict, ESLint, Prettier, Husky, conventional commits
 - [ ] T1.2 Wrangler configs and bindings for dev/staging/prod; domain from a single config value
-- [ ] T1.3 Drizzle schema foundation + migrations, RLS with transaction-local tenant context, partition helpers
-- [ ] T1.4 Tenant-scoped data-access layer; tenant-isolation and pooled-connection leak tests
+- [x] T1.3 Drizzle schema foundation + migrations, RLS with transaction-local tenant context, partition helpers
+- [x] T1.4 Tenant-scoped data-access layer; tenant-isolation and pooled-connection leak tests
 - [ ] T1.5 Better Auth: credentials, parent OTP, sessions, password reset, admin 2FA, devices, Turnstile
 - [ ] T1.6 RBAC engine: roles, permissions, custom roles, KV permission cache, route and UI guards
 - [ ] T1.7 Immutable audit log + viewer

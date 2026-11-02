@@ -5,7 +5,7 @@
 
 ## Decision
 
-**Drizzle ORM** with the `postgres` (postgres.js) driver over Hyperdrive. Migrations are generated with `drizzle-kit` and augmented by hand-written SQL files for partitioning, RLS policies, triggers and functions.
+**Drizzle ORM** with the `postgres` (postgres.js) driver over Hyperdrive. **Migrations are hand-written SQL** (`packages/db/migrations`), because drizzle-kit cannot express partitioned tables, RLS policies, roles or triggers. The Drizzle TypeScript schema mirrors the SQL, and `schema-drift.test.ts` fails CI if any Drizzle column is missing or differs in nullability from the migrated database. _(Amended during Phase 1.)_
 
 ## Why
 
@@ -17,7 +17,7 @@
 
 - All queries go through `packages/db/scoped.ts`, which injects `school_id` and wraps a transaction with `set_config`. A custom ESLint rule bans importing the raw client elsewhere.
 - `OFFSET` is banned (lint), and list endpoints must use the keyset helper.
-- Migrations run in CI against an ephemeral Postgres (Docker service) and against a Neon/Supabase branch per PR preview.
+- Migrations run in CI against PGlite (real Postgres in WASM) in the unit tests, and against the staging Supabase database on deploy.
 - Migrations are forward-only with an explicit "expand → migrate → contract" pattern for zero-downtime deploys.
 
 ## Alternatives
