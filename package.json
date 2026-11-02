@@ -16,7 +16,9 @@
     "format:check": "prettier --check .",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "seed": "pnpm --filter @edugex/seed start",
-    "prepare": "husky"
+    "prepare": "husky",
+    "cf:provision": "node tools/scripts/cf-provision.mjs",
+    "ledger": "node tools/scripts/ledger.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",

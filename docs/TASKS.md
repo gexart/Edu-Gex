@@ -17,7 +17,7 @@ Legend: `[ ]` todo · `[~]` in progress / partial (see note) · `[x]` done (test
 - [~] T1.11 Caching layer (KV + Cache API) with invalidation _(versioned KV cache + invalidation done; Cache API layer with result publishing)_
 - [x] T1.12 Tenant and settings module _(API + UI for profile, modules, branches, years/terms, classes/sections, subjects, grading, holidays, houses, number series)_
 - [ ] T1.13 Seed script (default 2,000 students; flag for 50,000), users for all 20 roles
-- [ ] T1.14 CI/CD to Cloudflare with previews, staging, production, rollback guide
+- [~] T1.14 CI/CD to Cloudflare with previews, staging, production, rollback guide _(ci/preview/deploy workflows, gradual rollout, provisioning script, DEPLOY.md + rollback guide written; not yet executed: needs GitHub repo + Cloudflare/Supabase accounts (BLOCKERS))_
 
 ## Phase 2: People & Academics
 

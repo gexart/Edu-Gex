@@ -1,0 +1,88 @@
+name: Deploy
+
+# main → staging automatically. Production: manual dispatch (or a v* tag), gated by the
+# "production" GitHub environment (required reviewers), rolled out gradually 10% → 100%.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: staging or production
+        required: true
+        default: staging
+        type: choice
+        options: [staging, production]
+
+concurrency:
+  group: deploy-${{ github.event.inputs.target || (startsWith(github.ref, 'refs/tags/v') && 'production') || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: ${{ github.event.inputs.target || (startsWith(github.ref, 'refs/tags/v') && 'production') || 'staging' }}
+    env:
+      TARGET: ${{ github.event.inputs.target || (startsWith(github.ref, 'refs/tags/v') && 'production') || 'staging' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm lint && pnpm test
+
+      # Migrations are forward-only and backward compatible (expand → migrate → contract),
+      # so they run before the new code ships and the old code keeps working meanwhile.
+      - name: Database migrations
+        env:
+          DATABASE_URL_ADMIN: ${{ secrets.DATABASE_URL_ADMIN }}
+        run: pnpm --filter @edugex/db migrate
+
+      - name: D1 platform migrations
+        working-directory: apps/edge
+        run: pnpm exec wrangler d1 migrations apply PLATFORM_DB --remote --env "$TARGET"
+
+      - run: pnpm --filter @edugex/web build
+
+      # The jobs Worker first: it hosts the Workflow classes the edge Worker binds to.
+      - name: Deploy jobs Worker
+        working-directory: apps/jobs
+        run: pnpm exec wrangler deploy --env "$TARGET" --message "${{ github.sha }}"
+
+      - name: Deploy edge Worker (staging, all traffic)
+        if: env.TARGET == 'staging'
+        working-directory: apps/edge
+        run: pnpm exec wrangler deploy --env staging --message "${{ github.sha }}"
+
+      - name: Gradual production rollout (10% → smoke → 100%)
+        if: env.TARGET == 'production'
+        working-directory: apps/edge
+        run: |
+          out=$(pnpm exec wrangler versions upload --env production --tag "${GITHUB_SHA::12}" --message "${{ github.sha }}" 2>&1)
+          echo "$out"
+          new=$(echo "$out" | grep -oE 'Version ID: [0-9a-f-]+' | awk '{print $3}')
+          cur=$(pnpm exec wrangler deployments status --env production --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.versions[0].version_id)})")
+          pnpm exec wrangler versions deploy "$new@10%" "$cur@90%" --env production --yes --message "canary ${GITHUB_SHA::12}"
+          echo "NEW_VERSION=$new" >> "$GITHUB_ENV"
+
+      - name: Smoke test
+        run: |
+          host=$([ "$TARGET" = production ] && echo app.edugex.com || echo staging-app.edugex.com)
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://$host/api/health")
+            [ "$code" = 200 ] && exit 0
+            sleep 10
+          done
+          echo "health check failed"; exit 1
+
+      - name: Promote to 100%
+        if: env.TARGET == 'production'
+        working-directory: apps/edge
+        run: pnpm exec wrangler versions deploy "$NEW_VERSION@100%" --env production --yes --message "promote ${GITHUB_SHA::12}"
