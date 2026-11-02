@@ -7,3 +7,4 @@ export * as schema from './schema';
 export { MIGRATIONS, runMigrations } from './migrate';
 export * from './jobs';
 export * from './provision';
+export * from './outbox';

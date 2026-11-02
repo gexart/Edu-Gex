@@ -1,5 +1,5 @@
 /** Ordered list of migrations. Each runner (Node CLI, PGlite tests) reads the SQL itself. */
-export const MIGRATIONS = ['0001_core.sql'] as const;
+export const MIGRATIONS = ['0001_core.sql', '0002_partition_admin.sql'] as const;
 
 export interface SqlExec {
   exec(sql: string): Promise<void>;
