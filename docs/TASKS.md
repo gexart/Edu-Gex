@@ -16,7 +16,7 @@ Legend: `[ ]` todo · `[~]` in progress / partial (see note) · `[x]` done (test
 - [x] T1.10 Queue framework: typed messages, chunking, idempotency, retry/DLQ, job progress + UI _(typed envelopes, chunking, idempotent claim/complete in one txn, backoff retry, DLQ to partial, outbox relay, job API + progress UI; tested)_
 - [~] T1.11 Caching layer (KV + Cache API) with invalidation _(versioned KV cache + invalidation done; Cache API layer with result publishing)_
 - [x] T1.12 Tenant and settings module _(API + UI for profile, modules, branches, years/terms, classes/sections, subjects, grading, holidays, houses, number series)_
-- [ ] T1.13 Seed script (default 2,000 students; flag for 50,000), users for all 20 roles
+- [x] T1.13 Seed script (default 2,000 students; flag for 50,000), users for all 20 roles _(deterministic seeder, default 2,000 students, --students 50000 tested (50k in 26.5 s on PGlite), 20 role accounts; modules plug in seed steps)_
 - [~] T1.14 CI/CD to Cloudflare with previews, staging, production, rollback guide _(ci/preview/deploy workflows, gradual rollout, provisioning script, DEPLOY.md + rollback guide written; not yet executed: needs GitHub repo + Cloudflare/Supabase accounts (BLOCKERS))_
 
 ## Phase 2: People & Academics
