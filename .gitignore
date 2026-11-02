@@ -10,3 +10,4 @@ playwright-report
 test-results
 .pglite
 apps/web/dist
+.claude/

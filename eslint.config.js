@@ -6,6 +6,7 @@ import globals from 'globals';
 export default tseslint.config(
   {
     ignores: [
+      '.claude/**',
       '**/worker-configuration.d.ts',
       '**/dist/**',
       '**/.wrangler/**',

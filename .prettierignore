@@ -3,3 +3,4 @@ pnpm-lock.yaml
 **/.wrangler
 **/migrations/meta
 load/k6/results
+.claude
