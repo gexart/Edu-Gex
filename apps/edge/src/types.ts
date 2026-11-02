@@ -49,6 +49,8 @@ export interface Deps {
   };
   now: () => Date;
   devSchoolSlug?: string;
+  /** Values safe to send to browsers. */
+  publicConfig: { turnstileSiteKey?: string };
   /** Background work that must finish after the response (ctx.waitUntil). */
   defer: (p: Promise<unknown>) => void;
   enqueue: (q: QueueName, body: unknown) => Promise<void>;

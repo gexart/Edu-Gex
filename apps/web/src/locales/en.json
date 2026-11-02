@@ -1,0 +1,53 @@
+{
+  "app": { "tagline": "One platform for your whole school", "byline": "by Gexart" },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "email": "Email or username",
+    "password": "Password",
+    "forgot": "Forgot password?",
+    "staff": "Staff",
+    "parent": "Parent / Student",
+    "phone": "Mobile number",
+    "sendOtp": "Send OTP",
+    "otp": "6-digit code",
+    "verify": "Verify and sign in",
+    "otpSent": "We sent a code to {{phone}}",
+    "welcome": "Welcome back",
+    "welcomeSub": "Sign in to continue to {{school}}",
+    "twoFactorTitle": "Two-step verification",
+    "twoFactorHint": "Enter the code from your authenticator app"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "students": "Students",
+    "staff": "Staff",
+    "academics": "Academics",
+    "attendance": "Attendance",
+    "exams": "Exams",
+    "fees": "Fees",
+    "communication": "Communication",
+    "operations": "Operations",
+    "reports": "Reports",
+    "settings": "Settings",
+    "admin": "Administration",
+    "search": "Search",
+    "account": "My account"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "export": "Export CSV",
+    "search": "Search…",
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "confirmDelete": "Delete this record?",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "theme": "Theme",
+    "language": "Language"
+  }
+}

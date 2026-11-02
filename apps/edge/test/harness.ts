@@ -87,6 +87,7 @@ export async function createHarness(): Promise<Harness> {
       },
       now: () => now.value,
       devSchoolSlug: undefined,
+      publicConfig: {},
       defer: (p) => {
         deferred.push(p);
       },

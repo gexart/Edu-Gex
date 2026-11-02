@@ -70,6 +70,7 @@ const app = createApp((c) => {
     },
     now: () => new Date(),
     devSchoolSlug: env.DEV_SCHOOL_SLUG || undefined,
+    publicConfig: { turnstileSiteKey: env.TURNSTILE_SITE_KEY || undefined },
     defer: (p) => exec.waitUntil(p),
     enqueue: (q, body) => queues.send(q, body),
     cleanup: async () => {
