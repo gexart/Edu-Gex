@@ -10,6 +10,23 @@ import { studentRoutes } from './students';
 import { staffRoutes } from './staff';
 import { academicsRoutes } from './academics';
 import { fileRoutes } from './files';
+import { attendanceRoutes } from './attendance';
+import { timetableRoutes } from './timetable';
+import { learningRoutes } from './learning';
+import { examRoutes } from './exams';
+import { feeRoutes } from './fees';
+import { payrollRoutes } from './payroll';
+import { razorpayWebhookRoutes } from './razorpay-webhook';
+import { admissionRoutes } from './admissions';
+import { frontofficeRoutes } from './frontoffice';
+import { eventRoutes } from './events';
+import { transportRoutes } from './transport';
+import { hostelRoutes } from './hostel';
+import { libraryRoutes } from './library';
+import { inventoryRoutes } from './inventory';
+import { wellbeingRoutes } from './wellbeing';
+import { commsRoutes } from './comms';
+import { peopleOpsRoutes } from './people-ops';
 import '../services/scopes';
 
 /** Mount all module routers. Modules add themselves here. */
@@ -24,5 +41,22 @@ export function mountRoutes(app: Hono<AppEnv>) {
   app.route('/api/students', studentRoutes);
   app.route('/api/staff', staffRoutes);
   app.route('/api/academics', academicsRoutes);
+  app.route('/api/attendance', attendanceRoutes);
+  app.route('/api/timetable', timetableRoutes);
+  app.route('/api/learning', learningRoutes);
+  app.route('/api/exams', examRoutes);
+  app.route('/api/fees', feeRoutes);
+  app.route('/api/payroll', payrollRoutes);
+  app.route('/webhooks/razorpay', razorpayWebhookRoutes);
+  app.route('/api/admissions', admissionRoutes);
+  app.route('/api/frontoffice', frontofficeRoutes);
+  app.route('/api/events', eventRoutes);
+  app.route('/api/transport', transportRoutes);
+  app.route('/api/hostel', hostelRoutes);
+  app.route('/api/library', libraryRoutes);
+  app.route('/api/inventory', inventoryRoutes);
+  app.route('/api/wellbeing', wellbeingRoutes);
+  app.route('/api/comms', commsRoutes);
+  app.route('/api/people-ops', peopleOpsRoutes);
   app.route('/files', fileRoutes);
 }
