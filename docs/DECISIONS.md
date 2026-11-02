@@ -9,7 +9,7 @@ Defaults assumed so work can proceed. Items marked **(Q)** are open questions fo
 | Q2 | Postgres provider and region | **Neon** if it offers an India region, otherwise **Supabase (Mumbai, ap-south-1)**. Must have read replicas, PITR and per-PR branches |
 | Q3 | Vendors: payment, SMS, WhatsApp, email | Razorpay (test mode), MSG91 (SMS, DLT-registered templates), WhatsApp Cloud API (Meta) direct, Resend (email). All behind adapters |
 | Q4 | Boards to support first | CBSE + WBBSE report-card templates first, ICSE next. Grading schemes configurable |
-| Q5 | Domain / DNS | **Answered 2026-11-02:** everything runs on the EduGex domain (TLD to confirm; `edugex.in` assumed). Tenants at `<slug>.edugex.in`, API same-origin under `/api`, console at `console.edugex.in` behind Access, assets/PDF links at `files.edugex.in` (R2 custom domain). Schools' own custom domains are out of scope unless requested |
+| Q5 | Domain / DNS | **Answered 2026-11-02:** everything runs on the EduGex domain, with its DNS zone on Cloudflare (TLD to confirm; `edugex.in` assumed). Tenants at `<slug>.edugex.in`, API same-origin under `/api`, console at `console.edugex.in` behind Access, assets/PDF links at `files.edugex.in` (R2 custom domain). Schools' own custom domains are out of scope unless requested |
 
 ## Decisions
 | Area | Decision |
