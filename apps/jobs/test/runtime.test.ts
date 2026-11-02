@@ -26,14 +26,12 @@ beforeAll(async () => {
       if (b.stagingKey === 'poison') throw new PermanentError('bad file');
       if (b.stagingKey === 'flaky') throw new Error('transient');
       for (let i = b.from; i < b.to; i++) {
-        await tx
-          .insert(schema.holiday)
-          .values({
-            id: crypto.randomUUID(),
-            schoolId: env.schoolId,
-            onDate: '2026-08-15',
-            name: `item-${i}`,
-          });
+        await tx.insert(schema.holiday).values({
+          id: crypto.randomUUID(),
+          schoolId: env.schoolId,
+          onDate: '2026-08-15',
+          name: `item-${i}`,
+        });
         work.push(`${env.chunk?.index}:${i}`);
       }
     });

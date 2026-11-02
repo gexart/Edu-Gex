@@ -64,6 +64,7 @@ const app = createApp((c) => {
     secrets: {
       turnstile: env.TURNSTILE_SECRET || undefined,
       filesSigning: env.FILES_SIGNING_KEY,
+      fieldEncryption: env.FIELD_ENCRYPTION_KEY,
       razorpayWebhook: env.RAZORPAY_WEBHOOK_SECRET || undefined,
       razorpayKeyId: env.RAZORPAY_KEY_ID || undefined,
       razorpayKeySecret: env.RAZORPAY_KEY_SECRET || undefined,

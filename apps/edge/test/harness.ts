@@ -81,6 +81,7 @@ export async function createHarness(): Promise<Harness> {
       enforceMfa: h_enforceMfa.value,
       secrets: {
         filesSigning: 'test-files-key',
+        fieldEncryption: 'test-field-encryption-key-0123456789abcdef',
         razorpayWebhook: 'whsec_test',
         razorpayKeyId: 'rzp_test_x',
         razorpayKeySecret: 'rzp_secret',

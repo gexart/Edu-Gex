@@ -43,6 +43,7 @@ export interface Deps {
   secrets: {
     turnstile?: string;
     filesSigning: string;
+    fieldEncryption: string;
     razorpayWebhook?: string;
     razorpayKeyId?: string;
     razorpayKeySecret?: string;

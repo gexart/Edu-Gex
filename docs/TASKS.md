@@ -21,11 +21,11 @@ Legend: `[ ]` todo · `[~]` in progress / partial (see note) · `[x]` done (test
 
 ## Phase 2: People & Academics
 
-- [ ] T2.1 SIS
+- [~] T2.1 SIS _(API done and tested: admission w/ dup detection, guardians + parent OTP logins, encrypted Aadhaar/medical, docs in R2, timeline, scoped access; UI pending)_
 - [ ] T2.2 Bulk import/export via Queues (50k CSV)
 - [ ] T2.3 Promotion, TCs, QR ID cards (batch PDF)
-- [ ] T2.4 Staff/HR profiles, contracts, documents
-- [ ] T2.5 Class-subject-teacher mapping and workload
+- [~] T2.4 Staff/HR profiles, contracts, documents _(API done and tested: profiles, encrypted PAN/Aadhaar/bank, contracts, documents, sign-in creation; UI pending)_
+- [~] T2.5 Class-subject-teacher mapping and workload _(API done and tested: bulk mapping, teacher workload, electives; UI pending)_
 - [ ] T2.6 Timetable builder, clash detection, substitutions, publishing
 - [ ] T2.7 Attendance (student daily/period, staff, offline PWA, summaries, alerts)
 - [ ] T2.8 Syllabus, lesson plans, review flow

@@ -8,3 +8,5 @@ export { MIGRATIONS, runMigrations } from './migrate';
 export * from './jobs';
 export * from './provision';
 export * from './outbox';
+export * from './series';
+export * from './people';

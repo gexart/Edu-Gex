@@ -15,13 +15,11 @@ export async function emit(
   queue: string,
   envelope: Record<string, unknown>,
 ): Promise<void> {
-  await tx
-    .insert(outbox)
-    .values({
-      schoolId: tx.ctx.schoolId,
-      topic: queue,
-      payload: { ...envelope, outboxNonce: newId() },
-    });
+  await tx.insert(outbox).values({
+    schoolId: tx.ctx.schoolId,
+    topic: queue,
+    payload: { ...envelope, outboxNonce: newId() },
+  });
 }
 
 export async function relayOutbox(
