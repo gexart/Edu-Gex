@@ -399,18 +399,16 @@ staffRoutes.post('/:id/documents', requirePerm('staff.update', 'school'), async 
   await withTenant(deps.db, tenantCtx(c), async (tx) => {
     const s = (await tx.select({ id: T.id }).from(T).where(eq(T.id, id)).limit(1))[0];
     if (!s) throw notFound('Staff');
-    await tx
-      .insert(schema.staffDocument)
-      .values({
-        id: docId,
-        schoolId: tx.ctx.schoolId,
-        staffId: id,
-        kind,
-        fileKey: key,
-        fileName: file.name.slice(0, 200),
-        contentType: file.type,
-        sizeBytes: file.size,
-      });
+    await tx.insert(schema.staffDocument).values({
+      id: docId,
+      schoolId: tx.ctx.schoolId,
+      staffId: id,
+      kind,
+      fileKey: key,
+      fileName: file.name.slice(0, 200),
+      contentType: file.type,
+      sizeBytes: file.size,
+    });
     if (kind === 'photo') await tx.update(T).set({ photoKey: key }).where(eq(T.id, id));
     await audit(tx, c, {
       action: 'upload',

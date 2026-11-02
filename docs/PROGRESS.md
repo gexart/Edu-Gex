@@ -25,3 +25,12 @@ pnpm install
 pnpm check          # typecheck + lint + tests + build
 pnpm --filter @edugex/edge test
 ```
+
+## Checkpoint 2: 2026-11-02 (people core + shared contracts; session paused at usage limit)
+
+**Done since checkpoint 1:** T2.1, T2.4 and T2.5 APIs (tested); field encryption; gapless number series; shared `notification` + `external_charge` contracts (`queueNotification`, `postCharge`); migrations are now discovered from `packages/db/migrations` in filename order. 80 tests green.
+
+**Next (resume here):**
+1. Pre-scaffold per-module files (migration number ranges 0010–0099, schema/route/web/handler/pdf/seed placeholders) and write `docs/CONTRIBUTING-MODULES.md`, then fan out subagents in worktrees: attendance+timetable · academics content · exams/results · fees/payroll · admissions/front office/events · transport/hostel · library/inventory/health · communication · people UI + imports.
+2. T1.13 seed, T1.14 CI/CD + rollback guide.
+3. UIs for T2.1/T2.4/T2.5.

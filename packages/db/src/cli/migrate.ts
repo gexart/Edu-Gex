@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import { runMigrations } from '../migrate.ts';
-import { readMigration } from '../node.ts';
+import { listMigrations, readMigration } from '../node.ts';
 
 const url = process.env.DATABASE_URL_ADMIN;
 if (!url) {
@@ -17,6 +17,7 @@ const applied = await runMigrations(
       (await sql.unsafe(s, p as never[])) as unknown as T[],
   },
   readMigration,
+  await listMigrations(),
 );
 console.log(applied.length ? `Applied: ${applied.join(', ')}` : 'Up to date');
 await sql.end();

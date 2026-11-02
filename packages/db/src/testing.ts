@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import * as schema from './schema';
 import { RAW, type DbHandle, type Tx } from './handle';
 import { runMigrations } from './migrate';
-import { readMigration } from './node';
+import { listMigrations, readMigration } from './node';
 
 export interface TestDb {
   handle: DbHandle;
@@ -25,6 +25,7 @@ export async function createTestDb(): Promise<TestDb> {
       query: async <T>(s: string, p?: unknown[]) => (await pg.query<T>(s, p)).rows,
     },
     readMigration,
+    await listMigrations(),
   );
   await pg.exec('set session authorization edugex_api');
   const db = drizzle(pg, { schema }) as unknown as Tx;

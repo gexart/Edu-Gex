@@ -402,16 +402,14 @@ studentRoutes.post('/', requirePerm('students.create', 'school'), async (c) => {
         : undefined;
       if (!guardianId) {
         guardianId = newId();
-        await tx
-          .insert(schema.guardian)
-          .values({
-            id: guardianId,
-            schoolId: tx.ctx.schoolId,
-            name: g.name,
-            phone: g.phone ?? null,
-            email: g.email ?? null,
-            occupation: g.occupation ?? null,
-          });
+        await tx.insert(schema.guardian).values({
+          id: guardianId,
+          schoolId: tx.ctx.schoolId,
+          name: g.name,
+          phone: g.phone ?? null,
+          email: g.email ?? null,
+          occupation: g.occupation ?? null,
+        });
       }
       await tx
         .insert(schema.studentGuardian)
@@ -528,16 +526,14 @@ studentRoutes.post('/:id/guardians', requirePerm('guardians.create', 'school'), 
       : undefined;
     if (!guardianId) {
       guardianId = newId();
-      await tx
-        .insert(schema.guardian)
-        .values({
-          id: guardianId,
-          schoolId: tx.ctx.schoolId,
-          name: g.name,
-          phone: g.phone ?? null,
-          email: g.email ?? null,
-          occupation: g.occupation ?? null,
-        });
+      await tx.insert(schema.guardian).values({
+        id: guardianId,
+        schoolId: tx.ctx.schoolId,
+        name: g.name,
+        phone: g.phone ?? null,
+        email: g.email ?? null,
+        occupation: g.occupation ?? null,
+      });
     }
     const exists = await tx
       .select()
@@ -549,15 +545,13 @@ studentRoutes.post('/:id/guardians', requirePerm('guardians.create', 'school'), 
         ),
       );
     if (exists.length) throw conflict('Guardian is already linked');
-    await tx
-      .insert(schema.studentGuardian)
-      .values({
-        schoolId: tx.ctx.schoolId,
-        studentId: id,
-        guardianId,
-        relation: g.relation,
-        isPrimary: g.isPrimary,
-      });
+    await tx.insert(schema.studentGuardian).values({
+      schoolId: tx.ctx.schoolId,
+      studentId: id,
+      guardianId,
+      relation: g.relation,
+      isPrimary: g.isPrimary,
+    });
     if (userId) {
       const parentRole = (
         await tx
@@ -696,18 +690,16 @@ studentRoutes.post('/:id/documents', requirePerm('students.update', 'school'), a
   if (!exists) throw notFound('Student');
   await deps.files.put(key, await file.arrayBuffer(), { contentType: file.type });
   await withTenant(deps.db, tenantCtx(c), async (tx) => {
-    await tx
-      .insert(schema.studentDocument)
-      .values({
-        id: docId,
-        schoolId,
-        studentId: id,
-        kind,
-        fileKey: key,
-        fileName: file.name.slice(0, 200),
-        contentType: file.type,
-        sizeBytes: file.size,
-      });
+    await tx.insert(schema.studentDocument).values({
+      id: docId,
+      schoolId,
+      studentId: id,
+      kind,
+      fileKey: key,
+      fileName: file.name.slice(0, 200),
+      contentType: file.type,
+      sizeBytes: file.size,
+    });
     if (kind === 'photo') await tx.update(S).set({ photoKey: key }).where(eq(S.id, id));
     await audit(tx, c, {
       action: 'upload',

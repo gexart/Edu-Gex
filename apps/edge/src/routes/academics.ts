@@ -186,15 +186,13 @@ academicsRoutes.put(
         .delete(schema.studentSubject)
         .where(eq(schema.studentSubject.enrolmentId, enrolmentId));
       if (b.subjectIds.length)
-        await tx
-          .insert(schema.studentSubject)
-          .values(
-            b.subjectIds.map((subjectId) => ({
-              schoolId: tx.ctx.schoolId,
-              enrolmentId,
-              subjectId,
-            })),
-          );
+        await tx.insert(schema.studentSubject).values(
+          b.subjectIds.map((subjectId) => ({
+            schoolId: tx.ctx.schoolId,
+            enrolmentId,
+            subjectId,
+          })),
+        );
       await audit(tx, c, {
         action: 'set_electives',
         entity: 'enrolment',
