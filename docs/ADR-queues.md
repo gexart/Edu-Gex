@@ -4,12 +4,15 @@
 - Date: 2026-11-02
 
 ## Context
+
 Bulk operations on 50k students (imports, report cards, notifications, promotion) cannot run inside a request. Limits (verified 2026-11-02, [Queues](https://developers.cloudflare.com/queues/platform/limits/), [Workflows](https://developers.cloudflare.com/workflows/reference/limits/), [DO](https://developers.cloudflare.com/durable-objects/platform/limits/)):
+
 - Queues: 128 KB per message, batch ≤ 100, 5,000 msg/s per queue, 250 concurrent consumers, 15 min wall time and up to 5 min CPU per consumer invocation, retention ≤ 14 days, delay ≤ 24 h.
 - Workflows: ≤ 10k steps (configurable to 25k), 1 MiB step result, 100 instance creations/s per workflow.
 - DO: about 1,000 req/s soft per object; SQLite 10 GB per object.
 
 ## Decision
+
 1. **Workflows orchestrate; Queues do the parallel work.** A Workflow owns a business job (for example, report cards for a year). Its steps compute the work list, write a `job` row plus `job_chunk` rows, `sendBatch` chunk messages, then wait for completion (`step.sleep` + poll `job`), and finalize. Workflows never loop over 50k items themselves, which keeps them far under the step limit.
 2. **Chunking**: 200–500 records per message for DB-only work and 25 per message for PDF rendering (CPU-bound). Message payloads carry IDs, never PII. Large inputs (CSV) are staged in R2 and referenced by key.
 3. **Idempotency**: each chunk has a deterministic `idempotencyKey` (`jobId:chunkIndex`). The consumer checks `job_chunk.status` in the same transaction as its writes. Re-delivery after a crash is a no-op.
@@ -24,5 +27,6 @@ Bulk operations on 50k students (imports, report cards, notifications, promotion
 9. **Crons only enqueue.** They never perform bulk work inline.
 
 ## Consequences
+
 - Job state lives in Postgres (`job`, `job_chunk`), so progress survives Worker restarts and is queryable for the UI and DLQ monitor.
 - Every consumer must be written as idempotent upsert logic. A shared `withChunk()` helper enforces this, and a test harness replays each chunk twice.

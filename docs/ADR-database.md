@@ -4,13 +4,16 @@
 - Date: 2026-11-02
 
 ## Context
+
 One school with 50k students produces about 11M attendance rows/year (88M if period-wise rows were stored naively), about 20M audit rows, about 30M notification deliveries and about 1M ledger rows. The money, marks and stock paths need transactions across many tables. All compute runs on Cloudflare Workers.
 
 Relevant limits (verified 2026-11-02):
+
 - D1: 10 GB per database, 30 s per query, single writer per database ([docs](https://developers.cloudflare.com/d1/platform/limits/)).
 - Hyperdrive: 25 configs per account, about 100 origin connections per config, 60 s max query, caches only read-only queries without STABLE/VOLATILE functions, default max_age 60 s ([limits](https://developers.cloudflare.com/hyperdrive/platform/limits/), [caching](https://developers.cloudflare.com/hyperdrive/concepts/query-caching/)).
 
 ## Decision
+
 **PostgreSQL (managed, India region) accessed through Cloudflare Hyperdrive** is the system of record.
 
 - Driver: `postgres` (postgres.js) with `nodejs_compat`, which is the driver Cloudflare documents for Hyperdrive.
@@ -23,6 +26,7 @@ Relevant limits (verified 2026-11-02):
 - D1 holds only the platform registry (tenants, plans, flags, announcements): small, bounded and global. KV mirrors it for hot reads.
 
 ## Alternatives considered
+
 1. **D1 as the primary, sharded per branch or academic year.** Rejected:
    - Attendance, audit and notifications alone exceed 10 GB within 1–2 years for a single school, so year-sharding would be needed from day one.
    - Cross-shard queries (student history across years, fee dues carried over, multi-branch reports) would have to be stitched in Workers, which hits subrequest and CPU limits.
@@ -33,6 +37,7 @@ Relevant limits (verified 2026-11-02):
 3. **PlanetScale/MySQL via Hyperdrive.** Viable, but Postgres wins on RLS, partitioning, `pg_trgm`, and the Drizzle and Better Auth ecosystem.
 
 ## Consequences
+
 - An extra external dependency (DB provider) with its own SLA, backups and PITR. This is documented in the runbook, with a quarterly restore drill.
 - Each request transaction costs about 2 extra round trips (`BEGIN`/`set_config`, `COMMIT`). Mitigation: put Workers near the DB with Smart Placement, and batch statements.
 - The app needs a migration discipline: Drizzle-generated SQL plus hand-written SQL for partitioning, RLS policies and functions.

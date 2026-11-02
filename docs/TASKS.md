@@ -1,0 +1,87 @@
+# EduGex task ledger
+
+Legend: `[ ]` todo · `[~]` in progress / partial (see note) · `[x]` done (tested, quality gate green) · `[!]` blocked on something only the owner can provide (see BLOCKERS.md)
+
+## Phase 1: Foundation
+
+- [ ] T1.1 Monorepo scaffold, TypeScript strict, ESLint, Prettier, Husky, conventional commits
+- [ ] T1.2 Wrangler configs and bindings for dev/staging/prod; domain from a single config value
+- [ ] T1.3 Drizzle schema foundation + migrations, RLS with transaction-local tenant context, partition helpers
+- [ ] T1.4 Tenant-scoped data-access layer; tenant-isolation and pooled-connection leak tests
+- [ ] T1.5 Better Auth: credentials, parent OTP, sessions, password reset, admin 2FA, devices, Turnstile
+- [ ] T1.6 RBAC engine: roles, permissions, custom roles, KV permission cache, route and UI guards
+- [ ] T1.7 Immutable audit log + viewer
+- [ ] T1.8 Design system (Gexart style)
+- [ ] T1.9 App shell: role-aware nav, branded login, per-school branding, i18n scaffolding
+- [ ] T1.10 Queue framework: typed messages, chunking, idempotency, retry/DLQ, job progress + UI
+- [ ] T1.11 Caching layer (KV + Cache API) with invalidation
+- [ ] T1.12 Tenant and settings module
+- [ ] T1.13 Seed script (default 2,000 students; flag for 50,000), users for all 20 roles
+- [ ] T1.14 CI/CD to Cloudflare with previews, staging, production, rollback guide
+
+## Phase 2: People & Academics
+
+- [ ] T2.1 SIS
+- [ ] T2.2 Bulk import/export via Queues (50k CSV)
+- [ ] T2.3 Promotion, TCs, QR ID cards (batch PDF)
+- [ ] T2.4 Staff/HR profiles, contracts, documents
+- [ ] T2.5 Class-subject-teacher mapping and workload
+- [ ] T2.6 Timetable builder, clash detection, substitutions, publishing
+- [ ] T2.7 Attendance (student daily/period, staff, offline PWA, summaries, alerts)
+- [ ] T2.8 Syllabus, lesson plans, review flow
+- [ ] T2.9 Homework with submissions and grading
+- [ ] T2.10 Study material; online tests with auto-grading
+
+## Phase 3: Exams & Results
+
+- [ ] T3.1 Exam types, schemes, weightage, grading, co-scholastic
+- [ ] T3.2 Datesheets, seating, admit cards
+- [ ] T3.3 Marks entry with lock/unlock, moderation, grace
+- [ ] T3.4 Result computation, ranks, re-evaluation
+- [ ] T3.5 Template-driven report cards (CBSE, WBBSE, then ICSE); bulk PDF pipeline
+- [ ] T3.6 Result publishing (pre-rendered, cached, fan-out)
+- [ ] T3.7 Exam analytics
+
+## Phase 4: Money
+
+- [ ] T4.1 Fee heads, structures, installments, concessions, late fines
+- [ ] T4.2 Fee collection, receipts PDF, gapless receipt numbers
+- [ ] T4.3 Razorpay orders, webhooks, refunds, reconciliation
+- [ ] T4.4 Dues read model; reminders via Cron + Queues
+- [ ] T4.5 Expenses, ledger, daily collection, Tally/CSV export
+- [ ] T4.6 Payroll runs, payslips, statutory fields
+- [ ] T4.7 Parent fee portal and history
+
+## Phase 5: Operations
+
+- [ ] T5.1 Admissions CRM
+- [ ] T5.2 Front office and security
+- [ ] T5.3 Transport with live GPS DOs
+- [ ] T5.4 Hostel
+- [ ] T5.5 Library
+- [ ] T5.6 Inventory/store
+- [ ] T5.7 Health and wellbeing
+- [ ] T5.8 Events, clubs, sports, certificates, alumni
+
+## Phase 6: Communication & Analytics
+
+- [ ] T6.1 Notices with targeting and read receipts
+- [ ] T6.2 Messaging adapters, template registry, budgets, quiet hours, dedupe, fan-out
+- [ ] T6.3 Moderated parent-teacher chat (DOs)
+- [ ] T6.4 PTM, event calendar, gallery, emergency broadcast
+- [ ] T6.5 Dashboard read models
+- [ ] T6.6 Dashboards for all 20 roles
+- [ ] T6.7 Custom report builder, scheduled email reports
+
+## Phase 7: Platform, Hardening & Scale
+
+- [ ] T7.1 Super Admin console
+- [ ] T7.2 PWA polish and offline
+- [ ] T7.3 i18n (en complete, bn/hi scaffolding)
+- [ ] T7.4 Accessibility and responsive audit
+- [ ] T7.5 Security review, DPDP workflows, data residency
+- [ ] T7.6 Playwright E2E critical flows
+- [ ] T7.7 k6 load tests at 50k against staging
+- [ ] T7.8 Failure drills and runbooks
+- [ ] T7.9 Docs (README, DEPLOY, role guides, API, cost)
+- [ ] T7.10 Final verification against Definition of Done
