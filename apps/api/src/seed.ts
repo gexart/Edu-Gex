@@ -107,6 +107,17 @@ import {
   cbtTests,
   cbtTestQuestions,
   cbtAttempts,
+  cmsSites,
+  cmsPages,
+  cmsNewsEvents,
+  cmsMedia,
+  onlineAdmissionApplications,
+  admissionTestSlots,
+  admissionSlotBookings,
+  admissionMeritCriteria,
+  admissionCrmLeads,
+  admissionLeadActivities,
+  cmsPublicEnquiries,
 } from './db/schema.ts';
 import { hashPassword } from './auth/crypto.ts';
 import { calculateGradeAndPoints } from '@edugex/shared';
@@ -2745,6 +2756,537 @@ export async function seedDatabase(d1: D1Database) {
     answersJson: JSON.stringify({ qb_03: 'V = IR', qb_04: '-30 cm' }),
     status: 'submitted',
   }).onConflictDoNothing();
+
+  // ============================================================================
+  // PHASE 9 DEMO SEEDING: CMS WEBSITE, ONLINE ADMISSIONS & ENQUIRY CRM
+  // ============================================================================
+
+  // 1. CMS Public Website Configuration
+  await db.insert(cmsSites).values({
+    id: 'site_heritage',
+    schoolId,
+    subdomain: 'heritage-academy',
+    customDomain: 'www.heritageacademy.edu.in',
+    siteTitle: 'The Heritage Academy',
+    tagline: 'Tradition of Scholarship, Integrity, and Excellence',
+    accentColor: '#A8771E',
+    logoUrl: '/brand/heritage-crest.svg',
+    contactEmail: 'admissions@heritageacademy.edu.in',
+    contactPhone: '+91 11 2618 4500',
+    address: 'Vasant Kunj Educational Area, Sector B, New Delhi 110070',
+    socialLinksJson: JSON.stringify({
+      facebook: 'https://facebook.com/heritageacademy',
+      twitter: 'https://twitter.com/heritage_delhi',
+      youtube: 'https://youtube.com/heritageacademydelhi',
+      linkedin: 'https://linkedin.com/school/heritageacademy',
+    }),
+    enabledBlocksJson: JSON.stringify([
+      'hero',
+      'about',
+      'principal_message',
+      'vision_mission',
+      'academics',
+      'facilities',
+      'faculty_directory',
+      'fee_structure',
+      'news_circulars',
+      'achievements_toppers',
+      'mandatory_disclosure',
+      'contact_map',
+    ]),
+    seoTitle: 'The Heritage Academy | Premier CBSE Senior Secondary Institution',
+    seoDescription: 'Accredited CBSE institution dedicated to deep academic inquiry, values-based pedagogy, and holistic student growth.',
+    isPublished: true,
+    createdAt: now,
+    updatedAt: now,
+  }).onConflictDoNothing();
+
+  // 2. CMS Public Pages
+  const cmsPagesList = [
+    {
+      id: 'page_home',
+      schoolId,
+      slug: 'home',
+      title: 'Home | Welcome to The Heritage Academy',
+      blocksJson: JSON.stringify([
+        {
+          type: 'hero',
+          headline: 'Shaping Intellectual Rigour & Ethical Character Since 1984',
+          subheadline: 'A sanctuary of learning combining timeless scholarship with forward-looking scientific inquiry.',
+          ctaText: 'Apply for Online Admission (2026-27)',
+          ctaLink: '/admissions-portal',
+        },
+        {
+          type: 'stats',
+          items: [
+            { label: 'Academic Excellence', value: '100% CBSE Pass' },
+            { label: 'Student-Teacher Ratio', value: '1 : 18' },
+            { label: 'Campus Acreage', value: '16 Acres Lush Green' },
+            { label: 'STEM & Robotics Labs', value: '6 Research Bays' },
+          ],
+        },
+        {
+          type: 'principal_message',
+          principalName: 'Dr. Meenakshi Sundaram',
+          qualifications: 'M.Sc., M.Ed., Ph.D. (Oxon)',
+          message:
+            'At Heritage, education transcends textbooks. We nurture independent thinkers who approach complex global dilemmas with intellectual discipline, moral clarity, and boundless empathy.',
+        },
+      ]),
+      status: 'published',
+      currentVersion: 1,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'page_mandatory_disclosure',
+      schoolId,
+      slug: 'mandatory-disclosure',
+      title: 'CBSE Mandatory Public Disclosure (Appendix IX)',
+      blocksJson: JSON.stringify([
+        {
+          type: 'disclosure_summary',
+          affiliationNumber: '2130042',
+          schoolCode: '14092',
+          headOfSchool: 'Dr. Meenakshi Sundaram',
+          affiliationStatus: 'Senior Secondary (Provisional valid upto 2028)',
+        },
+      ]),
+      status: 'published',
+      currentVersion: 1,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  for (const page of cmsPagesList) {
+    await db.insert(cmsPages).values(page).onConflictDoNothing();
+  }
+
+  // 3. News, Events & Circulars
+  const newsList = [
+    {
+      id: 'post_cbse_results',
+      schoolId,
+      category: 'achievement',
+      title: 'Exemplary CBSE Board Examination Results 2025-26',
+      slug: 'cbse-board-examination-results-2026',
+      excerpt: '100% pass rate recorded across Class 10 and Class 12, with 38 scholars securing national distinctions.',
+      contentMarkdown:
+        'The Heritage Academy fraternity rejoices in the remarkable achievements of our graduating batch. In Class 12 Science stream, Aarav Malhotra secured 99.2%, while in Humanities, Ananya Sen topped with 99.4%. Heartiest congratulations to students and educators.',
+      isPublic: true,
+      parentConsentVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'post_science_conclave',
+      schoolId,
+      category: 'event',
+      title: 'Annual Inter-School STEM & Robotics Conclave 2026',
+      slug: 'annual-inter-school-stem-conclave-2026',
+      excerpt: 'Over 40 participating academies gathered for 3 days of algorithmic challenges and automated hardware exhibitions.',
+      contentMarkdown:
+        'The annual Innovation Colloquium showcased autonomous rovers, renewable energy harvesters, and KaTeX-driven mathematical modelling simulations prepared by student engineering guilds.',
+      isPublic: true,
+      parentConsentVerified: true,
+      eventDate: '2026-12-05',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'post_admissions_open',
+      schoolId,
+      category: 'circular',
+      title: 'Admissions Open for Academic Session 2026-2027',
+      slug: 'admissions-open-academic-session-2026-2027',
+      excerpt: 'Online applications are invited for Nursery, Grade 1, Grade 6, and Grade 11 streams.',
+      contentMarkdown:
+        'The admissions portal is now active for prospective candidates. Parents may fill the multi-step online form, reserve entrance assessment slots, and track verification status online.',
+      isPublic: true,
+      parentConsentVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  for (const n of newsList) {
+    await db.insert(cmsNewsEvents).values(n).onConflictDoNothing();
+  }
+
+  // 4. Media Assets
+  const mediaItems = [
+    {
+      id: 'med_campus_main',
+      schoolId,
+      albumName: 'Campus & Infrastructure',
+      fileKey: 'media/campus_quadrangle.jpg',
+      fileName: 'campus_quadrangle.jpg',
+      fileSize: 450200,
+      mimeType: 'image/jpeg',
+      altText: 'The Heritage Academy stone quadrangle and academic quad with lush green foliage',
+      caption: 'Main Academic Quadrangle',
+      hasChildPhotoConsent: true,
+      createdAt: now,
+    },
+    {
+      id: 'med_robotics_lab',
+      schoolId,
+      albumName: 'Academic Facilities',
+      fileKey: 'media/robotics_innovation_bay.jpg',
+      fileName: 'robotics_innovation_bay.jpg',
+      fileSize: 380100,
+      mimeType: 'image/jpeg',
+      altText: 'Students collaborating on electronic microcontrollers and robotics test tracks',
+      caption: 'Advanced Robotics and Prototyping Laboratory',
+      hasChildPhotoConsent: true,
+      createdAt: now,
+    },
+  ];
+  for (const m of mediaItems) {
+    await db.insert(cmsMedia).values(m).onConflictDoNothing();
+  }
+
+  // 5. Admission Merit Criteria for Class 1 and Class 6
+  await db.insert(admissionMeritCriteria).values([
+    {
+      id: 'crit_cls01',
+      schoolId,
+      academicYearId: ay2026,
+      classId: 'cls_01',
+      testScoreWeight: 0.40,
+      interviewScoreWeight: 0.40,
+      siblingPoints: 10,
+      staffWardPoints: 10,
+      distanceMaxPoints: 10,
+      rteQuotaPercent: 25.0,
+      availableSeats: 40,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'crit_cls06',
+      schoolId,
+      academicYearId: ay2026,
+      classId: 'cls_06',
+      testScoreWeight: 0.50,
+      interviewScoreWeight: 0.30,
+      siblingPoints: 10,
+      staffWardPoints: 10,
+      distanceMaxPoints: 10,
+      rteQuotaPercent: 25.0,
+      availableSeats: 40,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 6. Assessment Test Slots
+  await db.insert(admissionTestSlots).values([
+    {
+      id: 'slot_cls06_b1',
+      schoolId,
+      academicYearId: ay2026,
+      slotName: 'Class 6 Entrance Assessment - Batch Morning',
+      testDate: '2026-02-20',
+      startTime: '09:30 AM',
+      endTime: '11:30 AM',
+      venue: 'Examination Hall 1, Senior Academic Block',
+      maxCapacity: 40,
+      bookedCount: 2,
+      instructions: 'Reporting time 09:00 AM. Bring blue/black pen and printed Admit Card.',
+      createdAt: now,
+    },
+    {
+      id: 'slot_cls06_b2',
+      schoolId,
+      academicYearId: ay2026,
+      slotName: 'Class 6 Entrance Assessment - Batch Afternoon',
+      testDate: '2026-02-20',
+      startTime: '01:30 PM',
+      endTime: '03:30 PM',
+      venue: 'Examination Hall 1, Senior Academic Block',
+      maxCapacity: 40,
+      bookedCount: 0,
+      instructions: 'Reporting time 01:00 PM. Bring printed Admit Card.',
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 7. Realistic Online Applications
+  const onlineApps = [
+    {
+      id: 'onapp_001',
+      schoolId,
+      applicationNumber: 'APP-2026-0001',
+      academicYearId: ay2026,
+      seekingClassId: 'cls_06',
+      applicantFirstName: 'Aarav',
+      applicantLastName: 'Sharma',
+      dob: '2014-07-22',
+      gender: 'male',
+      category: 'general',
+      fatherName: 'Rajesh Sharma',
+      fatherPhone: '9876543210',
+      fatherEmail: 'rajesh.sharma@example.com',
+      fatherOccupation: 'Civil Engineer',
+      motherName: 'Sunita Sharma',
+      motherPhone: '9876543211',
+      residentialAddressJson: JSON.stringify({ line1: 'Flat 402, Royal Palms, Vasant Kunj Sector B' }),
+      distanceKm: 2.2,
+      siblingStudentId: 'stu_0001',
+      isStaffWard: false,
+      previousSchoolName: 'St. Mary Convent School',
+      previousClassPassed: 'Class 5',
+      previousMarksPercentage: 91.5,
+      uploadedDocumentsJson: JSON.stringify([
+        { name: 'Birth Certificate', status: 'verified' },
+        { name: 'Previous Marksheet', status: 'verified' },
+        { name: 'Aadhaar Card', status: 'verified' },
+      ]),
+      eSignatureName: 'Rajesh Sharma',
+      dpdpConsentVersion: 'v1.0',
+      dpdpConsentAgreedAt: now,
+      applicationFeePaise: 50000,
+      applicationFeeStatus: 'paid',
+      paymentReference: 'PAY-APP-984321',
+      status: 'offered',
+      verificationStatus: 'verified',
+      compositeScore: 92.5,
+      meritRank: 1,
+      seatLockExpiresAt: '2026-03-25T17:00:00Z',
+      admissionFeePaise: 3500000,
+      admissionFeeStatus: 'unpaid',
+      createdAt: '2026-01-10T09:30:00Z',
+      updatedAt: now,
+    },
+    {
+      id: 'onapp_002',
+      schoolId,
+      applicationNumber: 'APP-2026-0002',
+      academicYearId: ay2026,
+      seekingClassId: 'cls_06',
+      applicantFirstName: 'Diya',
+      applicantLastName: 'Verma',
+      dob: '2014-09-15',
+      gender: 'female',
+      category: 'rte_ews',
+      fatherName: 'Manoj Verma',
+      fatherPhone: '9812345678',
+      motherName: 'Kiran Verma',
+      residentialAddressJson: JSON.stringify({ line1: 'House 14, Pocket 2, Vasant Kunj' }),
+      distanceKm: 1.5,
+      isStaffWard: false,
+      previousSchoolName: 'Govt Primary Vidyalaya',
+      previousClassPassed: 'Class 5',
+      previousMarksPercentage: 86.0,
+      uploadedDocumentsJson: JSON.stringify([
+        { name: 'Birth Certificate', status: 'verified' },
+        { name: 'EWS Income Certificate', status: 'verified' },
+      ]),
+      eSignatureName: 'Manoj Verma',
+      dpdpConsentVersion: 'v1.0',
+      dpdpConsentAgreedAt: now,
+      applicationFeePaise: 0,
+      applicationFeeStatus: 'exempted',
+      status: 'offered',
+      verificationStatus: 'verified',
+      compositeScore: 88.0,
+      meritRank: 2,
+      seatLockExpiresAt: '2026-03-25T17:00:00Z',
+      createdAt: '2026-01-12T11:00:00Z',
+      updatedAt: now,
+    },
+    {
+      id: 'onapp_003',
+      schoolId,
+      applicationNumber: 'APP-2026-0003',
+      academicYearId: ay2026,
+      seekingClassId: 'cls_06',
+      applicantFirstName: 'Kabir',
+      applicantLastName: 'Gupta',
+      dob: '2014-11-04',
+      gender: 'male',
+      category: 'general',
+      fatherName: 'Vikas Gupta',
+      fatherPhone: '9899001122',
+      motherName: 'Neha Gupta',
+      residentialAddressJson: JSON.stringify({ line1: 'D-56, Shanti Niketan, New Delhi' }),
+      distanceKm: 4.8,
+      isStaffWard: true,
+      previousSchoolName: 'Modern School',
+      previousClassPassed: 'Class 5',
+      previousMarksPercentage: 84.0,
+      uploadedDocumentsJson: JSON.stringify([
+        { name: 'Birth Certificate', status: 'verified' },
+        { name: 'Previous Marksheet', status: 'verified' },
+      ]),
+      eSignatureName: 'Vikas Gupta',
+      dpdpConsentVersion: 'v1.0',
+      dpdpConsentAgreedAt: now,
+      applicationFeePaise: 50000,
+      applicationFeeStatus: 'paid',
+      status: 'slot_booked',
+      verificationStatus: 'verified',
+      createdAt: '2026-01-15T14:20:00Z',
+      updatedAt: now,
+    },
+    {
+      id: 'onapp_004',
+      schoolId,
+      applicationNumber: 'APP-2026-0004',
+      academicYearId: ay2026,
+      seekingClassId: 'cls_01',
+      applicantFirstName: 'Meera',
+      applicantLastName: 'Nair',
+      dob: '2020-02-18',
+      gender: 'female',
+      category: 'general',
+      fatherName: 'Suresh Nair',
+      fatherPhone: '9877112233',
+      motherName: 'Lekha Nair',
+      residentialAddressJson: JSON.stringify({ line1: 'B-12, Green Park Extension' }),
+      distanceKm: 3.0,
+      isStaffWard: false,
+      uploadedDocumentsJson: JSON.stringify([
+        { name: 'Birth Certificate', status: 'pending' },
+      ]),
+      eSignatureName: 'Suresh Nair',
+      dpdpConsentVersion: 'v1.0',
+      dpdpConsentAgreedAt: now,
+      applicationFeePaise: 50000,
+      applicationFeeStatus: 'paid',
+      status: 'submitted',
+      verificationStatus: 'pending',
+      createdAt: '2026-01-18T16:45:00Z',
+      updatedAt: now,
+    },
+  ];
+
+  for (const app of onlineApps) {
+    await db.insert(onlineAdmissionApplications).values(app).onConflictDoNothing();
+  }
+
+  // 8. Slot Bookings
+  await db.insert(admissionSlotBookings).values([
+    {
+      id: 'bk_001',
+      schoolId,
+      applicationId: 'onapp_001',
+      slotId: 'slot_cls06_b1',
+      admitCardNumber: 'AC-2026-0001',
+      writtenScore: 88,
+      interviewScore: 92,
+      interviewerRemarks: 'Exceptional analytical reasoning and articulate spoken English.',
+      attendanceStatus: 'present',
+      createdAt: now,
+    },
+    {
+      id: 'bk_003',
+      schoolId,
+      applicationId: 'onapp_003',
+      slotId: 'slot_cls06_b1',
+      admitCardNumber: 'AC-2026-0003',
+      attendanceStatus: 'scheduled',
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 9. Enquiry CRM Leads
+  const crmLeads = [
+    {
+      id: 'crm_lead_01',
+      schoolId,
+      leadNumber: 'LED-2026-0001',
+      studentName: 'Rohan Mehra',
+      parentName: 'Alok Mehra',
+      phone: '9811223344',
+      email: 'alok.mehra@gmail.com',
+      seekingClassId: 'cls_06',
+      source: 'referral',
+      referralType: 'parent',
+      referrerName: 'Rajesh Sharma',
+      stage: 'campus_tour_booked',
+      assignedStaffId: 'stf_01',
+      conversionProbability: 0.85,
+      campusTourDate: '2026-02-18 11:00 AM',
+      notes: 'Parent is highly interested in boarding facilities and STEM labs.',
+      lastContactedAt: now,
+      nextFollowUpDate: '2026-02-18',
+      createdAt: '2026-01-08T10:00:00Z',
+      updatedAt: now,
+    },
+    {
+      id: 'crm_lead_02',
+      schoolId,
+      leadNumber: 'LED-2026-0002',
+      studentName: 'Sanya Mukherjee',
+      parentName: 'Debabrata Mukherjee',
+      phone: '9822334455',
+      email: 'deba.mukherjee@yahoo.com',
+      seekingClassId: 'cls_11',
+      source: 'website',
+      stage: 'contacted',
+      assignedStaffId: 'stf_01',
+      conversionProbability: 0.55,
+      notes: 'Inquiring regarding CBSE Science stream with integrated competitive test prep.',
+      lastContactedAt: now,
+      nextFollowUpDate: '2026-02-22',
+      createdAt: '2026-01-14T15:30:00Z',
+      updatedAt: now,
+    },
+    {
+      id: 'crm_lead_03',
+      schoolId,
+      leadNumber: 'LED-2026-0003',
+      studentName: 'Arjun Kapoor',
+      parentName: 'Siddharth Kapoor',
+      phone: '9833445566',
+      seekingClassId: 'cls_01',
+      source: 'qr_poster',
+      stage: 'new',
+      conversionProbability: 0.35,
+      notes: 'Captured via Vasant Kunj metro station awareness banner QR code.',
+      lastContactedAt: now,
+      nextFollowUpDate: '2026-02-16',
+      createdAt: '2026-01-20T12:00:00Z',
+      updatedAt: now,
+    },
+  ];
+
+  for (const l of crmLeads) {
+    await db.insert(admissionCrmLeads).values(l).onConflictDoNothing();
+  }
+
+  // 9b. Lead Activities
+  await db.insert(admissionLeadActivities).values([
+    {
+      id: 'act_demo_01',
+      schoolId,
+      leadId: 'crm_lead_01',
+      staffId: 'stf_01',
+      activityType: 'campus_tour',
+      details: 'Guided campus walk-through completed. Showcased robotics lab and boarding house.',
+      outcome: 'Parent scheduled entrance assessment.',
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 10. Public Contact Enquiries
+  await db.insert(cmsPublicEnquiries).values([
+    {
+      id: 'pub_enq_01',
+      schoolId,
+      name: 'Priyanka Sen',
+      email: 'priyanka.sen@outlook.com',
+      phone: '+91 9844556677',
+      subject: 'Inquiry regarding bus routes in South Delhi',
+      message: 'Kindly advise if air-conditioned GPS transport serves Hauz Khas and Sarvodaya Enclave for Class 2 students.',
+      isSpamFiltered: false,
+      status: 'unread',
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
 
   return {
     success: true,

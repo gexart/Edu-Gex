@@ -35,6 +35,7 @@ import {
   Compass,
   CheckSquare,
   Wrench,
+  Globe,
 } from 'lucide-react';
 import { Button, Badge, Modal, Input, Spinner } from '@edugex/ui';
 import { useSession, useLogout, useRevertImpersonation } from '../lib/session';
@@ -188,11 +189,29 @@ const NAVIGATION_SECTIONS: NavSection[] = [
         icon: <ShieldAlert className="w-4 h-4" strokeWidth={1.5} />,
         roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher', 'parent'],
       },
+      {
+        label: 'Public Website CMS',
+        to: '/cms/website',
+        icon: <Globe className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'office_staff'],
+      },
     ],
   },
   {
     title: 'ADMISSIONS & ENROLLMENT',
     items: [
+      {
+        label: 'Enquiry CRM & Pipeline',
+        to: '/admissions/crm',
+        icon: <Users className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'office_staff'],
+      },
+      {
+        label: 'Online Admission Portal',
+        to: '/admissions/portal',
+        icon: <UserCheck className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'office_staff', 'parent'],
+      },
       {
         label: 'Admissions Pipeline',
         to: '/admissions',

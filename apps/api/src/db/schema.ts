@@ -2178,3 +2178,232 @@ export const examGradebookMappings = sqliteTable('exam_gradebook_mappings', {
   createdAt: text('created_at').notNull(),
 });
 
+// ==========================================
+// PHASE 9: CMS, ONLINE ADMISSIONS & ENQUIRY CRM
+// ==========================================
+
+export const cmsSites = sqliteTable('cms_sites', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull().unique(),
+  subdomain: text('subdomain').notNull().unique(),
+  customDomain: text('custom_domain'),
+  siteTitle: text('site_title').notNull(),
+  tagline: text('tagline'),
+  accentColor: text('accent_color').notNull().default('#A8771E'),
+  logoUrl: text('logo_url'),
+  faviconUrl: text('favicon_url'),
+  contactEmail: text('contact_email'),
+  contactPhone: text('contact_phone'),
+  address: text('address'),
+  socialLinksJson: text('social_links_json'),
+  enabledBlocksJson: text('enabled_blocks_json'),
+  seoTitle: text('seo_title'),
+  seoDescription: text('seo_description'),
+  analyticsCode: text('analytics_code'),
+  turnstileSiteKey: text('turnstile_site_key'),
+  isPublished: integer('is_published', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const cmsPages = sqliteTable('cms_pages', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  slug: text('slug').notNull(),
+  title: text('title').notNull(),
+  blocksJson: text('blocks_json').notNull(),
+  seoMetaJson: text('seo_meta_json'),
+  status: text('status').notNull().default('published'),
+  publishAt: text('publish_at'),
+  currentVersion: integer('current_version').notNull().default(1),
+  createdByStaffId: text('created_by_staff_id'),
+  approvedByStaffId: text('approved_by_staff_id'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const cmsPageVersions = sqliteTable('cms_page_versions', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
+  versionNumber: integer('version_number').notNull(),
+  blocksJson: text('blocks_json').notNull(),
+  seoMetaJson: text('seo_meta_json'),
+  savedByStaffId: text('saved_by_staff_id'),
+  changeSummary: text('change_summary'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const cmsNewsEvents = sqliteTable('cms_news_events', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  category: text('category').notNull(), // 'news', 'event', 'circular', 'achievement', 'alumni'
+  title: text('title').notNull(),
+  slug: text('slug').notNull(),
+  excerpt: text('excerpt'),
+  contentMarkdown: text('content_markdown').notNull(),
+  coverImageUrl: text('cover_image_url'),
+  eventDate: text('event_date'),
+  isPublic: integer('is_public', { mode: 'boolean' }).notNull().default(true),
+  parentConsentVerified: integer('parent_consent_verified', { mode: 'boolean' }).notNull().default(true),
+  viewCount: integer('view_count').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const cmsMedia = sqliteTable('cms_media', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  albumName: text('album_name'),
+  fileKey: text('file_key').notNull(),
+  fileName: text('file_name').notNull(),
+  fileSize: integer('file_size').notNull(),
+  mimeType: text('mime_type').notNull(),
+  altText: text('alt_text').notNull(),
+  caption: text('caption'),
+  width: integer('width'),
+  height: integer('height'),
+  tagsJson: text('tags_json'),
+  hasChildPhotoConsent: integer('has_child_photo_consent', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const onlineAdmissionApplications = sqliteTable('online_admission_applications', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  applicationNumber: text('application_number').notNull().unique(),
+  academicYearId: text('academic_year_id').notNull(),
+  seekingClassId: text('seeking_class_id').notNull(),
+  applicantFirstName: text('applicant_first_name').notNull(),
+  applicantLastName: text('applicant_last_name').notNull(),
+  dob: text('dob').notNull(),
+  gender: text('gender').notNull(),
+  category: text('category').notNull().default('general'), // general, obc, sc, st, rte_ews
+  fatherName: text('father_name').notNull(),
+  fatherPhone: text('father_phone').notNull(),
+  fatherEmail: text('father_email'),
+  fatherOccupation: text('father_occupation'),
+  motherName: text('mother_name').notNull(),
+  motherPhone: text('mother_phone'),
+  guardianRelationship: text('guardian_relationship'),
+  residentialAddressJson: text('residential_address_json').notNull(),
+  distanceKm: real('distance_km').notNull().default(0),
+  siblingStudentId: text('sibling_student_id'),
+  isStaffWard: integer('is_staff_ward', { mode: 'boolean' }).notNull().default(false),
+  previousSchoolName: text('previous_school_name'),
+  previousClassPassed: text('previous_class_passed'),
+  previousMarksPercentage: real('previous_marks_percentage'),
+  uploadedDocumentsJson: text('uploaded_documents_json').notNull().default('[]'),
+  eSignatureName: text('e_signature_name').notNull(),
+  dpdpConsentVersion: text('dpdp_consent_version').notNull().default('v1.0'),
+  dpdpConsentAgreedAt: text('dpdp_consent_agreed_at').notNull(),
+  applicationFeePaise: integer('application_fee_paise').notNull().default(50000),
+  applicationFeeStatus: text('application_fee_status').notNull().default('unpaid'), // unpaid, paid, exempted
+  paymentReference: text('payment_reference'),
+  status: text('status').notNull().default('submitted'), // submitted, under_review, slot_booked, assessment_completed, offered, waitlisted, admitted, rejected, withdrawn
+  verificationStatus: text('verification_status').notNull().default('pending'), // pending, verified, rejected
+  verificationNotes: text('verification_notes'),
+  verifiedByStaffId: text('verified_by_staff_id'),
+  compositeScore: real('composite_score'),
+  meritRank: integer('merit_rank'),
+  seatLockExpiresAt: text('seat_lock_expires_at'),
+  admissionFeePaise: integer('admission_fee_paise').notNull().default(0),
+  admissionFeeStatus: text('admission_fee_status').notNull().default('unpaid'),
+  convertedStudentId: text('converted_student_id'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const admissionTestSlots = sqliteTable('admission_test_slots', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  slotName: text('slot_name').notNull(),
+  testDate: text('test_date').notNull(),
+  startTime: text('start_time').notNull(),
+  endTime: text('end_time').notNull(),
+  venue: text('venue').notNull(),
+  maxCapacity: integer('max_capacity').notNull(),
+  bookedCount: integer('booked_count').notNull().default(0),
+  instructions: text('instructions'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const admissionSlotBookings = sqliteTable('admission_slot_bookings', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  applicationId: text('application_id').notNull().unique(),
+  slotId: text('slot_id').notNull(),
+  admitCardNumber: text('admit_card_number').notNull().unique(),
+  writtenScore: real('written_score'),
+  interviewScore: real('interview_score'),
+  interviewerRemarks: text('interviewer_remarks'),
+  attendanceStatus: text('attendance_status').notNull().default('scheduled'), // scheduled, present, absent
+  createdAt: text('created_at').notNull(),
+});
+
+export const admissionMeritCriteria = sqliteTable('admission_merit_criteria', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  classId: text('class_id').notNull(),
+  testScoreWeight: real('test_score_weight').notNull().default(0.50),
+  interviewScoreWeight: real('interview_score_weight').notNull().default(0.30),
+  siblingPoints: real('sibling_points').notNull().default(10),
+  staffWardPoints: real('staff_ward_points').notNull().default(10),
+  distanceMaxPoints: real('distance_max_points').notNull().default(10),
+  rteQuotaPercent: real('rte_quota_percent').notNull().default(25.0),
+  availableSeats: integer('available_seats').notNull().default(40),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const admissionCrmLeads = sqliteTable('admission_crm_leads', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  leadNumber: text('lead_number').notNull().unique(),
+  studentName: text('student_name').notNull(),
+  parentName: text('parent_name').notNull(),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  seekingClassId: text('seeking_class_id').notNull(),
+  source: text('source').notNull(), // website, qr_poster, walk_in, whatsapp, referral, campaign
+  campaignTag: text('campaign_tag'),
+  utmSource: text('utm_source'),
+  referralType: text('referral_type'), // parent, staff, none
+  referrerName: text('referrer_name'),
+  stage: text('stage').notNull().default('new'), // new, contacted, campus_tour_booked, application_started, enrolled, lost
+  assignedStaffId: text('assigned_staff_id'),
+  conversionProbability: real('conversion_probability').notNull().default(0.20),
+  campusTourDate: text('campus_tour_date'),
+  notes: text('notes'),
+  lastContactedAt: text('last_contacted_at'),
+  nextFollowUpDate: text('next_follow_up_date'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const admissionLeadActivities = sqliteTable('admission_lead_activities', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  leadId: text('lead_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  activityType: text('activity_type').notNull(), // call, note, campus_tour, email, stage_change
+  details: text('details').notNull(),
+  outcome: text('outcome'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const cmsPublicEnquiries = sqliteTable('cms_public_enquiries', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone').notNull(),
+  subject: text('subject').notNull(),
+  message: text('message').notNull(),
+  ipHash: text('ip_hash'),
+  isSpamFiltered: integer('is_spam_filtered', { mode: 'boolean' }).notNull().default(false),
+  status: text('status').notNull().default('unread'), // unread, read, replied
+  createdAt: text('created_at').notNull(),
+});
+

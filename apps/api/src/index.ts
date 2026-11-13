@@ -43,6 +43,10 @@ import { accountsDepthRouter } from './routes/accounts_depth.ts';
 import { managementRouter } from './routes/management.ts';
 import { lmsRouter } from './routes/lms.ts';
 import { cbtAdvancedRouter } from './routes/cbt_advanced.ts';
+import { cmsRouter } from './routes/cms.ts';
+import { publicPortalRouter } from './routes/public_portal.ts';
+import { onlineAdmissionsRouter } from './routes/online_admissions.ts';
+import { enquiryCrmRouter } from './routes/enquiry_crm.ts';
 import { seedDatabase } from './seed.ts';
 
 const app = new Hono<AppEnv>();
@@ -124,6 +128,10 @@ app.route('/api/accounts-depth', accountsDepthRouter);
 app.route('/api/management', managementRouter);
 app.route('/api/lms', lmsRouter);
 app.route('/api/cbt-advanced', cbtAdvancedRouter);
+app.route('/api/cms', cmsRouter);
+app.route('/api/public', publicPortalRouter);
+app.route('/api/admissions-online', onlineAdmissionsRouter);
+app.route('/api/crm', enquiryCrmRouter);
 
 // Cloudflare Workers Static Assets fallback for Frontend SPA
 app.all('*', async (c) => {

@@ -448,6 +448,48 @@ All notable changes and architectural milestones for Edugex are documented in th
 - **Student CBT Performance Dossier PDF (`@edugex/pdf/cbt-result-dossier`)**:
   - Itemized PDF dossier with question summary, student response, model answer, marks breakdown, and examination seal.
 
+---
+
+## [Phase 9.0.0] — 2026-11-14
+
+### Public School Website CMS & Block Builder
+- **Headless Website & Branding Studio (`apps/api/src/routes/cms.ts`)**:
+  - Cloudflare custom domain & subdomain routing per school tenant with zero external logins.
+  - Page builder with fixed, high-typography block system: Hero with photo, Key Metrics stats counter, Principal's message, Academics, Facilities, Faculty directory, Fee structure, and Contact map.
+  - Multi-language preview switch supporting English, Hindi, and Bengali.
+  - Draft, preview, and scheduled publishing states with immutable version snapshots (`cms_page_versions`) and 1-click rollback.
+  - Mandatory Public Disclosure builder compliant with CBSE Appendix IX.
+- **Accessible Media Library on Cloudflare R2**:
+  - Mandatory descriptive alt-text enforced for WCAG AA compliance and child protection.
+  - Gallery albums with event tagging and DPDP photo consent indicators.
+- **DPDP-Safe Public Notice Board & Circulars**:
+  - Public news, announcements, circulars, and board distinction toppers with verified parental consent checks (`cms_news_events`).
+
+### Online Admission Portal & Multi-Step Wizard
+- **Public Applicant Journey (`apps/api/src/routes/online_admissions.ts`, `apps/web/src/pages/OnlineAdmissionPortal.tsx`)**:
+  - 6-step guided wizard: Target class & seat availability, Candidate and parent details with sibling detection, Document uploads with file-type checks, Quota/category selection (General, OBC, SC/ST, RTE/EWS 25% quota) and proximity distance calculator, Legal undertaking with electronic signature, Application fee payment receipt slip.
+  - Automatic sequence generation of official application numbers (`APP-YYYY-SEQ`).
+  - Online application tracking console by Application Number + DOB with interactive 5-stage timeline.
+- **Entrance Assessment Slot Booking & Pure-JS Admit Card (`@edugex/pdf/admission-admit-card`)**:
+  - Self-service slot reservation for entrance tests and parent interviews.
+  - Vector PDF Admit Card / Hall Ticket with candidate particulars, time slot, venue instructions, and invigilator signature boxes.
+
+### Admissions CRM & Merit List Engine
+- **Mathematical Merit Engine (`packages/shared/admissions_crm_engine`)**:
+  - NEP 2020 age eligibility calculator (`validateClassAgeEligibility`) evaluating candidate birth dates against grade levels as of statutory cutoff dates.
+  - Weighted composite scoring (written test, interview, sibling points, staff ward bonus, proximity scoring).
+  - Statutory 25% RTE/EWS quota seat allocation prioritized first, followed by open merit ranking with deterministic tie-breaking.
+  - Automated waitlist ranking and vacant seat promotion engine (`promoteWaitlistApplicants`).
+  - Heuristic lead conversion probability model (`calculateLeadConversionProbability`).
+- **Admissions Management Console (`apps/web/src/pages/EnquiryCrm.tsx`)**:
+  - Kanban pipeline across 5 stages (`New`, `Contacted`, `Campus Tour Booked`, `Application Started`, `Enrolled`) with conversion probability badges.
+  - Document verification desk with approve/reject controls and inline notes.
+  - Merit List & Quota Studio with 1-click offer generation and seat lock expiration timers.
+  - 1-click convert admitted candidate to official student record with automatic admission number generation and class section allocation.
+- **Pure-JS Vector PDF Documents (`@edugex/pdf`)**:
+  - `admission-application-summary.ts`: Official application dossier with applicant photo box, parent undertaking, document verification checklist, and tear-off receipt slip.
+  - `admission-offer-letter.ts`: Formal admission offer letter with seat lock expiry countdown, fee schedule, and parent acceptance tear-off slip.
+
 
 
 

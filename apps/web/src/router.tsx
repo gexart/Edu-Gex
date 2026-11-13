@@ -46,6 +46,9 @@ import { ManagementCompliance } from './pages/ManagementCompliance';
 import { LmsCourses } from './pages/LmsCourses';
 import { OnlineExamArena } from './pages/OnlineExamArena';
 import { ExamGradingAnalytics } from './pages/ExamGradingAnalytics';
+import { PublicWebsiteCms } from './pages/PublicWebsiteCms';
+import { OnlineAdmissionPortal } from './pages/OnlineAdmissionPortal';
+import { EnquiryCrm } from './pages/EnquiryCrm';
 
 function RequireAuth() {
   const { data: session, isLoading } = useSession();
@@ -311,10 +314,35 @@ const examGradingRoute = createRoute({
   component: ExamGradingAnalytics,
 });
 
+const publicWebsiteCmsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/cms/website',
+  component: PublicWebsiteCms,
+});
+
+const onlineAdmissionPortalRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/admissions/portal',
+  component: OnlineAdmissionPortal,
+});
+
+const publicAdmissionsPortalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admissions-portal',
+  component: OnlineAdmissionPortal,
+});
+
+const enquiryCrmRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/admissions/crm',
+  component: EnquiryCrm,
+});
+
 // Build Route Tree
 const routeTree = rootRoute.addChildren([
   loginRoute,
   firstLoginRoute,
+  publicAdmissionsPortalRoute,
   authedRoute.addChildren([
     dashboardRoute,
     student360Route,
@@ -329,6 +357,9 @@ const routeTree = rootRoute.addChildren([
     lmsCoursesRoute,
     onlineExamArenaRoute,
     examGradingRoute,
+    publicWebsiteCmsRoute,
+    onlineAdmissionPortalRoute,
+    enquiryCrmRoute,
     academicsRoute,
     studentsRoute,
     staffRoute,

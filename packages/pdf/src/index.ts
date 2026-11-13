@@ -13,3 +13,6 @@ export * from './question-paper';
 export * from './staff-offer-letter';
 export * from './course-certificate';
 export * from './cbt-result-dossier';
+export * from './admission-application-summary';
+export * from './admission-admit-card';
+export * from './admission-offer-letter';

@@ -192,3 +192,41 @@ Phases 1, 2, 3, 8, and 4 are verified, tested, hardened, and free of security, i
   - `pnpm test`: 11/11 packages passed (150 tests passed, 0 failures).
   - `pnpm lint`: 0 warnings, 0 errors (`eslint . --max-warnings=0`).
   - `pnpm build`: 11/11 packages passed clean production build.
+
+---
+
+## 10. Phase 9 Public Website CMS, Online Admission Portal & Enquiry CRM Audit
+
+- **Migration**: `0009_phase9_cms_admissions.sql` applied locally via Wrangler D1. All 21 commands executed cleanly.
+- **Drizzle Schema**: Added 12 SQLite tables:
+  - `cms_sites`, `cms_pages`, `cms_page_versions`, `cms_news_events`, `cms_media`, `cms_public_enquiries`.
+  - `online_admission_applications`, `admission_test_slots`, `admission_slot_bookings`, `admission_merit_criteria`, `admission_crm_leads`, `admission_lead_activities`.
+- **Shared Mathematical & CRM Engines (`packages/shared`)**:
+  - `admissions_crm_engine.ts`:
+    - NEP 2020 regulatory age eligibility evaluator (`validateClassAgeEligibility`) checking grade-level cutoffs.
+    - Composite admission score calculation with test score, interview, sibling points, staff ward bonus, and linear proximity scoring.
+    - Quota-prioritized merit list generation (`generateMeritList`) allocating 25% RTE/EWS statutory seats first, open merit ranking, and deterministic tie-breaking (Composite Score > Written Test > Interview > Older DOB).
+    - Automated waitlist promotion engine (`promoteWaitlistApplicants`).
+    - Heuristic lead conversion probability scoring (`calculateLeadConversionProbability`) yielding score (0.05..0.95), conversion tier, and positive/negative drivers (89 total tests passing in `@edugex/shared`).
+- **Pure-JS Vector PDF Documents (`packages/pdf`)**:
+  - `admission-application-summary.ts`: Archival application dossier with photo box, parent undertaking, document checklist, and tear-off receipt slip.
+  - `admission-admit-card.ts`: Entrance assessment admit card / hall ticket with reporting time, instructions, venue details, and invigilator signature boxes.
+  - `admission-offer-letter.ts`: Formal admission offer letter with seat lock expiry deadline, fee schedule, and parent acceptance tear-off slip (15 total tests passing in `@edugex/pdf`).
+- **API Endpoints**:
+  - `/api/cms`: Headless CMS site configuration, versioned page builder with immutable snapshots and rollback, DPDP-safe news circulars, media library on R2 with mandatory alt-text, CBSE Appendix IX mandatory public disclosure, and contact enquiries.
+  - `/api/public`: Public unauthenticated website endpoints (site branding, published pages by slug, news/circulars feed, seat availability matrix, anti-spam contact form).
+  - `/api/admissions-online`: Multi-step guided application submission, application tracking by Application Number + DOB, entrance assessment slot booking, Admit Card PDF stream, Offer Letter PDF stream, Application Summary PDF stream, document verification desk, merit list generator, and 1-click student enrollment.
+  - `/api/crm`: Lead pipeline management, stage transitions, interaction activity journal, campus tour scheduler, and funnel conversion metrics.
+- **Web UI Studio & Workstations**:
+  - `PublicWebsiteCms.tsx`: 4-tab website builder (Block Editor with live responsive canvas & multi-language preview, News/Circulars publisher with DPDP consent checks, Media Library with mandatory alt-text, and Branding & SEO settings).
+  - `OnlineAdmissionPortal.tsx`: Dual-mode public portal (6-step guided application wizard with age check, sibling detection, document uploads, declaration with e-signature, fee payment receipt, and real-time 5-stage application tracking timeline).
+  - `EnquiryCrm.tsx`: Admissions officer console (5-column Kanban pipeline with conversion probability badges, Document Verification Desk with inline verification controls, Merit List & Quota Allocation Studio, and Funnel Analytics).
+- **Navigation Mounted in `AppShell.tsx` & Router**:
+  - `Public Website CMS` (`/cms/website`)
+  - `Enquiry CRM & Pipeline` (`/admissions/crm`)
+  - `Online Admission Portal` (`/admissions/portal` & public `/admissions-portal`)
+- **Quality Gates**:
+  - `pnpm typecheck`: 11/11 packages passed (code 0).
+  - `pnpm test`: 11/11 packages passed (159 total tests passed, 0 failures).
+  - `pnpm lint`: 0 warnings, 0 errors (`eslint . --max-warnings=0`).
+  - `pnpm build`: 11/11 packages passed clean production build.

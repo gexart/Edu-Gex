@@ -28,3 +28,4 @@ export * from './tax_engine.ts';
 export * from './school_presets_engine.ts';
 export * from './lms_engine.ts';
 export * from './exam_grading_engine.ts';
+export * from './admissions_crm_engine.ts';
