@@ -37,3 +37,4 @@ CREATE INDEX IF NOT EXISTS idx_job_applicants_school_job ON job_applicants (scho
 -- Facilities & Logistics
 CREATE INDEX IF NOT EXISTS idx_transport_stops_school_route ON transport_stops (school_id, route_id);
 CREATE INDEX IF NOT EXISTS idx_hostel_rooms_school_bldg ON hostel_rooms (school_id, building_id);
+

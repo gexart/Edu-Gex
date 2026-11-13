@@ -33,6 +33,8 @@ import {
   ShieldCheck,
   Navigation,
   Compass,
+  CheckSquare,
+  Wrench,
 } from 'lucide-react';
 import { Button, Badge, Modal, Input, Spinner } from '@edugex/ui';
 import { useSession, useLogout, useRevertImpersonation } from '../lib/session';
@@ -141,6 +143,12 @@ const NAVIGATION_SECTIONS: NavSection[] = [
         roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher', 'office_staff', 'parent', 'student'],
       },
       {
+        label: 'Teacher Workspace',
+        to: '/teacher/workspace',
+        icon: <BookOpen className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher'],
+      },
+      {
         label: 'Teaching & Syllabus',
         to: '/teaching',
         icon: <BookOpen className="w-4 h-4" strokeWidth={1.5} />,
@@ -209,6 +217,12 @@ const NAVIGATION_SECTIONS: NavSection[] = [
         roles: ['super_admin', 'principal', 'accounts_officer'],
       },
       {
+        label: 'Treasury & Bank Match',
+        to: '/accounts/depth',
+        icon: <Scale className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'accounts_officer'],
+      },
+      {
         label: 'Staff Payroll',
         to: '/payroll',
         icon: <Banknote className="w-4 h-4" strokeWidth={1.5} />,
@@ -219,6 +233,12 @@ const NAVIGATION_SECTIONS: NavSection[] = [
   {
     title: 'FACILITIES & INVENTORY',
     items: [
+      {
+        label: 'Staff HR & Maintenance',
+        to: '/hr/lifecycle',
+        icon: <Wrench className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'office_staff'],
+      },
       {
         label: 'Transport & Hostel',
         to: '/facilities',
@@ -253,6 +273,12 @@ const NAVIGATION_SECTIONS: NavSection[] = [
   {
     title: 'GOVERNANCE & SYSTEM',
     items: [
+      {
+        label: 'Executive Governance & Presets',
+        to: '/management/compliance',
+        icon: <CheckSquare className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['principal', 'super_admin'],
+      },
       {
         label: 'School Settings',
         to: '/settings',

@@ -426,3 +426,4 @@ CREATE TABLE IF NOT EXISTS co_curricular_achievements (
 );
 
 CREATE INDEX IF NOT EXISTS idx_co_curr_student ON co_curricular_achievements(school_id, student_id, activity_type);
+

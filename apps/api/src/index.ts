@@ -36,6 +36,11 @@ import { safetyRouter } from './routes/safety.ts';
 import { healthRouter } from './routes/health.ts';
 import { parentPortalRouter } from './routes/parent_portal.ts';
 import { studentLifeRouter } from './routes/student_life.ts';
+import { teacherWorkspaceRouter } from './routes/teacher_workspace.ts';
+import { cbtRouter } from './routes/cbt.ts';
+import { hrLifecycleRouter } from './routes/hr_lifecycle.ts';
+import { accountsDepthRouter } from './routes/accounts_depth.ts';
+import { managementRouter } from './routes/management.ts';
 import { seedDatabase } from './seed.ts';
 
 const app = new Hono<AppEnv>();
@@ -110,6 +115,11 @@ app.route('/api/safety', safetyRouter);
 app.route('/api/health', healthRouter);
 app.route('/api/parent', parentPortalRouter);
 app.route('/api/student-life', studentLifeRouter);
+app.route('/api/teacher', teacherWorkspaceRouter);
+app.route('/api/cbt', cbtRouter);
+app.route('/api/hr', hrLifecycleRouter);
+app.route('/api/accounts-depth', accountsDepthRouter);
+app.route('/api/management', managementRouter);
 
 // Cloudflare Workers Static Assets fallback for Frontend SPA
 app.all('*', async (c) => {

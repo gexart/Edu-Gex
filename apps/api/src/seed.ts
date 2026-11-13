@@ -83,6 +83,21 @@ import {
   parentConsentForms,
   helpdeskTickets,
   coCurricularAchievements,
+  questionBank,
+  questionPaperBlueprints,
+  lessonPlans,
+  remedialGroups,
+  remedialStudents,
+  staffVacancies,
+  staffApplicants,
+  staffComplianceChecks,
+  facilityMaintenanceTickets,
+  bankAccounts,
+  bankStatementTransactions,
+  chequeRecords,
+  feeRefunds,
+  schoolApprovalRequests,
+  schoolPresets,
 } from './db/schema.ts';
 import { hashPassword } from './auth/crypto.ts';
 import { calculateGradeAndPoints } from '@edugex/shared';
@@ -2145,6 +2160,398 @@ export async function seedDatabase(d1: D1Database) {
   for (const cca of coCurricularAchievementsToSeed) {
     await db.insert(coCurricularAchievements).values(cca).onConflictDoNothing();
   }
+
+  // ============================================================================
+  // PHASE 5 DEMO SEEDING: TEACHER WORKSPACE, HR, TREASURY, COMPLIANCE & PRESETS
+  // ============================================================================
+
+  // 1. Question Bank Items
+  const questionBankToSeed = [
+    {
+      id: 'qb_01',
+      schoolId,
+      classId: 'cls_10',
+      subjectId: 'sub_math',
+      chapter: 'Quadratic Equations',
+      topic: 'Discriminant and Nature of Roots',
+      questionText: 'If the discriminant D = b^2 - 4ac > 0 and is a perfect square, what is the nature of the roots of the quadratic equation?',
+      questionType: 'mcq',
+      optionsJson: JSON.stringify([
+        { text: 'Real, rational, and unequal', isCorrect: true },
+        { text: 'Real, irrational, and unequal', isCorrect: false },
+        { text: 'Real and equal', isCorrect: false },
+        { text: 'Imaginary / complex', isCorrect: false },
+      ]),
+      correctAnswer: 'Real, rational, and unequal',
+      marks: 1,
+      difficulty: 'medium',
+      bloomLevel: 'understand',
+      explanation: 'When D > 0 and a perfect square, sqrt(D) is rational, yielding two distinct rational roots.',
+      createdByStaffId: 'stf_02',
+      createdAt: now,
+    },
+    {
+      id: 'qb_02',
+      schoolId,
+      classId: 'cls_10',
+      subjectId: 'sub_math',
+      chapter: 'Trigonometry',
+      topic: 'Trigonometric Identities',
+      questionText: 'Prove that (sin A / (1 + cos A)) + ((1 + cos A) / sin A) = 2 cosec A.',
+      questionType: 'short',
+      optionsJson: null,
+      correctAnswer: 'Take LCM: (sin^2 A + (1 + cos A)^2) / (sin A (1 + cos A)) = (sin^2 A + 1 + 2cos A + cos^2 A) / ... = 2(1 + cos A) / (sin A (1 + cos A)) = 2 / sin A = 2 cosec A',
+      marks: 3,
+      difficulty: 'hard',
+      bloomLevel: 'apply',
+      explanation: 'Standard trigonometric identity manipulation using sin^2 A + cos^2 A = 1.',
+      createdByStaffId: 'stf_02',
+      createdAt: now,
+    },
+    {
+      id: 'qb_03',
+      schoolId,
+      classId: 'cls_10',
+      subjectId: 'sub_phy',
+      chapter: 'Electricity',
+      topic: 'Ohm’s Law and Resistivity',
+      questionText: 'State Ohm’s law and express it mathematically with unit definitions for potential difference, current, and resistance.',
+      questionType: 'short',
+      optionsJson: null,
+      correctAnswer: 'V = IR at constant temperature. V in Volts (V), I in Amperes (A), R in Ohms (Ω).',
+      marks: 3,
+      difficulty: 'medium',
+      bloomLevel: 'understand',
+      explanation: 'Potential difference across a conductor is directly proportional to electric current flowing through it provided temperature remains constant.',
+      createdByStaffId: 'stf_01',
+      createdAt: now,
+    },
+    {
+      id: 'qb_04',
+      schoolId,
+      classId: 'cls_10',
+      subjectId: 'sub_phy',
+      chapter: 'Light - Reflection and Refraction',
+      topic: 'Mirror Formula and Magnification',
+      questionText: 'A concave mirror produces a real inverted image three times enlarged of an object placed at 10 cm in front of it. Where is the image located?',
+      questionType: 'mcq',
+      optionsJson: JSON.stringify([
+        { text: '-30 cm', isCorrect: true },
+        { text: '+30 cm', isCorrect: false },
+        { text: '-20 cm', isCorrect: false },
+        { text: '+15 cm', isCorrect: false },
+      ]),
+      correctAnswer: '-30 cm',
+      marks: 2,
+      difficulty: 'medium',
+      bloomLevel: 'apply',
+      explanation: 'm = -v/u => -3 = -v / (-10) => v = -30 cm (30 cm in front of mirror).',
+      createdByStaffId: 'stf_01',
+      createdAt: now,
+    },
+  ];
+  for (const q of questionBankToSeed) {
+    await db.insert(questionBank).values(q).onConflictDoNothing();
+  }
+
+  // 2. Question Paper Blueprint
+  const blueprintToSeed = {
+    id: 'bp_math_term1',
+    schoolId,
+    title: 'Class 10 Mathematics Term 1 Standard Blueprint',
+    classId: 'cls_10',
+    subjectId: 'sub_math',
+    totalMarks: 80,
+    durationMinutes: 180,
+    generalInstructions: '1. All questions are compulsory.\n2. Section A comprises 20 MCQs of 1 mark each.\n3. Section B comprises 5 Short Answer questions of 2 marks each.\n4. Section C comprises 6 Short Answer questions of 3 marks each.\n5. Section D comprises 4 Long Answer questions of 5 marks each.\n6. Section E comprises 3 Case-Based questions of 4 marks each.',
+    structureJson: JSON.stringify({
+      sections: [
+        { name: 'Section A (MCQs)', questionCount: 20, marksPerQuestion: 1, difficultyBreakdown: { easy: 10, medium: 8, hard: 2 } },
+        { name: 'Section B (Short Answer I)', questionCount: 5, marksPerQuestion: 2, difficultyBreakdown: { easy: 2, medium: 2, hard: 1 } },
+        { name: 'Section C (Short Answer II)', questionCount: 6, marksPerQuestion: 3, difficultyBreakdown: { easy: 1, medium: 3, hard: 2 } },
+        { name: 'Section D (Long Answer)', questionCount: 4, marksPerQuestion: 5, difficultyBreakdown: { easy: 0, medium: 2, hard: 2 } },
+        { name: 'Section E (Case-Based)', questionCount: 3, marksPerQuestion: 4, difficultyBreakdown: { easy: 1, medium: 1, hard: 1 } },
+      ],
+    }),
+    createdByStaffId: 'stf_02',
+    createdAt: now,
+  };
+  await db.insert(questionPaperBlueprints).values(blueprintToSeed).onConflictDoNothing();
+
+  // 3. Lesson Plans
+  const lessonPlansToSeed = [
+    {
+      id: 'lp_01',
+      schoolId,
+      teacherStaffId: 'stf_02',
+      classId: 'cls_10',
+      subjectId: 'sub_math',
+      planType: 'daily',
+      chapterTitle: 'Quadratic Equations: Derivation of the Quadratic Formula',
+      learningOutcomes: 'Students will understand the method of completing the square and derive x = (-b ± √(b² - 4ac)) / (2a).',
+      pedagogyMethods: 'Interactive chalkboard demonstration followed by guided peer pair problem-solving.',
+      resourcesNeeded: 'NCERT Class 10 Textbook, Graph sheets, Geogebra demonstration of parabolic roots.',
+      assessmentStrategy: 'Exit slip with two quick discriminant calculations.',
+      plannedDate: '2026-11-20',
+      completionStatus: 'planned',
+      hodFeedback: 'Excellent pedagogical scaffolding. Ensure common sign mistakes under the radical are highlighted.',
+      reviewedByStaffId: 'stf_01',
+      reviewedAt: now,
+      createdAt: now,
+    },
+  ];
+  for (const lp of lessonPlansToSeed) {
+    await db.insert(lessonPlans).values(lp).onConflictDoNothing();
+  }
+
+  // 4. Remedial Cohort & Student
+  const remedialGroupToSeed = {
+    id: 'rem_grp_01',
+    schoolId,
+    title: 'Class 10 Algebra & Trigonometry Foundation Circle',
+    subjectId: 'sub_math',
+    classId: 'cls_10',
+    teacherStaffId: 'stf_02',
+    scoreThresholdPercent: 40.0,
+    description: 'Targeted zero-period intervention targeting fundamental equation solving and trigonometric transformations.',
+    status: 'active',
+    createdAt: now,
+  };
+  await db.insert(remedialGroups).values(remedialGroupToSeed).onConflictDoNothing();
+
+  await db.insert(remedialStudents).values({
+    id: 'rem_stu_01',
+    schoolId,
+    groupId: 'rem_grp_01',
+    studentId: 'stu_0001',
+    initialScorePercent: 32.5,
+    currentScorePercent: 44.0,
+    notes: 'Significant improvement observed in factorisation and sign rules after 3 guided sessions.',
+    status: 'progressing',
+    addedAt: now,
+  }).onConflictDoNothing();
+
+  // 5. Staff Vacancies & Applicants
+  const vacancyToSeed = {
+    id: 'vac_01',
+    schoolId,
+    jobTitle: 'PGT Computer Science & Artificial Intelligence',
+    department: 'Computer Science',
+    openingsCount: 1,
+    experienceRequiredYears: 3,
+    qualificationRequired: 'M.Tech / M.Sc Computer Science / MCA with B.Ed.',
+    jobDescription: 'Teach Python, SQL, Computer Networks, and AI curriculum to Senior Secondary classes 11 and 12.',
+    status: 'open',
+    createdAt: now,
+  };
+  await db.insert(staffVacancies).values(vacancyToSeed).onConflictDoNothing();
+
+  await db.insert(staffApplicants).values({
+    id: 'app_01',
+    schoolId,
+    vacancyId: 'vac_01',
+    applicantName: 'Rohan Mehra',
+    email: 'rohan.mehra@example.com',
+    phone: '+919876543210',
+    resumeUrl: '/documents/resumes/rohan_mehra_pgt.pdf',
+    yearsExperience: 4,
+    currentStage: 'interview_scheduled',
+    interviewDate: '2026-11-25',
+    interviewScore: 84.5,
+    notes: 'Strong Python and cloud fundamentals; excellent mock lesson delivery.',
+    createdAt: now,
+  }).onConflictDoNothing();
+
+  // 6. Staff Compliance Checks
+  const complianceChecksToSeed = [
+    {
+      id: 'comp_01',
+      schoolId,
+      staffId: 'stf_01',
+      checkType: 'pocso_declaration',
+      status: 'verified',
+      verificationDate: '2026-06-15',
+      validUntil: '2027-06-14',
+      referenceNumber: 'POCSO-2026-STF01',
+      certificateUrl: '/compliance/pocso_stf01.pdf',
+      verifiedByStaffId: 'stf_01',
+      createdAt: now,
+    },
+    {
+      id: 'comp_02',
+      schoolId,
+      staffId: 'stf_01',
+      checkType: 'police_verification',
+      status: 'verified',
+      verificationDate: '2026-06-10',
+      validUntil: '2029-06-09',
+      referenceNumber: 'DL-POL-VER-882194',
+      certificateUrl: '/compliance/police_ver_stf01.pdf',
+      verifiedByStaffId: 'stf_01',
+      createdAt: now,
+    },
+  ];
+  for (const cc of complianceChecksToSeed) {
+    await db.insert(staffComplianceChecks).values(cc).onConflictDoNothing();
+  }
+
+  // 7. Facility Maintenance Tickets
+  await db.insert(facilityMaintenanceTickets).values({
+    id: 'fmt_01',
+    schoolId,
+    ticketNumber: 'MAINT-2026-0042',
+    category: 'electrical',
+    priority: 'high',
+    location: 'Senior Physics Laboratory, Room 204',
+    title: 'Ceiling projector lamp flicker & HDMI cable replacement',
+    description: 'Ceiling-mounted interactive projector lamp flickers intermittently and HDMI signal drops during lectures.',
+    reportedByUserId: 'usr_teacher',
+    assignedStaffId: 'stf_01',
+    status: 'in_progress',
+    photoUrl: '/maintenance/proj_lamp_204.jpg',
+    slaDueAt: '2026-11-18',
+    createdAt: now,
+  }).onConflictDoNothing();
+
+  // 8. Bank Account & Statement Transactions
+  const bankAccountToSeed = {
+    id: 'bank_hdfc_01',
+    schoolId,
+    bankName: 'HDFC Bank',
+    accountNumber: '50200049182391',
+    ifscCode: 'HDFC0000240',
+    branchName: 'RK Puram Sector 12, New Delhi',
+    accountType: 'current',
+    openingBalancePaise: 125000000,
+    currentBalancePaise: 128500000,
+    isPrimary: true,
+    createdAt: now,
+  };
+  await db.insert(bankAccounts).values(bankAccountToSeed).onConflictDoNothing();
+
+  const transactionsToSeed = [
+    {
+      id: 'bst_01',
+      schoolId,
+      bankAccountId: 'bank_hdfc_01',
+      transactionDate: '2026-11-05',
+      valueDate: '2026-11-05',
+      narration: 'NEFT CR-HDFC0001-AARAV SHARMA TUITION FEE Q3',
+      referenceUtr: 'CMS2026110599182',
+      debitPaise: 0,
+      creditPaise: 3500000,
+      runningBalancePaise: 128500000,
+      reconciliationStatus: 'unmatched',
+      createdAt: now,
+    },
+    {
+      id: 'bst_02',
+      schoolId,
+      bankAccountId: 'bank_hdfc_01',
+      transactionDate: '2026-11-02',
+      valueDate: '2026-11-02',
+      narration: 'ACH DR-TATA POWER DELHI DISTRIBUTION LAB ELEC',
+      referenceUtr: 'TPDDL2026110291',
+      debitPaise: 4250000,
+      creditPaise: 0,
+      runningBalancePaise: 125000000,
+      reconciliationStatus: 'matched',
+      matchedEntityId: 'bill_elec_nov',
+      matchedAt: now,
+      createdAt: now,
+    },
+  ];
+  for (const tx of transactionsToSeed) {
+    await db.insert(bankStatementTransactions).values(tx).onConflictDoNothing();
+  }
+
+  // 9. Cheque Record
+  await db.insert(chequeRecords).values({
+    id: 'chq_01',
+    schoolId,
+    chequeNumber: '004918',
+    bankName: 'State Bank of India',
+    amountPaise: 3500000,
+    drawerName: 'Rajesh Sharma',
+    studentId: 'stu_0001',
+    status: 'received',
+    receivedDate: '2026-11-10',
+    depositDate: '2026-11-12',
+    bounceChargePaise: 50000,
+    createdAt: now,
+  }).onConflictDoNothing();
+
+  // 10. Fee Refund
+  await db.insert(feeRefunds).values({
+    id: 'ref_01',
+    schoolId,
+    studentId: 'stu_0001',
+    refundType: 'caution_deposit',
+    amountPaise: 1000000,
+    reason: 'Caution money refund upon completion of academic tenure clearance.',
+    status: 'requested',
+    requestedByUserId: 'usr_parent_01',
+    createdAt: now,
+  }).onConflictDoNothing();
+
+  // 11. School Approval Requests
+  const approvalRequestsToSeed = [
+    {
+      id: 'appr_01',
+      schoolId,
+      requestType: 'fee_refund',
+      referenceId: 'ref_01',
+      title: 'Caution deposit refund authorisation (₹10,000) for Student stu_0001',
+      requesterUserId: 'usr_parent_01',
+      approverRole: 'principal',
+      status: 'pending',
+      createdAt: now,
+    },
+    {
+      id: 'appr_02',
+      schoolId,
+      requestType: 'question_paper',
+      referenceId: 'bp_math_term1',
+      title: 'Class 10 Mathematics Term 1 Examination Question Paper Approval',
+      requesterUserId: 'usr_teacher',
+      approverRole: 'principal',
+      status: 'pending',
+      createdAt: now,
+    },
+  ];
+  for (const ar of approvalRequestsToSeed) {
+    await db.insert(schoolApprovalRequests).values(ar).onConflictDoNothing();
+  }
+
+  // 12. School Preset
+  await db.insert(schoolPresets).values({
+    id: 'preset_tha_01',
+    schoolId,
+    schoolType: 'k12',
+    activeModulesJson: JSON.stringify({
+      academics: true,
+      cbt: true,
+      transport: true,
+      hostel: true,
+      library: true,
+      infirmary: true,
+      alumni: true,
+      feeManagement: true,
+    }),
+    terminologyJson: JSON.stringify({
+      classLabel: 'Grade',
+      sectionLabel: 'Section',
+      rollNoLabel: 'Roll Number',
+      termLabel: 'Term',
+      teacherLabel: 'Teacher',
+    }),
+    settingsJson: JSON.stringify({
+      showHostel: true,
+      showTransport: true,
+      multiStream: true,
+    }),
+    updatedAt: now,
+  }).onConflictDoNothing();
 
   return {
     success: true,

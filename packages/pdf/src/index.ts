@@ -9,3 +9,5 @@ export * from './id-card';
 export * from './tc';
 export * from './student-dossier';
 export * from './visitor-badge';
+export * from './question-paper';
+export * from './staff-offer-letter';

@@ -124,3 +124,4 @@ export async function generateVisitorBadgePdf(data: VisitorBadgeData): Promise<U
 
   return doc.pdf.save();
 }
+

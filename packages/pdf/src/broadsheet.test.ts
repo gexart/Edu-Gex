@@ -98,3 +98,4 @@ describe('Phase 8: Tabulation Broadsheet and Certificate PDFs', () => {
     expect(String.fromCharCode(...bytes.slice(0, 4))).toBe('%PDF');
   });
 });
+

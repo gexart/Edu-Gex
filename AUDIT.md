@@ -123,3 +123,42 @@ Phases 1, 2, 3, 8, and 4 are verified, tested, hardened, and free of security, i
   - `pnpm test`: 60 tests in `@edugex/shared`, 8 in `@edugex/pdf`, 16 in `@edugex/api`, 100% monorepo green.
   - `pnpm lint`: 0 warnings, 0 errors.
   - `pnpm build`: 8/8 packages passed clean production build.
+
+---
+
+## 8. Phase 5 Depth Audit (Teacher Workspace, HR Lifecycle, Accounts Depth, Compliance & Presets)
+
+- **Migration**: `0007_phase5_depth.sql` applied locally via Wrangler D1. All 49 SQL statements executed cleanly.
+- **Drizzle Schema**: Added 24 SQLite tables:
+  - `question_bank`, `question_paper_blueprints`, `question_papers`, `cbt_tests`, `cbt_test_questions`, `cbt_attempts`, `lesson_plans`, `remedial_groups`, `remedial_students`.
+  - `staff_vacancies`, `staff_applicants`, `staff_compliance_checks`, `staff_duty_rosters`, `biometric_attendance_logs`, `attendance_regularisations`, `facility_maintenance_tickets`, `room_lab_bookings`.
+  - `bank_accounts`, `bank_statement_transactions`, `cheque_records`, `fee_refunds`, `advance_fee_ledger`, `school_approval_requests`, `school_presets`.
+- **Shared Mathematical & Statutory Engines**:
+  - `blueprint_engine.ts`: Blueprint validation, question selection with difficulty & Bloom balance, Sets A/B/C rotation generator, CBT scoring engine.
+  - `bank_reconciliation_engine.ts`: High-precision reconciliation algorithm matching UTR numbers and amount equality within +/- 3-day windows.
+  - `tax_engine.ts`: Indian PF calculation (capped at ₹15,000 ceiling), ESI calculation (0.75% / 3.25% if gross <= ₹21,000), TDS estimator, Tally-compatible XML daybook voucher exporter.
+  - `school_presets_engine.ts`: 8 school archetypes (`k12`, `playschool`, `senior_secondary`, `residential`, `coaching`, `special_needs`, `vocational`, `trust_group`) with non-destructive feature flags and terminology mappings.
+- **Pure-JS PDF Engines**:
+  - `question-paper.ts`: Formatted CBSE/ICSE exam question paper with school header, general instructions box, section banners, MCQ options, and marks in margin.
+  - `staff-offer-letter.ts`: Formal appointment offer letter with compensation breakdown table and acceptance sign block.
+- **API Endpoints**:
+  - `/api/teacher`: Question bank CRUD, blueprint validator, sets A/B/C generator, question paper PDF endpoint, lesson plans, remedial cohort tracking.
+  - `/api/cbt`: CBT test scheduling, attempt start with question shuffling, auto-evaluation endpoint.
+  - `/api/hr`: Vacancy management, applicant pipeline, offer letter PDF generation, compliance verification, duty rosters, biometric punch import, maintenance tickets.
+  - `/api/accounts-depth`: Bank account management, statement CSV import, auto-reconciliation engine, cheque clearance & ₹500 bounce penalty, fee refund authorization, Tally XML daybook export, statutory tax summary.
+  - `/api/management`: Unified approvals inbox (leaves, concessions, refunds, papers), UDISE+ and RTE 25% quota compliance metrics, dynamic school-type preset switcher.
+- **Web UI Console**:
+  - `TeacherWorkspace.tsx`: 4 tabs (Question Bank, Blueprints & Multi-Set Papers, Lesson Plans, Remedial Cohorts).
+  - `HrLifecycle.tsx`: 4 tabs (Recruitment & Vacancies, Compliance & POCSO Checks, Duty Rosters & Biometric Punch, Facility Maintenance Helpdesk).
+  - `AccountsDepth.tsx`: 4 tabs (Bank Reconciliation with auto-match, Cheque Register with bounce actions, Fee Refunds & Caution Deposits, Tally XML & Statutory Tax).
+  - `ManagementCompliance.tsx`: 3 tabs (Unified Approvals Inbox, UDISE+ & RTE 25% Compliance, School-Type Preset Switcher).
+- **Navigation Mounted in `AppShell.tsx`**:
+  - `Teacher Workspace` (`/teacher/workspace`)
+  - `Staff HR & Maintenance` (`/hr/lifecycle`)
+  - `Treasury & Bank Match` (`/accounts/depth`)
+  - `Executive Governance & Presets` (`/management/compliance`)
+- **Quality Gates**:
+  - `pnpm typecheck`: 11/11 packages passed (code 0).
+  - `pnpm test`: 70 tests in `@edugex/shared`, 10 in `@edugex/pdf`, 16 in `@edugex/api`, 148 total tests passing across monorepo.
+  - `pnpm lint`: 0 warnings, 0 errors.
+  - `pnpm build`: 11/11 packages passed clean production build.

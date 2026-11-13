@@ -348,5 +348,66 @@ All notable changes and architectural milestones for Edugex are documented in th
   - Digital consent forms with timestamped, IP-stamped cryptographic e-signatures.
   - Integrated family helpdesk ticketing with SLA tracking.
 
+---
+
+## [Phase 5.0.0] — 2026-11-13
+
+### Teacher Workspace & Academic Depth
+- **Comprehensive Question Bank Engine (`packages/shared/blueprint_engine`)**:
+  - Multi-subject question repository categorised by Chapter, Topic, Difficulty (`easy`, `medium`, `hard`), and Bloom's Taxonomy cognitive levels (`remember`, `understand`, `apply`, `analyze`, `evaluate`, `create`).
+  - Support for multiple question modalities: Multiple Choice (MCQ), Short Answer, Long Answer, Fill-in-the-blank, True/False, Match the column, and Case-Based reasoning.
+- **Blueprint-Driven Multi-Set Question Paper Generator**:
+  - Blueprint schema validation guaranteeing strict section mark allocations, difficulty constraints, and cognitive balance.
+  - Question selection engine with automated rotation and question shuffling to generate Set A, Set B, and Set C test papers.
+- **Pure-JS Question Paper PDF Suite (`packages/pdf/question-paper`)**:
+  - Formatted CBSE/ICSE exam question papers with institutional crest, general instructions box, section banners, MCQ choice layout, and margin marks.
+- **Lesson Planning & HOD Supervisory Approvals**:
+  - Structured daily/weekly lesson plan authoring with learning outcomes, pedagogy, resources, and assessment strategies.
+  - HOD pedagogical review workflow with feedback and approval states.
+- **Remedial Cohorts & Learning Deficit Support**:
+  - Automated low-performer cohort identification with baseline vs. current score tracking and individualized support notes.
+- **Teacher Workspace Web UI (`apps/web/src/pages/TeacherWorkspace.tsx`)**:
+  - 4-tab educator portal: Question Bank, Blueprints & Sets Generator, Lesson Plans, and Remedial Cohorts.
+
+### Staff HR Lifecycle & Campus Helpdesk
+- **Recruitment Pipeline & Vacancies (`apps/api/src/routes/hr_lifecycle.ts`)**:
+  - End-to-end job opening requisition, applicant tracking, and interview scoring.
+  - Pure-JS Offer Letter & Appointment Letter generator (`packages/pdf/staff-offer-letter`) with compensation breakdown and acceptance covenants.
+- **Staff POCSO, Police & Compliance Verification**:
+  - Mandatory compliance tracking for POCSO declarations, police verification records, medical certificates, and teacher credential audits with expiry alerts.
+- **Duty Rosters & Biometric Punch Logs**:
+  - Automated scheduling of morning assembly supervision, bus duty, gate monitoring, and exam hall invigilation.
+  - Biometric device punch ingestion with attendance regularisation approval requests.
+- **Campus Facility Maintenance Helpdesk**:
+  - Ticketing portal for electrical, plumbing, civil, and IT equipment repairs with SLA tracking and completion sign-off.
+- **HR Lifecycle Web UI (`apps/web/src/pages/HrLifecycle.tsx`)**:
+  - 4-tab administrative console for HR, campus supervisors, and facility managers.
+
+### Accounts Depth, Treasury & Statutory Tax Engine
+- **Bank Statement Reconciliation Engine (`packages/shared/bank_reconciliation_engine`)**:
+  - High-precision transaction matching against fee receipts and purchase bills using UTR reference parsing, amount equality, and configurable +/- 3-day value date windows.
+- **Cheque Register & Bounce Management**:
+  - Full tracking of incoming cheques (Received, Deposited, Cleared, Bounced) with automated ₹500 bounce charge debit applied to student fee accounts.
+- **Fee Refunds & Caution Deposit Settlement**:
+  - Multi-tier refund authorization for TC departures, caution deposits, and overpayments with audit trails.
+- **Indian Statutory Payroll & Tax Engine (`packages/shared/tax_engine`)**:
+  - Provident Fund (EPF 12% subject to ₹15,000 statutory ceiling) and Employee State Insurance (ESI 0.75% / 3.25% for gross <= ₹21,000).
+  - Monthly TDS withholding calculation according to the Indian New Tax Regime slabs.
+  - Tally-compatible XML daybook voucher exporter with standard debit/credit accounting entries.
+- **Accounts Depth Web UI (`apps/web/src/pages/AccountsDepth.tsx`)**:
+  - 4-tab treasury workspace: Bank Reconciliation, Cheque Register, Fee Refunds, and Tally XML & Statutory Tax summaries.
+
+### Executive Governance, Approvals & School Presets
+- **Unified Institutional Approvals Inbox (`apps/api/src/routes/management.ts`)**:
+  - Single centralized approval hub for leaves, fee concessions, question papers, and fee refunds.
+- **UDISE+ & RTE 25% Quota Compliance**:
+  - Automated calculation of RTE Section 12(1)(c) disadvantaged group 25% quota fulfillment, Student-Teacher Ratio (STR) monitoring, and girl-to-boy gender parity indices.
+- **Dynamic School-Type Preset Engine (`packages/shared/school_presets_engine`)**:
+  - Instant re-configuration of the platform across 8 school archetypes: K-12 CBSE/ICSE, Playschool/Montessori, Senior Secondary Junior College, Residential Boarding, Competitive Coaching Academy, Special Needs Inclusive, Vocational Skills Institute, and Multi-Branch Trust Group.
+  - Non-destructive feature flag toggles and contextual terminology adaptation (Grade/Class, Teacher/Faculty, Term/Semester).
+- **Executive Governance Web UI (`apps/web/src/pages/ManagementCompliance.tsx`)**:
+  - 3-tab executive dashboard for Principals, Trustees, and Directors.
+
+
 
 

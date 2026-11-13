@@ -116,3 +116,4 @@ describe('Phase 4 Pure-JS PDF Generators', () => {
     expect(String.fromCharCode(...bytes.slice(0, 5))).toBe('%PDF-');
   });
 });
+

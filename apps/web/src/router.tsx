@@ -39,6 +39,10 @@ import { BusTracking } from './pages/BusTracking';
 import { CampusSafety } from './pages/CampusSafety';
 import { HealthInfirmary } from './pages/HealthInfirmary';
 import { ParentPortal } from './pages/ParentPortal';
+import { TeacherWorkspace } from './pages/TeacherWorkspace';
+import { HrLifecycle } from './pages/HrLifecycle';
+import { AccountsDepth } from './pages/AccountsDepth';
+import { ManagementCompliance } from './pages/ManagementCompliance';
 
 function RequireAuth() {
   const { data: session, isLoading } = useSession();
@@ -262,6 +266,30 @@ const parentPortalRoute = createRoute({
   component: ParentPortal,
 });
 
+const teacherWorkspaceRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/teacher/workspace',
+  component: TeacherWorkspace,
+});
+
+const hrLifecycleRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/hr/lifecycle',
+  component: HrLifecycle,
+});
+
+const accountsDepthRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/accounts/depth',
+  component: AccountsDepth,
+});
+
+const managementComplianceRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/management/compliance',
+  component: ManagementCompliance,
+});
+
 // Build Route Tree
 const routeTree = rootRoute.addChildren([
   loginRoute,
@@ -273,6 +301,10 @@ const routeTree = rootRoute.addChildren([
     busTrackingRoute,
     safetyRoute,
     healthRoute,
+    teacherWorkspaceRoute,
+    hrLifecycleRoute,
+    accountsDepthRoute,
+    managementComplianceRoute,
     academicsRoute,
     studentsRoute,
     staffRoute,

@@ -82,3 +82,4 @@
 - [ ] **Recheck Logging**: When a parent/student formally applies for re-totalling or answer script verification, record the case under **Re-Evaluations & Discrepancies**.
 - [ ] **Evaluation Cell Action**: Exam Cell re-evaluates the paper and either updates the score (which records in `exam_recheck_requests` and triggers a recalculation run) or marks the request rejected.
 - [ ] **Audit Trail**: Every adjustment is permanently recorded with the staff ID, timestamp, old marks, and new marks.
+

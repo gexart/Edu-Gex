@@ -348,3 +348,4 @@ export function computeToppers(results: EvaluatedStudentResult[], topN: number =
 
   return { classToppers, subjectToppers };
 }
+

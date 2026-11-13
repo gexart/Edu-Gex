@@ -145,3 +145,4 @@ CREATE TABLE IF NOT EXISTS exam_print_logs (
   printed_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_print_logs_school_target ON exam_print_logs (school_id, target_id, printed_at);
+
