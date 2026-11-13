@@ -408,6 +408,47 @@ All notable changes and architectural milestones for Edugex are documented in th
 - **Executive Governance Web UI (`apps/web/src/pages/ManagementCompliance.tsx`)**:
   - 3-tab executive dashboard for Principals, Trustees, and Directors.
 
+---
+
+## [Phase 7.0.0] — 2026-11-14
+
+### Built-in LMS & Content Studio
+- **Curriculum Course Spaces & Hierarchy (`apps/api/src/routes/lms.ts`)**:
+  - Automatic class-subject spaces and extra curricular offerings (Olympiad, Remedial, Skill).
+  - Module chapters with prerequisites (`evaluateCoursePrerequisites`) and scheduled release dates.
+  - Multi-modal content items: Rich notes with KaTeX equations, R2 file attachments, video lessons with resume tracking, and embedded quizzes.
+- **Note Broadcast Engine**:
+  - Push study notes/formula sheets directly to classes and sections with in-app tracking.
+- **Course Collaboration & Doubt Resolution**:
+  - Pinned announcement threads and threaded discussion boards with resolution markers.
+  - Private doubt submission queue for students with direct routing to lead teachers and 1-click FAQ promotion.
+- **Milestone Badges & Pure-JS Certificate (`@edugex/pdf/course-certificate`)**:
+  - Automated milestone badge evaluator (`evaluateMilestoneBadges`).
+  - Verifiable landscape Course Completion Certificate PDF with school header, student ID, verification QR box, and digital signatures.
+- **LMS Studio UI (`apps/web/src/pages/LmsCourses.tsx`)**:
+  - 4-tab educator & student studio: Curriculum Modules, Push Notes, Discussions, and Doubts Hub.
+
+### Online CBT Exam Arena & Proctoring
+- **Server-Authoritative Distraction-Free Exam Arena (`apps/web/src/pages/OnlineExamArena.tsx`)**:
+  - Mobile-first, calm test hall with questions stripped of answer keys.
+  - Persistent server countdown timer, autosave buffer with online/offline reconnect sync.
+  - Color-coded question palette (Answered, Not Answered, Flagged for Review, Current).
+  - Rule-based transparent integrity monitoring: window blur and tab-switch logging (`exam_proctoring_logs`) with violation warnings and disciplinary audit tracking.
+  - Instant digital submission receipt modal with cryptographic reference ID.
+
+### Automated Grading, Psychometrics & Gradebook Sync
+- **Multi-Modal Grading Engine (`@edugex/shared/exam_grading_engine`)**:
+  - Single MCQ, Multi-select MCQ (with partial credit and wrong-selection penalties), True/False, Fill-in-the-blank (synonyms and case rules), and Numerical (absolute delta and percentage tolerances).
+  - Proctoring integrity score calculator (`calculateIntegrityScore`).
+  - Psychometric Item Analysis (`calculateItemAnalysis`): Difficulty index ($p$-value), Discrimination index ($d$-value), and quality classification.
+- **Subjective Answer Evaluation & Invigilator Radar (`apps/web/src/pages/ExamGradingAnalytics.tsx`)**:
+  - Real-time candidate radar monitoring network heartbeats and tab departure incidents.
+  - Side-by-side subjective question grader with scoring rubrics and qualitative feedback.
+  - 1-click synchronization of CBT exam percentages into the official ERP Gradebook marksheet (`mapCbtScoreToGradebook`).
+- **Student CBT Performance Dossier PDF (`@edugex/pdf/cbt-result-dossier`)**:
+  - Itemized PDF dossier with question summary, student response, model answer, marks breakdown, and examination seal.
+
+
 
 
 

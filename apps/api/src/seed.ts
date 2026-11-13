@@ -98,6 +98,15 @@ import {
   feeRefunds,
   schoolApprovalRequests,
   schoolPresets,
+  courses,
+  courseSections,
+  courseItems,
+  studentCourseProgress,
+  courseDiscussions,
+  courseDoubts,
+  cbtTests,
+  cbtTestQuestions,
+  cbtAttempts,
 } from './db/schema.ts';
 import { hashPassword } from './auth/crypto.ts';
 import { calculateGradeAndPoints } from '@edugex/shared';
@@ -2551,6 +2560,190 @@ export async function seedDatabase(d1: D1Database) {
       multiStream: true,
     }),
     updatedAt: now,
+  }).onConflictDoNothing();
+
+  // ============================================================================
+  // PHASE 7 DEMO SEEDING: LMS COURSES, CONTENT STUDIO, FORUMS, CBT ARENA
+  // ============================================================================
+
+  // 1. Course Space
+  await db.insert(courses).values({
+    id: 'crs_demo_phy10',
+    schoolId,
+    title: 'Class 10 Physics: Advanced Electromagnetism & Modern Optics',
+    code: 'PHY-102-ADV',
+    classId: 'cls_10',
+    subjectId: 'sub_phy',
+    teacherStaffId: 'stf_01',
+    description: 'Comprehensive coverage of electromagnetic induction, Lenz’s law, magnetic flux, ray diagrams, and electrical power generation.',
+    isPublished: true,
+    createdAt: now,
+    updatedAt: now,
+  }).onConflictDoNothing();
+
+  // 2. Course Sections
+  const sec1 = {
+    id: 'sec_phy_m1',
+    schoolId,
+    courseId: 'crs_demo_phy10',
+    title: 'Module 1: Faraday’s Laws & Electromagnetic Induction',
+    orderIndex: 1,
+    releaseDate: '2026-11-01',
+    isHidden: false,
+    createdAt: now,
+  };
+  const sec2 = {
+    id: 'sec_phy_m2',
+    schoolId,
+    courseId: 'crs_demo_phy10',
+    title: 'Module 2: Lenz’s Law, Eddy Currents & AC Generators',
+    orderIndex: 2,
+    releaseDate: '2026-11-15',
+    isHidden: false,
+    prerequisitesJson: JSON.stringify(['itm_phy_01']),
+    createdAt: now,
+  };
+  await db.insert(courseSections).values(sec1).onConflictDoNothing();
+  await db.insert(courseSections).values(sec2).onConflictDoNothing();
+
+  // 3. Course Items
+  const itemsToSeed = [
+    {
+      id: 'itm_phy_01',
+      schoolId,
+      sectionId: 'sec_phy_m1',
+      courseId: 'crs_demo_phy10',
+      title: 'Faraday’s Landmark Experiments & Flux Formulations',
+      itemType: 'rich_note',
+      contentJson: JSON.stringify({
+        markdown: 'Whenever there is a relative motion between a conductor and a magnetic field, an electromotive force (EMF) is induced.',
+      }),
+      durationMinutes: 20,
+      orderIndex: 1,
+      createdAt: now,
+    },
+    {
+      id: 'itm_phy_02',
+      schoolId,
+      sectionId: 'sec_phy_m1',
+      courseId: 'crs_demo_phy10',
+      title: 'Laboratory Simulation: Visualizing Magnetic Flux Densities',
+      itemType: 'video',
+      videoUrl: 'https://stream.edugex.com/physics/induction-sim.mp4',
+      durationMinutes: 25,
+      orderIndex: 2,
+      createdAt: now,
+    },
+    {
+      id: 'itm_phy_03',
+      schoolId,
+      sectionId: 'sec_phy_m1',
+      courseId: 'crs_demo_phy10',
+      title: 'Self-Check Quiz: Magnetic Induction Fundamentals',
+      itemType: 'quiz',
+      durationMinutes: 15,
+      orderIndex: 3,
+      createdAt: now,
+    },
+    {
+      id: 'itm_phy_04',
+      schoolId,
+      sectionId: 'sec_phy_m2',
+      courseId: 'crs_demo_phy10',
+      title: 'Derivation of Motional EMF & Conservation of Energy',
+      itemType: 'rich_note',
+      durationMinutes: 30,
+      orderIndex: 1,
+      createdAt: now,
+    },
+  ];
+  for (const it of itemsToSeed) {
+    await db.insert(courseItems).values(it).onConflictDoNothing();
+  }
+
+  // 4. Student Course Progress
+  await db.insert(studentCourseProgress).values({
+    id: 'prog_stu01_itm01',
+    schoolId,
+    studentId: 'stu_0001',
+    courseId: 'crs_demo_phy10',
+    itemId: 'itm_phy_01',
+    status: 'completed',
+    progressPercent: 100,
+    timeSpentSeconds: 1200,
+    completedAt: now,
+    lastAccessedAt: now,
+  }).onConflictDoNothing();
+
+  // 5. Course Discussion
+  await db.insert(courseDiscussions).values({
+    id: 'disc_phy_01',
+    schoolId,
+    courseId: 'crs_demo_phy10',
+    itemId: 'itm_phy_01',
+    authorUserId: 'usr_teacher',
+    authorRole: 'teacher',
+    title: 'Recommended Reference Reading: Feynman Lectures on Physics Vol II',
+    content: 'Please review Section 17-2 before our Wednesday seminar on magnetic flux continuity.',
+    isPinned: true,
+    isResolved: false,
+    createdAt: now,
+  }).onConflictDoNothing();
+
+  // 6. Course Doubt
+  await db.insert(courseDoubts).values({
+    id: 'dbt_phy_01',
+    schoolId,
+    courseId: 'crs_demo_phy10',
+    itemId: 'itm_phy_01',
+    studentId: 'stu_0001',
+    teacherStaffId: 'stf_01',
+    doubtText: 'Why does the negative sign appear in Faraday-Lenz equation ε = -dΦ/dt?',
+    status: 'resolved',
+    answerText: 'The negative sign directly represents Lenz’s Law, indicating that the induced electromotive force creates a current whose magnetic field opposes the original change in flux.',
+    answeredAt: now,
+    isFaq: true,
+    createdAt: now,
+  }).onConflictDoNothing();
+
+  // 7. CBT Online Examination
+  await db.insert(cbtTests).values({
+    id: 'cbt_demo_101',
+    schoolId,
+    title: 'Class 10 Physics: Mid-Term Examination (CBT)',
+    classId: 'cls_10',
+    subjectId: 'sub_phy',
+    durationMinutes: 60,
+    totalMarks: 40,
+    passMarks: 14,
+    startWindow: '2026-11-10 08:00',
+    endWindow: '2026-11-25 18:00',
+    shuffleQuestions: true,
+    shuffleOptions: true,
+    status: 'active',
+    createdByStaffId: 'stf_01',
+    createdAt: now,
+  }).onConflictDoNothing();
+
+  // 8. CBT Test Questions
+  await db.insert(cbtTestQuestions).values([
+    { id: 'ctq_01', schoolId, cbtTestId: 'cbt_demo_101', questionId: 'qb_03', sequenceOrder: 1, marks: 3 },
+    { id: 'ctq_02', schoolId, cbtTestId: 'cbt_demo_101', questionId: 'qb_04', sequenceOrder: 2, marks: 2 },
+  ]).onConflictDoNothing();
+
+  // 9. CBT Attempt
+  await db.insert(cbtAttempts).values({
+    id: 'att_01',
+    schoolId,
+    cbtTestId: 'cbt_demo_101',
+    studentId: 'stu_0001',
+    startedAt: '2026-11-12 09:00:00',
+    submittedAt: '2026-11-12 09:48:22',
+    tabSwitchCount: 0,
+    scoreObtained: 38,
+    isEvaluated: true,
+    answersJson: JSON.stringify({ qb_03: 'V = IR', qb_04: '-30 cm' }),
+    status: 'submitted',
   }).onConflictDoNothing();
 
   return {

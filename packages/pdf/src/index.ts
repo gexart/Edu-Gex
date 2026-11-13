@@ -11,3 +11,5 @@ export * from './student-dossier';
 export * from './visitor-badge';
 export * from './question-paper';
 export * from './staff-offer-letter';
+export * from './course-certificate';
+export * from './cbt-result-dossier';

@@ -2031,3 +2031,150 @@ export const schoolPresets = sqliteTable('school_presets', {
   updatedAt: text('updated_at').notNull(),
 });
 
+// ============================================================================
+// PHASE 7: BUILT-IN LMS AND ONLINE EXAM ENGINE (MOODLE-STYLE CBT)
+// ============================================================================
+
+export const courses = sqliteTable('courses', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  title: text('title').notNull(),
+  code: text('code').notNull(),
+  classId: text('class_id'),
+  subjectId: text('subject_id'),
+  teacherStaffId: text('teacher_staff_id').notNull(),
+  description: text('description'),
+  coverImageUrl: text('cover_image_url'),
+  isPublished: integer('is_published', { mode: 'boolean' }).notNull().default(true),
+  settingsJson: text('settings_json'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const courseSections = sqliteTable('course_sections', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  courseId: text('course_id').notNull(),
+  title: text('title').notNull(),
+  orderIndex: integer('order_index').notNull().default(0),
+  releaseDate: text('release_date'),
+  isHidden: integer('is_hidden', { mode: 'boolean' }).notNull().default(false),
+  prerequisitesJson: text('prerequisites_json'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const courseItems = sqliteTable('course_items', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  sectionId: text('section_id').notNull(),
+  courseId: text('course_id').notNull(),
+  title: text('title').notNull(),
+  itemType: text('item_type').notNull(), // rich_note, video, document, link, quiz, assignment
+  contentJson: text('content_json'),
+  fileUrl: text('file_url'),
+  videoUrl: text('video_url'),
+  durationMinutes: integer('duration_minutes').default(15),
+  isDownloadable: integer('is_downloadable', { mode: 'boolean' }).notNull().default(true),
+  orderIndex: integer('order_index').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentCourseProgress = sqliteTable('student_course_progress', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  courseId: text('course_id').notNull(),
+  itemId: text('item_id').notNull(),
+  status: text('status').notNull().default('viewed'), // viewed, in_progress, completed, passed
+  progressPercent: real('progress_percent').notNull().default(100.0),
+  timeSpentSeconds: integer('time_spent_seconds').notNull().default(0),
+  completedAt: text('completed_at'),
+  lastAccessedAt: text('last_accessed_at').notNull(),
+});
+
+export const courseDiscussions = sqliteTable('course_discussions', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  courseId: text('course_id').notNull(),
+  itemId: text('item_id'),
+  authorUserId: text('author_user_id').notNull(),
+  authorRole: text('author_role').notNull(),
+  title: text('title').notNull(),
+  content: text('content').notNull(),
+  isPinned: integer('is_pinned', { mode: 'boolean' }).notNull().default(false),
+  isResolved: integer('is_resolved', { mode: 'boolean' }).notNull().default(false),
+  resolvedByUserId: text('resolved_by_user_id'),
+  parentThreadId: text('parent_thread_id'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const courseDoubts = sqliteTable('course_doubts', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  courseId: text('course_id').notNull(),
+  itemId: text('item_id'),
+  studentId: text('student_id').notNull(),
+  teacherStaffId: text('teacher_staff_id').notNull(),
+  doubtText: text('doubt_text').notNull(),
+  photoUrl: text('photo_url'),
+  status: text('status').notNull().default('open'), // open, answered, resolved
+  answerText: text('answer_text'),
+  answeredAt: text('answered_at'),
+  isFaq: integer('is_faq', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+});
+
+export const courseBadges = sqliteTable('course_badges', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  description: text('description').notNull(),
+  iconUrl: text('icon_url'),
+  criteriaJson: text('criteria_json').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentCourseBadges = sqliteTable('student_course_badges', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  badgeId: text('badge_id').notNull(),
+  courseId: text('course_id').notNull(),
+  awardedAt: text('awarded_at').notNull(),
+});
+
+export const examProctoringLogs = sqliteTable('exam_proctoring_logs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  cbtTestId: text('cbt_test_id').notNull(),
+  attemptId: text('attempt_id').notNull(),
+  studentId: text('student_id').notNull(),
+  eventType: text('event_type').notNull(), // tab_switch, window_blur, fullscreen_exit, copy_paste_attempt, reconnect, speed_anomaly
+  eventDataJson: text('event_data_json'),
+  timestamp: text('timestamp').notNull(),
+});
+
+export const examSubjectiveEvaluations = sqliteTable('exam_subjective_evaluations', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  attemptId: text('attempt_id').notNull(),
+  questionId: text('question_id').notNull(),
+  studentId: text('student_id').notNull(),
+  marksAwarded: real('marks_awarded').notNull(),
+  maxMarks: real('max_marks').notNull(),
+  evaluatorStaffId: text('evaluator_staff_id').notNull(),
+  feedbackText: text('feedback_text'),
+  rubricScoresJson: text('rubric_scores_json'),
+  evaluatedAt: text('evaluated_at').notNull(),
+});
+
+export const examGradebookMappings = sqliteTable('exam_gradebook_mappings', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  cbtTestId: text('cbt_test_id').notNull(),
+  examScheduleId: text('exam_schedule_id').notNull(),
+  assessmentComponent: text('assessment_component').notNull().default('theory'),
+  weightagePercent: real('weightage_percent').notNull().default(100.0),
+  createdAt: text('created_at').notNull(),
+});
+

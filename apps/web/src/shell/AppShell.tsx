@@ -149,6 +149,18 @@ const NAVIGATION_SECTIONS: NavSection[] = [
         roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher'],
       },
       {
+        label: 'LMS Courses & Studio',
+        to: '/lms/courses',
+        icon: <BookOpen className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher', 'student'],
+      },
+      {
+        label: 'CBT Exam Hall & Grading',
+        to: '/cbt/grading',
+        icon: <Award className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher'],
+      },
+      {
         label: 'Teaching & Syllabus',
         to: '/teaching',
         icon: <BookOpen className="w-4 h-4" strokeWidth={1.5} />,

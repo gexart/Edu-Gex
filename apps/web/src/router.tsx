@@ -43,6 +43,9 @@ import { TeacherWorkspace } from './pages/TeacherWorkspace';
 import { HrLifecycle } from './pages/HrLifecycle';
 import { AccountsDepth } from './pages/AccountsDepth';
 import { ManagementCompliance } from './pages/ManagementCompliance';
+import { LmsCourses } from './pages/LmsCourses';
+import { OnlineExamArena } from './pages/OnlineExamArena';
+import { ExamGradingAnalytics } from './pages/ExamGradingAnalytics';
 
 function RequireAuth() {
   const { data: session, isLoading } = useSession();
@@ -290,6 +293,24 @@ const managementComplianceRoute = createRoute({
   component: ManagementCompliance,
 });
 
+const lmsCoursesRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/lms/courses',
+  component: LmsCourses,
+});
+
+const onlineExamArenaRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/cbt/exam/$testId',
+  component: OnlineExamArena,
+});
+
+const examGradingRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/cbt/grading',
+  component: ExamGradingAnalytics,
+});
+
 // Build Route Tree
 const routeTree = rootRoute.addChildren([
   loginRoute,
@@ -305,6 +326,9 @@ const routeTree = rootRoute.addChildren([
     hrLifecycleRoute,
     accountsDepthRoute,
     managementComplianceRoute,
+    lmsCoursesRoute,
+    onlineExamArenaRoute,
+    examGradingRoute,
     academicsRoute,
     studentsRoute,
     staffRoute,

@@ -26,3 +26,5 @@ export * from './blueprint_engine.ts';
 export * from './bank_reconciliation_engine.ts';
 export * from './tax_engine.ts';
 export * from './school_presets_engine.ts';
+export * from './lms_engine.ts';
+export * from './exam_grading_engine.ts';
