@@ -2614,3 +2614,206 @@ export const schoolStoreItems = sqliteTable('school_store_items', {
   createdAt: text('created_at').notNull(),
 });
 
+// ============================================================================
+// PHASE 6: INTEGRATIONS, SSO, WORKFLOWS, AUTOMATION & DPDP ACT 2023
+// ============================================================================
+
+export const ssoConfigurations = sqliteTable('sso_configurations', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  provider: text('provider').notNull(), // google_workspace, microsoft_entra
+  clientId: text('client_id').notNull(),
+  clientSecret: text('client_secret'),
+  discoveryUrl: text('discovery_url'),
+  roleMappingJson: text('role_mapping_json').notNull().default('{}'),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const notificationPreferences = sqliteTable('notification_preferences', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  userId: text('user_id').notNull(),
+  channelsJson: text('channels_json').notNull().default('{"in_app":true,"push":true,"email":true,"sms":false,"whatsapp":true}'),
+  quietHoursStart: text('quiet_hours_start'),
+  quietHoursEnd: text('quiet_hours_end'),
+  categoriesJson: text('categories_json').notNull().default('{"attendance":true,"fees":true,"bus":true,"academics":true,"emergency":true}'),
+  preferredLanguage: text('preferred_language').notNull().default('en'),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const dltTemplates = sqliteTable('dlt_templates', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  entityId: text('entity_id').notNull(),
+  senderId: text('sender_id').notNull(),
+  templateId: text('template_id').notNull().unique(),
+  category: text('category').notNull(), // transactional, service_implicit, service_explicit, promotional
+  templateText: text('template_text').notNull(),
+  variablesJson: text('variables_json').notNull().default('[]'),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const outboundNotificationLogs = sqliteTable('outbound_notification_logs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  channel: text('channel').notNull(), // whatsapp, sms_dlt, email_smtp
+  recipient: text('recipient').notNull(),
+  templateCode: text('template_code').notNull(),
+  contentPreview: text('content_preview').notNull(),
+  status: text('status').notNull().default('queued'), // queued, delivered, read, failed
+  retryCount: integer('retry_count').notNull().default(0),
+  costPaise: integer('cost_paise').notNull().default(0),
+  providerReference: text('provider_reference'),
+  errorMessage: text('error_message'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const approvalWorkflows = sqliteTable('approval_workflows', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  workflowType: text('workflow_type').notNull(), // leave, purchase, fee_concession, certificate_request, student_outing
+  name: text('name').notNull(),
+  description: text('description'),
+  stepsJson: text('steps_json').notNull().default('[]'),
+  thresholdRulesJson: text('threshold_rules_json').notNull().default('{}'),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const approvalWorkflowRequests = sqliteTable('approval_workflow_requests', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  workflowId: text('workflow_id').notNull(),
+  requesterId: text('requester_id').notNull(),
+  requesterRole: text('requester_role').notNull(),
+  title: text('title').notNull(),
+  amountPaise: integer('amount_paise'),
+  currentStep: integer('current_step').notNull().default(1),
+  status: text('status').notNull().default('pending'), // pending, approved, rejected, escalated
+  historyJson: text('history_json').notNull().default('[]'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const customFormSchemas = sqliteTable('custom_form_schemas', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  formCode: text('form_code').notNull().unique(),
+  title: text('title').notNull(),
+  description: text('description'),
+  targetAudience: text('target_audience').notNull(), // parent, student, staff, public
+  fieldsJson: text('fields_json').notNull().default('[]'),
+  isPublished: integer('is_published', { mode: 'boolean' }).notNull().default(true),
+  requiresSignature: integer('requires_signature', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+});
+
+export const customFormSubmissions = sqliteTable('custom_form_submissions', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  formId: text('form_id').notNull(),
+  respondentId: text('respondent_id').notNull(),
+  respondentType: text('respondent_type').notNull(),
+  submissionJson: text('submission_json').notNull(),
+  signatureName: text('signature_name'),
+  signedAt: text('signed_at'),
+  ipAddress: text('ip_address'),
+  pdfR2Key: text('pdf_r2_key'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const automationRules = sqliteTable('automation_rules', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  ruleName: text('rule_name').notNull(),
+  triggerEvent: text('trigger_event').notNull(), // student_absent_3_days, fee_overdue_15_days, low_inventory
+  conditionsJson: text('conditions_json').notNull().default('{}'),
+  actionsJson: text('actions_json').notNull().default('[]'),
+  runCount: integer('run_count').notNull().default(0),
+  lastRunAt: text('last_run_at'),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const automationRuleLogs = sqliteTable('automation_rule_logs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  ruleId: text('rule_id').notNull(),
+  triggeredByEntityId: text('triggered_by_entity_id'),
+  status: text('status').notNull().default('success'), // success, failed
+  details: text('details').notNull(),
+  executedAt: text('executed_at').notNull(),
+});
+
+export const dpdpConsentRegister = sqliteTable('dpdp_consent_register', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  parentId: text('parent_id').notNull(),
+  policyVersion: text('policy_version').notNull().default('v1.0-2026'),
+  purposesJson: text('purposes_json').notNull(), // ["academic_records", "health_infirmary", "live_gps_tracking", "photo_public_display"]
+  consentStatus: text('consent_status').notNull().default('granted'), // granted, withdrawn
+  auditFingerprint: text('audit_fingerprint').notNull(),
+  ipAddress: text('ip_address'),
+  signedAt: text('signed_at').notNull(),
+  withdrawnAt: text('withdrawn_at'),
+});
+
+export const dpdpPrincipalRequests = sqliteTable('dpdp_principal_requests', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  parentId: text('parent_id').notNull(),
+  requestType: text('request_type').notNull(), // access_export, correction, erasure
+  details: text('details').notNull(),
+  status: text('status').notNull().default('received'), // received, under_review, completed, rejected
+  slaDeadline: text('sla_deadline').notNull(), // 30-day statutory timeline
+  resolutionNotes: text('resolution_notes'),
+  resolvedByStaffId: text('resolved_by_staff_id'),
+  completedAt: text('completed_at'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const dpdpBreachRegister = sqliteTable('dpdp_breach_register', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  incidentTitle: text('incident_title').notNull(),
+  severity: text('severity').notNull(), // low, medium, high, critical
+  affectedRecordsCount: integer('affected_records_count').notNull().default(0),
+  containmentAction: text('containment_action').notNull(),
+  reportedToDpb: integer('reported_to_dpb', { mode: 'boolean' }).notNull().default(false),
+  reportedAt: text('reported_at'),
+  grievanceOfficerSignoff: text('grievance_officer_signoff').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const hardwareDevices = sqliteTable('hardware_devices', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  deviceType: text('device_type').notNull(), // biometric_scanner, rfid_turnstile, bus_gps_unit
+  deviceName: text('device_name').notNull(),
+  serialNumber: text('serial_number').notNull().unique(),
+  apiKeyHash: text('api_key_hash').notNull(),
+  locationName: text('location_name').notNull(),
+  lastHeartbeatAt: text('last_heartbeat_at'),
+  status: text('status').notNull().default('active'), // active, offline, maintenance
+  createdAt: text('created_at').notNull(),
+});
+
+export const publicApiKeys = sqliteTable('public_api_keys', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  keyName: text('key_name').notNull(),
+  keyPrefix: text('key_prefix').notNull(),
+  keyHash: text('key_hash').notNull(),
+  scopesJson: text('scopes_json').notNull().default('["read:students"]'),
+  rateLimitPerMinute: integer('rate_limit_per_minute').notNull().default(60),
+  totalRequests: integer('total_requests').notNull().default(0),
+  expiresAt: text('expires_at'),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+

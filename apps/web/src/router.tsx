@@ -52,6 +52,9 @@ import { EnquiryCrm } from './pages/EnquiryCrm';
 import { TimetableAdvanced } from './pages/TimetableAdvanced';
 import { ExamLogistics } from './pages/ExamLogistics';
 import { LibraryCanteenDepth } from './pages/LibraryCanteenDepth';
+import { WorkflowsAutomation } from './pages/WorkflowsAutomation';
+import { IntegrationsHub } from './pages/IntegrationsHub';
+import { DpdpPrivacyCompliance } from './pages/DpdpPrivacyCompliance';
 
 function RequireAuth() {
   const { data: session, isLoading } = useSession();
@@ -359,6 +362,24 @@ const libraryCanteenDepthRoute = createRoute({
   component: LibraryCanteenDepth,
 });
 
+const workflowsAutomationRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/system/workflows',
+  component: WorkflowsAutomation,
+});
+
+const integrationsHubRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/system/integrations',
+  component: IntegrationsHub,
+});
+
+const dpdpPrivacyRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/compliance/dpdp',
+  component: DpdpPrivacyCompliance,
+});
+
 // Build Route Tree
 const routeTree = rootRoute.addChildren([
   loginRoute,
@@ -384,6 +405,9 @@ const routeTree = rootRoute.addChildren([
     timetableAdvancedRoute,
     examLogisticsRoute,
     libraryCanteenDepthRoute,
+    workflowsAutomationRoute,
+    integrationsHubRoute,
+    dpdpPrivacyRoute,
     academicsRoute,
     studentsRoute,
     staffRoute,

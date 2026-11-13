@@ -38,6 +38,8 @@ import {
   Globe,
   Grid,
   Coffee,
+  GitPullRequest,
+  Key,
 } from 'lucide-react';
 import { Button, Badge, Modal, Input, Spinner } from '@edugex/ui';
 import { useSession, useLogout, useRevertImpersonation } from '../lib/session';
@@ -324,6 +326,24 @@ const NAVIGATION_SECTIONS: NavSection[] = [
   {
     title: 'GOVERNANCE & SYSTEM',
     items: [
+      {
+        label: 'Workflows & Automation',
+        to: '/system/workflows',
+        icon: <GitPullRequest className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['principal', 'super_admin', 'office_staff', 'accounts_officer'],
+      },
+      {
+        label: 'Integrations & Telecom DLT',
+        to: '/system/integrations',
+        icon: <Key className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['principal', 'super_admin'],
+      },
+      {
+        label: 'DPDP Privacy & Compliance',
+        to: '/compliance/dpdp',
+        icon: <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['principal', 'super_admin', 'office_staff'],
+      },
       {
         label: 'Executive Governance & Presets',
         to: '/management/compliance',

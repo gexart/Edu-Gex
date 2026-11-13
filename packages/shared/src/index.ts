@@ -32,3 +32,6 @@ export * from './admissions_crm_engine.ts';
 export * from './timetable_solver_engine.ts';
 export * from './exam_scheduling_engine.ts';
 export * from './library_canteen_engine.ts';
+export * from './dpdp_consent_engine.ts';
+export * from './workflow_automation_engine.ts';
+export * from './integrations_engine.ts';

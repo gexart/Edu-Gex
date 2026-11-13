@@ -18,3 +18,5 @@ export * from './admission-admit-card';
 export * from './admission-offer-letter';
 export * from './class-timetable-grid';
 export * from './exam-seating-chart';
+export * from './dpdp-data-dossier';
+export * from './digilocker-certificate';

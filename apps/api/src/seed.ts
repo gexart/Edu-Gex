@@ -129,6 +129,20 @@ import {
   canteenItems,
   canteenWallets,
   schoolStoreItems,
+  ssoConfigurations,
+  notificationPreferences,
+  dltTemplates,
+  outboundNotificationLogs,
+  approvalWorkflows,
+  approvalWorkflowRequests,
+  customFormSchemas,
+  automationRules,
+  automationRuleLogs,
+  dpdpConsentRegister,
+  dpdpPrincipalRequests,
+  dpdpBreachRegister,
+  hardwareDevices,
+  publicApiKeys,
 } from './db/schema.ts';
 import { hashPassword } from './auth/crypto.ts';
 import { calculateGradeAndPoints } from '@edugex/shared';
@@ -3582,6 +3596,460 @@ export async function seedDatabase(d1: D1Database) {
   for (const good of schoolStoreGoods) {
     await db.insert(schoolStoreItems).values(good).onConflictDoNothing();
   }
+
+  // ============================================================================
+  // PHASE 6 DEMO SEEDING: INTEGRATIONS, SSO, WORKFLOWS, DPDP ACT 2023 & DEVICES
+  // ============================================================================
+
+  // 12. Enterprise SSO Configurations
+  await db.insert(ssoConfigurations).values([
+    {
+      id: 'sso_01',
+      schoolId,
+      provider: 'google_workspace',
+      clientId: '7192837192-heritage-public.apps.googleusercontent.com',
+      clientSecret: 'GOCSPX-demo_sec_heritage',
+      discoveryUrl: 'https://accounts.google.com/.well-known/openid-configuration',
+      roleMappingJson: JSON.stringify({ admin_group: 'admin', teacher_group: 'teacher', student_group: 'student' }),
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: 'sso_02',
+      schoolId,
+      provider: 'microsoft_entra',
+      clientId: '82b981ca-9b34-4bc1-b2a8-entra98321',
+      clientSecret: 'ms_entra_demo_sec',
+      discoveryUrl: 'https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration',
+      roleMappingJson: JSON.stringify({ Faculty_Entra_Group: 'teacher' }),
+      isActive: false,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 13. Notification Preference Profiles
+  await db.insert(notificationPreferences).values([
+    {
+      id: 'notif_pref_01',
+      schoolId,
+      userId: 'usr_parent',
+      channelsJson: JSON.stringify({ in_app: true, push: true, email: true, sms: false, whatsapp: true }),
+      quietHoursStart: '21:30',
+      quietHoursEnd: '06:30',
+      categoriesJson: JSON.stringify({ attendance: true, fees: true, bus: true, academics: true, emergency: true }),
+      preferredLanguage: 'en',
+      updatedAt: now,
+    },
+    {
+      id: 'notif_pref_02',
+      schoolId,
+      userId: 'usr_teacher',
+      channelsJson: JSON.stringify({ in_app: true, push: true, email: true, sms: false, whatsapp: true }),
+      quietHoursStart: '22:00',
+      quietHoursEnd: '07:00',
+      categoriesJson: JSON.stringify({ attendance: true, fees: true, bus: false, academics: true, emergency: true }),
+      preferredLanguage: 'en',
+      updatedAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 14. Indian DLT Approved SMS Templates
+  await db.insert(dltTemplates).values([
+    {
+      id: 'dlt_01',
+      schoolId,
+      entityId: '110123984500001',
+      senderId: 'HRTGED',
+      templateId: '110716892341001',
+      category: 'transactional',
+      templateText: 'Dear Parent, {#var1#} has arrived safely at Heritage Public School at {#var2#}. - HPS Delhi',
+      variablesJson: JSON.stringify(['Student Name', 'Arrival Time']),
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: 'dlt_02',
+      schoolId,
+      entityId: '110123984500001',
+      senderId: 'HRTGED',
+      templateId: '110716892341002',
+      category: 'service_implicit',
+      templateText: 'Notice: Fee installment of INR {#var1#} for {#var2#} is due on {#var3#}. Please pay on portal. - HPS Delhi',
+      variablesJson: JSON.stringify(['Amount', 'Student Name', 'Due Date']),
+      isActive: true,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 15. Outbound WhatsApp & DLT Notification Dispatch Logs
+  await db.insert(outboundNotificationLogs).values([
+    {
+      id: 'notif_log_01',
+      schoolId,
+      channel: 'whatsapp',
+      recipient: '+919876543210',
+      templateCode: 'dlt_student_arrival',
+      contentPreview: 'Dear Parent, Aarav Sharma has arrived safely at Heritage Public School at 07:55 AM.',
+      status: 'delivered',
+      retryCount: 0,
+      costPaise: 42,
+      providerReference: 'wamid.HBgLOTE5ODc2NTQzMjEwFQIAEhgWM0VCNTAwMTRCNTMwNUY1NTEwMTgAA=',
+      errorMessage: null,
+      createdAt: now,
+    },
+    {
+      id: 'notif_log_02',
+      schoolId,
+      channel: 'sms_dlt',
+      recipient: '+919876543210',
+      templateCode: 'dlt_fee_due_q3',
+      contentPreview: 'Notice: Fee installment of INR 18500 for Aarav Sharma is due on 15 Nov. - HPS Delhi',
+      status: 'delivered',
+      retryCount: 0,
+      costPaise: 15,
+      providerReference: 'AIRTEL-DLT-9812401',
+      errorMessage: null,
+      createdAt: now,
+    },
+    {
+      id: 'notif_log_03',
+      schoolId,
+      channel: 'whatsapp',
+      recipient: '+919812345678',
+      templateCode: 'bus_delay_alert',
+      contentPreview: 'Route 04 is running 12 mins behind schedule due to Ring Road congestion.',
+      status: 'delivered',
+      retryCount: 0,
+      costPaise: 42,
+      providerReference: 'wamid.HBgLOTE5ODEyMzQ1Njc4FQIAEhgWM0VCNTAwMTRCNTMwNUY1NTEwMTkAA=',
+      errorMessage: null,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 16. Multi-Level Approval Workflows
+  await db.insert(approvalWorkflows).values([
+    {
+      id: 'wf_01',
+      schoolId,
+      workflowType: 'purchase',
+      name: 'Purchase Requisition Workflow',
+      description: 'Multi-stage approval for departmental procurement with auto-escalation to Principal for expenses > Rs 50,000',
+      stepsJson: JSON.stringify([
+        { step: 1, role: 'hod', name: 'Department Head Review' },
+        { step: 2, role: 'accounts', name: 'Accounts Officer Budget Audit' },
+        { step: 3, role: 'principal', name: 'Principal Final Authorization' },
+      ]),
+      thresholdRulesJson: JSON.stringify({ autoEscalateAbovePaise: 5000000 }),
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: 'wf_02',
+      schoolId,
+      workflowType: 'leave',
+      name: 'Staff Casual & Duty Leave Approval',
+      description: 'Faculty leave authorization reviewed by Academic Coordinator and Vice Principal',
+      stepsJson: JSON.stringify([{ step: 1, role: 'vice_principal', name: 'Vice Principal Sanction' }]),
+      thresholdRulesJson: JSON.stringify({}),
+      isActive: true,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 17. Approval Workflow Requests
+  await db.insert(approvalWorkflowRequests).values([
+    {
+      id: 'wfr_01',
+      schoolId,
+      workflowId: 'wf_01',
+      requesterId: 'stf_004',
+      requesterRole: 'teacher',
+      title: 'Procurement of High-Grade Physics Vernier Calipers & Micrometers',
+      amountPaise: 1500000,
+      currentStep: 1,
+      status: 'pending',
+      historyJson: JSON.stringify([{ step: 1, status: 'pending', assignedToRole: 'hod', timestamp: now, note: 'Submitted for HOD Physics approval' }]),
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'wfr_02',
+      schoolId,
+      workflowId: 'wf_01',
+      requesterId: 'stf_005',
+      requesterRole: 'staff',
+      title: 'Smart Classroom Ultra-Short-Throw Interactive Projector Units',
+      amountPaise: 7500000,
+      currentStep: 3,
+      status: 'pending',
+      historyJson: JSON.stringify([
+        { step: 1, action: 'approved', reviewer: 'HOD ICT', timestamp: now },
+        { step: 2, action: 'approved', reviewer: 'Accounts Officer', timestamp: now },
+        { step: 3, status: 'escalated', note: 'Auto-escalated to Principal (Amount exceeds Rs 50,000 threshold)', timestamp: now },
+      ]),
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 18. Custom Form Schemas
+  await db.insert(customFormSchemas).values([
+    {
+      id: 'cform_01',
+      schoolId,
+      formCode: 'SPORTS_UND_2026',
+      title: 'Annual Inter-House Sports Day Parent Undertaking & Medical Clearance',
+      description: 'Parent consent and emergency health declaration for track & field events',
+      targetAudience: 'parent',
+      fieldsJson: JSON.stringify([
+        { id: 'event_choice', label: 'Participating Event', type: 'select', options: ['100m Sprint', '400m Relay', 'High Jump', 'Football Tournament'], required: true },
+        { id: 'fitness_ok', label: 'I certify my ward is medically fit for strenuous sports activity', type: 'checkbox', required: true },
+        { id: 'emergency_doctor', label: 'Family Doctor Name & Contact', type: 'text', required: true },
+      ]),
+      isPublished: true,
+      requiresSignature: true,
+      createdAt: now,
+    },
+    {
+      id: 'cform_02',
+      schoolId,
+      formCode: 'TRANS_CHANGE_REQ',
+      title: 'School Transport Bus Stop Relocation Request',
+      description: 'Formal application to reassign pick-up/drop-off point and route',
+      targetAudience: 'parent',
+      fieldsJson: JSON.stringify([
+        { id: 'current_route', label: 'Current Route Number', type: 'text', required: true },
+        { id: 'requested_stop', label: 'Requested Bus Stop & Sector', type: 'text', required: true },
+        { id: 'effective_date', label: 'Effective Change Date', type: 'date', required: true },
+      ]),
+      isPublished: true,
+      requiresSignature: false,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 19. Automation Rules & Audit Logs
+  await db.insert(automationRules).values([
+    {
+      id: 'auto_01',
+      schoolId,
+      ruleName: 'Consecutive Absence Intervention',
+      triggerEvent: 'student_absent_3_days',
+      conditionsJson: JSON.stringify({ consecutiveDays: 3, alertClassTeacher: true }),
+      actionsJson: JSON.stringify([{ action: 'send_whatsapp_to_parent', template: 'attendance_warning' }, { action: 'create_counselor_ticket', priority: 'high' }]),
+      runCount: 14,
+      lastRunAt: now,
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: 'auto_02',
+      schoolId,
+      ruleName: 'Term Fee Delinquency Alert',
+      triggerEvent: 'fee_overdue_15_days',
+      conditionsJson: JSON.stringify({ daysOverdue: 15, minimumBalancePaise: 500000 }),
+      actionsJson: JSON.stringify([{ action: 'send_sms_dlt', templateId: '110716892341002' }, { action: 'flag_late_fine', finePaise: 50000 }]),
+      runCount: 28,
+      lastRunAt: now,
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: 'auto_03',
+      schoolId,
+      ruleName: 'School Store Inventory Low Stock Alert',
+      triggerEvent: 'low_inventory',
+      conditionsJson: JSON.stringify({ triggerBelowReorderLevel: true }),
+      actionsJson: JSON.stringify([{ action: 'notify_purchase_manager' }, { action: 'draft_purchase_order' }]),
+      runCount: 5,
+      lastRunAt: now,
+      isActive: true,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  await db.insert(automationRuleLogs).values([
+    {
+      id: 'alog_01',
+      schoolId,
+      ruleId: 'auto_01',
+      triggeredByEntityId: 'st_005',
+      status: 'success',
+      details: 'Automated WhatsApp message dispatched to parent of Kabir Roy (Class 10-A) following 3 consecutive days of unexcused absence.',
+      executedAt: now,
+    },
+    {
+      id: 'alog_02',
+      schoolId,
+      ruleId: 'auto_02',
+      triggeredByEntityId: 'st_012',
+      status: 'success',
+      details: 'DLT SMS reminder sent to guardian for Q3 pending fee balance of INR 22,500.',
+      executedAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 20. DPDP Act 2023 Statutory Consent Register
+  await db.insert(dpdpConsentRegister).values([
+    {
+      id: 'dpdp_c_01',
+      schoolId,
+      studentId: 'st_001',
+      parentId: 'grd_stu_1',
+      policyVersion: 'v1.0-2026',
+      purposesJson: JSON.stringify(['academic_records', 'health_infirmary', 'live_gps_tracking']),
+      consentStatus: 'granted',
+      auditFingerprint: 'sha256-d7a8fbb3901a82f1b0a99281a8c0e7629b31d4e0e5a871239bf0192837461901',
+      ipAddress: '103.21.244.18',
+      signedAt: now,
+      withdrawnAt: null,
+    },
+    {
+      id: 'dpdp_c_02',
+      schoolId,
+      studentId: 'st_002',
+      parentId: 'grd_stu_2',
+      policyVersion: 'v1.0-2026',
+      purposesJson: JSON.stringify(['academic_records', 'health_infirmary', 'live_gps_tracking', 'photo_public_display']),
+      consentStatus: 'granted',
+      auditFingerprint: 'sha256-b4819ca9001bfa82910fae82910ca81729b48f90218ab4810293710293847102',
+      ipAddress: '103.21.244.20',
+      signedAt: now,
+      withdrawnAt: null,
+    },
+    {
+      id: 'dpdp_c_03',
+      schoolId,
+      studentId: 'st_003',
+      parentId: 'grd_stu_3',
+      policyVersion: 'v1.0-2026',
+      purposesJson: JSON.stringify(['academic_records', 'health_infirmary']),
+      consentStatus: 'withdrawn',
+      auditFingerprint: 'sha256-990a182b81928374619283746102938475619283746192837461928374619283',
+      ipAddress: '103.21.244.25',
+      signedAt: now,
+      withdrawnAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 21. DPDP Act 2023 Data Principal Rights Requests (DSAR Desk)
+  await db.insert(dpdpPrincipalRequests).values([
+    {
+      id: 'dpdp_req_01',
+      schoolId,
+      studentId: 'st_001',
+      parentId: 'grd_stu_1',
+      requestType: 'access_export',
+      details: 'Requesting statutory personal data export dossier under Section 11 of DPDP Act 2023.',
+      status: 'under_review',
+      slaDeadline: '2026-12-14T00:00:00Z',
+      resolutionNotes: 'Dossier generated and pending compliance officer signoff',
+      resolvedByStaffId: null,
+      completedAt: null,
+      createdAt: now,
+    },
+    {
+      id: 'dpdp_req_02',
+      schoolId,
+      studentId: 'st_002',
+      parentId: 'grd_stu_2',
+      requestType: 'correction',
+      details: 'Request correction of mother designation and secondary emergency phone number.',
+      status: 'completed',
+      slaDeadline: '2026-12-14T00:00:00Z',
+      resolutionNotes: 'Updated guardian secondary contact details after phone OTP verification.',
+      resolvedByStaffId: 'stf_001',
+      completedAt: now,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 22. DPDP Breach Register
+  await db.insert(dpdpBreachRegister).values([
+    {
+      id: 'breach_01',
+      schoolId,
+      incidentTitle: 'Terminal Screen Timeout Lockout Incident in Reception',
+      severity: 'low',
+      affectedRecordsCount: 0,
+      containmentAction: 'Enforced 3-minute screen inactivity policy across all administrative workstations via GPO.',
+      reportedToDpb: false,
+      reportedAt: null,
+      grievanceOfficerSignoff: 'Adv. M. K. Narayanan (Grievance & Privacy Officer)',
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 23. Campus Hardware Devices (Biometrics, Turnstiles, GPS)
+  await db.insert(hardwareDevices).values([
+    {
+      id: 'dev_01',
+      schoolId,
+      deviceType: 'rfid_turnstile',
+      deviceName: 'Pedestrian Turnstile Gate North Entrance',
+      serialNumber: 'ZKT-TS2000-88319',
+      apiKeyHash: 'hash_dev_rfid_north',
+      locationName: 'Campus Main Gate 1',
+      lastHeartbeatAt: now,
+      status: 'active',
+      createdAt: now,
+    },
+    {
+      id: 'dev_02',
+      schoolId,
+      deviceType: 'biometric_scanner',
+      deviceName: 'BioEntry Plus Faculty Clock-in Terminal',
+      serialNumber: 'SUP-BEP2-99014',
+      apiKeyHash: 'hash_dev_bio_fac',
+      locationName: 'Staff Common Room Block B',
+      lastHeartbeatAt: now,
+      status: 'active',
+      createdAt: now,
+    },
+    {
+      id: 'dev_03',
+      schoolId,
+      deviceType: 'bus_gps_unit',
+      deviceName: 'Teltonika FMB920 Fleet Tracker Bus 04',
+      serialNumber: 'TEL-FMB920-77182',
+      apiKeyHash: 'hash_dev_gps_bus4',
+      locationName: 'Vehicle DL-01-AB-1234',
+      lastHeartbeatAt: now,
+      status: 'active',
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 24. Scoped Public API Keys
+  await db.insert(publicApiKeys).values([
+    {
+      id: 'key_01',
+      schoolId,
+      keyName: 'Government SIS UDISE+ Sync Service',
+      keyPrefix: 'edx_live_udise',
+      keyHash: 'hash_udise_api_key_demo',
+      scopesJson: JSON.stringify(['read:students', 'read:attendance']),
+      rateLimitPerMinute: 120,
+      totalRequests: 1420,
+      expiresAt: '2027-03-31T23:59:59Z',
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: 'key_02',
+      schoolId,
+      keyName: 'Third-Party Library RFID Integrator',
+      keyPrefix: 'edx_live_libkiosk',
+      keyHash: 'hash_libkiosk_api_key_demo',
+      scopesJson: JSON.stringify(['read:students']),
+      rateLimitPerMinute: 60,
+      totalRequests: 320,
+      expiresAt: '2027-03-31T23:59:59Z',
+      isActive: true,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
 
   return {
     success: true,

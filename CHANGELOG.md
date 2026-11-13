@@ -540,6 +540,47 @@ All notable changes and architectural milestones for Edugex are documented in th
 - **Library & Canteen Web Console (`apps/web/src/pages/LibraryCanteenDepth.tsx`)**:
   - 4 tabs: Accession Desk with barcode return, Digital Assets & Reading Leaderboard, Canteen POS with allergen screening, and Uniform Store Inventory.
 
+---
+
+## [Phase 6.0.0] — 2026-11-14
+
+### Enterprise Integrations, SSO, Workflows, DPDP Act 2023 & Launch Readiness
+- **Enterprise Single Sign-On (SSO)**:
+  - OpenID Connect (OIDC) integration for Google Workspace for Education and Microsoft Entra ID (`sso_configurations`).
+  - Automated claims parsing and institutional role mapping (`mapSsoClaimsToRole`) binding institutional email domain (`@heritage.edu.in`) and security groups to Edugex roles.
+- **WhatsApp Cloud API & Indian DLT Telecom Compliance**:
+  - Registered TRAI/DLT approved sender headers (`HRTGED`) and templates (`dlt_templates`) with strict parameter placeholder validation (`formatDltMessage`).
+  - WhatsApp Business Cloud API integration with outbound notification dispatch audit logs (`outbound_notification_logs`) tracking provider message IDs, status, retry counts, and per-message cost in paise.
+  - Granular notification preferences per user with quiet-hours policy enforcement (`21:30 - 06:30`) and multi-channel toggles.
+- **Multi-Level Approval Workflows & Custom Forms Studio**:
+  - Dynamic multi-stage approval engine (`approval_workflows`, `approval_workflow_requests`) with threshold auto-escalation (`evaluateWorkflowStep` auto-escalates purchase requests > ₹50,000 to the Principal).
+  - Complete immutable audit trail modal for step-by-step approval history with reviewer timestamps and comments.
+  - No-code custom form schema engine (`custom_form_schemas`) supporting parent undertakings, e-signatures, and dynamic field types.
+- **Event-Driven Automation Rules**:
+  - Automation rule engine (`automation_rules`, `automation_rule_logs`) executing statutory institutional policies:
+    - 3-day consecutive unexcused absence triggering automated WhatsApp dispatch to parents and counselor flag.
+    - 15-day overdue fee reminder triggering DLT SMS and late fine calculation.
+    - Low store inventory triggers notifying procurement officers.
+- **India DPDP Act 2023 Compliance & Data Principal Rights (DSAR)**:
+  - Section 9 compliant Verifiable Parental Consent register (`dpdp_consent_register`) with granular purpose toggles and SHA-256 tamper-proof audit fingerprints (`generateConsentAuditProof`).
+  - One-click consent revocation with real-time PII scrubbing (`filterStudentRecordByConsent`).
+  - Statutory Data Principal Rights Desk (`dpdp_principal_requests`) with real-time 30-day statutory SLA countdown (`calculateDpdpSlaDeadline`).
+  - CERT-In / Data Protection Board compliant breach notification register (`dpdp_breach_register`).
+- **Campus Hardware Device API & Public Verification**:
+  - SHA-256 hashed API key authentication for on-premise turnstiles, biometric attendance clocks, and bus GPS units (`hardware_devices`).
+  - Public unauthenticated certificate verification endpoint (`/api/public/verify/:certId`) with QR payload generator and SHA-256 verification hash.
+- **Pure-JS Vector PDF Generators (`@edugex/pdf`)**:
+  - `dpdp-data-dossier.ts`: Statutory Data Principal Access Request (DSAR) personal data export dossier with Section 11 compliance declaration and itemized data tables.
+  - `digilocker-certificate.ts`: DigiLocker-ready institutional certificate with intricate security border, verification QR block, and digital signature metadata.
+- **Web UI Consoles (`apps/web`)**:
+  - `/system/workflows`: Multi-level approval inbox, custom form schemas, and automation rule engine with execution simulation.
+  - `/system/integrations`: Google/Microsoft SSO cards, Indian DLT & WhatsApp dispatch simulator, hardware device registry, and scoped API keys manager.
+  - `/compliance/dpdp`: Parental consent register with 1-click revoke, DSAR request desk with 30-day SLA countdown, 1-click DSAR PDF export, and CERT-In breach register.
+- **Mobile Progressive Web Application (PWA)**:
+  - Mobile PWA manifest (`apps/web/public/manifest.json`) with standalone display mode, institutional color tokens (`#14213D`, `#F7F4EE`), and high-resolution icons.
+  - Mounted PWA link headers in `apps/web/index.html`.
+
+
 
 
 

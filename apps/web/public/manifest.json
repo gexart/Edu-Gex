@@ -1,0 +1,17 @@
+{
+  "short_name": "EduGex",
+  "name": "EduGex Institutional School ERP",
+  "description": "Production-grade School Enterprise Resource Planning & Student Lifecycle Platform",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#F7F4EE",
+  "theme_color": "#14213D",
+  "display": "standalone",
+  "orientation": "portrait"
+}

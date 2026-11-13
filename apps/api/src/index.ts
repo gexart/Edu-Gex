@@ -51,6 +51,10 @@ import { timetableAdvancedRouter } from './routes/timetable_advanced.ts';
 import { examLogisticsRouter } from './routes/exam_logistics.ts';
 import { libraryDepthRouter } from './routes/library_depth.ts';
 import { canteenPosRouter } from './routes/canteen_pos.ts';
+import { workflowsRouter } from './routes/workflows_automation.ts';
+import { integrationsRouter } from './routes/integrations_sso.ts';
+import { dpdpComplianceRouter } from './routes/dpdp_compliance.ts';
+import { publicVerificationRouter } from './routes/public_verification.ts';
 import { seedDatabase } from './seed.ts';
 
 const app = new Hono<AppEnv>();
@@ -137,9 +141,17 @@ app.route('/api/public', publicPortalRouter);
 app.route('/api/admissions-online', onlineAdmissionsRouter);
 app.route('/api/crm', enquiryCrmRouter);
 app.route('/api/timetable-advanced', timetableAdvancedRouter);
+app.route('/api/timetable/advanced', timetableAdvancedRouter);
 app.route('/api/exam-logistics', examLogisticsRouter);
+app.route('/api/exams/logistics', examLogisticsRouter);
 app.route('/api/library-depth', libraryDepthRouter);
+app.route('/api/library/depth', libraryDepthRouter);
 app.route('/api/canteen-pos', canteenPosRouter);
+app.route('/api/canteen/pos', canteenPosRouter);
+app.route('/api/workflows', workflowsRouter);
+app.route('/api/integrations', integrationsRouter);
+app.route('/api/dpdp', dpdpComplianceRouter);
+app.route('/api/public', publicVerificationRouter);
 
 // Cloudflare Workers Static Assets fallback for Frontend SPA
 app.all('*', async (c) => {
