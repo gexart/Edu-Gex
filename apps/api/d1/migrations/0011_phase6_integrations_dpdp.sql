@@ -227,3 +227,4 @@ CREATE TABLE IF NOT EXISTS public_api_keys (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_api_keys_school ON public_api_keys(school_id, is_active);
+

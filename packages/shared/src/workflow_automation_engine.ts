@@ -125,3 +125,4 @@ export function evaluateAutomationTrigger(
       return { shouldFire: false };
   }
 }
+

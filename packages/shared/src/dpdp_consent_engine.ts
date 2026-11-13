@@ -117,3 +117,4 @@ export function filterStudentRecordByConsent<T extends Record<string, unknown>>(
 
   return sanitized;
 }
+

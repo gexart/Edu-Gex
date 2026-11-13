@@ -888,7 +888,7 @@ export async function seedDatabase(d1: D1Database) {
         endDate: '2026-11-21',
         reason: 'Family wedding ceremony',
         status: 'approved',
-        reviewedByUserId: 'usr_principal_01',
+        reviewedByUserId: 'usr_principal',
         reviewRemarks: 'Approved. Arrange lecture substitutions.',
         appliedAt: now,
         reviewedAt: now,
@@ -897,7 +897,7 @@ export async function seedDatabase(d1: D1Database) {
         id: 'lv_002',
         schoolId,
         applicantType: 'student',
-        applicantId: 'usr_parent_01',
+        applicantId: 'usr_parent',
         studentId: 'stu_0001',
         leaveType: 'medical',
         startDate: '2026-11-15',
@@ -1112,7 +1112,7 @@ export async function seedDatabase(d1: D1Database) {
         priority: 'urgent',
         attachmentUrl: null,
         publishedAt: '2026-11-08T09:00:00Z',
-        publishedByUserId: 'usr_principal_01',
+        publishedByUserId: 'usr_principal',
       },
       {
         id: 'not_02',
@@ -1124,7 +1124,7 @@ export async function seedDatabase(d1: D1Database) {
         priority: 'important',
         attachmentUrl: '/circulars/preboard-schedule.pdf',
         publishedAt: '2026-11-10T11:30:00Z',
-        publishedByUserId: 'usr_principal_01',
+        publishedByUserId: 'usr_principal',
       },
       {
         id: 'not_03',
@@ -1136,7 +1136,7 @@ export async function seedDatabase(d1: D1Database) {
         priority: 'normal',
         attachmentUrl: null,
         publishedAt: '2026-11-12T08:00:00Z',
-        publishedByUserId: 'usr_principal_01',
+        publishedByUserId: 'usr_principal',
       },
     ])
     .onConflictDoNothing();
@@ -1152,7 +1152,7 @@ export async function seedDatabase(d1: D1Database) {
         startTime: '09:00',
         endTime: '09:20',
         studentId: 'stu_0001',
-        parentUserId: 'usr_parent_01',
+        parentUserId: 'usr_parent',
         status: 'booked',
         meetingMode: 'in_person',
         notes: 'Discussion regarding mathematics progress and Olympiad coaching.',
@@ -1451,7 +1451,7 @@ export async function seedDatabase(d1: D1Database) {
       referenceNo: 'UPI-HDFC-98427189421',
       bankName: 'HDFC Bank',
       paymentDate: '2026-07-10',
-      collectedByUserId: 'usr_accounts_01',
+      collectedByUserId: 'usr_accounts',
       status: 'success',
       journalEntryId: 'je_fee_01',
       remarks: 'Term 1 fee paid in full via UPI by Guardian Rajesh Sharma',
@@ -1469,7 +1469,7 @@ export async function seedDatabase(d1: D1Database) {
       referenceNo: 'NB-ICICI-49120489',
       bankName: 'ICICI Bank',
       paymentDate: '2026-07-12',
-      collectedByUserId: 'usr_accounts_01',
+      collectedByUserId: 'usr_accounts',
       status: 'success',
       journalEntryId: 'je_fee_02',
       remarks: 'Term 1 fee paid via Net Banking',
@@ -1503,7 +1503,7 @@ export async function seedDatabase(d1: D1Database) {
       source: 'fee_receipt',
       sourceId: 'REC-2026-00001',
       isLocked: false,
-      createdByUserId: 'usr_accounts_01',
+      createdByUserId: 'usr_accounts',
       createdAt: now,
     },
     {
@@ -1515,7 +1515,7 @@ export async function seedDatabase(d1: D1Database) {
       source: 'fee_receipt',
       sourceId: 'REC-2026-00002',
       isLocked: false,
-      createdByUserId: 'usr_accounts_01',
+      createdByUserId: 'usr_accounts',
       createdAt: now,
     },
     {
@@ -1527,7 +1527,7 @@ export async function seedDatabase(d1: D1Database) {
       source: 'payroll',
       sourceId: 'RUN-pr_2026_10',
       isLocked: false,
-      createdByUserId: 'usr_accounts_01',
+      createdByUserId: 'usr_accounts',
       createdAt: now,
     },
   ];
@@ -1611,7 +1611,7 @@ export async function seedDatabase(d1: D1Database) {
         totalDeductionsPaise: 2176000,
         totalNetPaise: 18424000,
         status: 'disbursed',
-        processedByUserId: 'usr_accounts_01',
+        processedByUserId: 'usr_accounts',
         disbursedAt: '2026-10-31',
         journalEntryId: 'je_pay_oct',
         createdAt: now,
@@ -2055,7 +2055,7 @@ export async function seedDatabase(d1: D1Database) {
       description: 'Student scraped knee on wet artificial turf during morning sports session.',
       location: 'Senior Football Ground B',
       studentId: 'stu_0001',
-      reportedByUserId: 'usr_teacher_01',
+      reportedByUserId: 'usr_teacher',
       assignedStaffId: 'stf_01',
       status: 'resolved',
       resolutionNotes: 'Antiseptic applied and dressed with sterile bandage at infirmary. Cleared to resume classes.',
@@ -2136,7 +2136,7 @@ export async function seedDatabase(d1: D1Database) {
       id: 'diary_01',
       schoolId,
       classId: 'cls_10',
-      sectionId: 'sec_10_a',
+      sectionId: 'sec_cls_10_a',
       subjectId: 'sub_math',
       teacherStaffId: 'stf_01',
       entryDate: now.substring(0, 10),
@@ -2170,7 +2170,7 @@ export async function seedDatabase(d1: D1Database) {
       id: 'hdt_01',
       schoolId,
       ticketNumber: 'TKT-2026-0104',
-      requesterUserId: 'usr_parent_01',
+      requesterUserId: 'usr_parent',
       studentId: 'stu_0001',
       category: 'transport',
       priority: 'medium',
@@ -2535,7 +2535,7 @@ export async function seedDatabase(d1: D1Database) {
     amountPaise: 1000000,
     reason: 'Caution money refund upon completion of academic tenure clearance.',
     status: 'requested',
-    requestedByUserId: 'usr_parent_01',
+    requestedByUserId: 'usr_parent',
     createdAt: now,
   }).onConflictDoNothing();
 
@@ -2547,7 +2547,7 @@ export async function seedDatabase(d1: D1Database) {
       requestType: 'fee_refund',
       referenceId: 'ref_01',
       title: 'Caution deposit refund authorisation (₹10,000) for Student stu_0001',
-      requesterUserId: 'usr_parent_01',
+      requesterUserId: 'usr_parent',
       approverRole: 'principal',
       status: 'pending',
       createdAt: now,
@@ -3368,7 +3368,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'ds_01',
       schoolId,
-      examId: 'exam_term1',
+      examId: 'ex_midterm_2026',
       classId: 'cls_09',
       subjectId: 'sub_math',
       examDate: '2026-09-15',
@@ -3382,7 +3382,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'ds_02',
       schoolId,
-      examId: 'exam_term1',
+      examId: 'ex_midterm_2026',
       classId: 'cls_09',
       subjectId: 'sub_sci',
       examDate: '2026-09-18',
@@ -3396,7 +3396,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'ds_03',
       schoolId,
-      examId: 'exam_term1',
+      examId: 'ex_midterm_2026',
       classId: 'cls_11',
       subjectId: 'sub_phy',
       examDate: '2026-09-15',
@@ -3410,7 +3410,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'ds_04',
       schoolId,
-      examId: 'exam_term1',
+      examId: 'ex_midterm_2026',
       classId: 'cls_11',
       subjectId: 'sub_chem',
       examDate: '2026-09-18',
@@ -3429,10 +3429,10 @@ export async function seedDatabase(d1: D1Database) {
 
   // 4. Seating Plans (Mixed-Class alternating benches in Room 201)
   const sampleSeating = [
-    { id: 'seat_demo_01', schoolId, examId: 'exam_term1', roomNumber: 'Room 201', deskNumber: '1', studentId: 'st_001', seatLabel: 'Room 201-B01-L' },
-    { id: 'seat_demo_02', schoolId, examId: 'exam_term1', roomNumber: 'Room 201', deskNumber: '1', studentId: 'st_051', seatLabel: 'Room 201-B01-R' },
-    { id: 'seat_demo_03', schoolId, examId: 'exam_term1', roomNumber: 'Room 201', deskNumber: '2', studentId: 'st_002', seatLabel: 'Room 201-B02-L' },
-    { id: 'seat_demo_04', schoolId, examId: 'exam_term1', roomNumber: 'Room 201', deskNumber: '2', studentId: 'st_052', seatLabel: 'Room 201-B02-R' },
+    { id: 'seat_demo_01', schoolId, examId: 'ex_midterm_2026', roomNumber: 'Room 201', deskNumber: '1', studentId: 'stu_0001', seatLabel: 'Room 201-B01-L' },
+    { id: 'seat_demo_02', schoolId, examId: 'ex_midterm_2026', roomNumber: 'Room 201', deskNumber: '1', studentId: 'stu_0051', seatLabel: 'Room 201-B01-R' },
+    { id: 'seat_demo_03', schoolId, examId: 'ex_midterm_2026', roomNumber: 'Room 201', deskNumber: '2', studentId: 'stu_0002', seatLabel: 'Room 201-B02-L' },
+    { id: 'seat_demo_04', schoolId, examId: 'ex_midterm_2026', roomNumber: 'Room 201', deskNumber: '2', studentId: 'stu_0052', seatLabel: 'Room 201-B02-R' },
   ];
   for (const sp of sampleSeating) {
     await db.insert(examSeatingPlans).values(sp).onConflictDoNothing();
@@ -3443,7 +3443,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'inv_01',
       schoolId,
-      examId: 'exam_term1',
+      examId: 'ex_midterm_2026',
       examDate: '2026-09-15',
       session: 'morning',
       roomNumber: 'Room 201',
@@ -3456,7 +3456,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'inv_02',
       schoolId,
-      examId: 'exam_term1',
+      examId: 'ex_midterm_2026',
       examDate: '2026-09-15',
       session: 'morning',
       roomNumber: 'Room 201',
@@ -3473,7 +3473,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'bnd_01',
       schoolId,
-      examId: 'exam_term1',
+      examId: 'ex_midterm_2026',
       dateSheetId: 'ds_01',
       roomNumber: 'Room 201',
       bundleCode: 'BND-2026-T1-201',
@@ -3487,7 +3487,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'bnd_02',
       schoolId,
-      examId: 'exam_term1',
+      examId: 'ex_midterm_2026',
       dateSheetId: 'ds_02',
       roomNumber: 'Room 202',
       bundleCode: 'BND-2026-T1-202',
@@ -3567,7 +3567,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'wal_demo_01',
       schoolId,
-      studentId: 'st_001',
+      studentId: 'stu_0001',
       balancePaise: 50000, // Rs. 500.00
       dailySpendLimitPaise: 15000, // Rs. 150.00 max daily cap
       blockedItemCategoriesJson: JSON.stringify([]),
@@ -3577,7 +3577,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'wal_demo_02',
       schoolId,
-      studentId: 'st_002',
+      studentId: 'stu_0002',
       balancePaise: 75000, // Rs. 750.00
       dailySpendLimitPaise: 20000, // Rs. 200.00
       blockedItemCategoriesJson: JSON.stringify([]),
@@ -3874,7 +3874,7 @@ export async function seedDatabase(d1: D1Database) {
       id: 'alog_01',
       schoolId,
       ruleId: 'auto_01',
-      triggeredByEntityId: 'st_005',
+      triggeredByEntityId: 'stu_0005',
       status: 'success',
       details: 'Automated WhatsApp message dispatched to parent of Kabir Roy (Class 10-A) following 3 consecutive days of unexcused absence.',
       executedAt: now,
@@ -3883,7 +3883,7 @@ export async function seedDatabase(d1: D1Database) {
       id: 'alog_02',
       schoolId,
       ruleId: 'auto_02',
-      triggeredByEntityId: 'st_012',
+      triggeredByEntityId: 'stu_0012',
       status: 'success',
       details: 'DLT SMS reminder sent to guardian for Q3 pending fee balance of INR 22,500.',
       executedAt: now,
@@ -3895,7 +3895,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'dpdp_c_01',
       schoolId,
-      studentId: 'st_001',
+      studentId: 'stu_0001',
       parentId: 'grd_stu_1',
       policyVersion: 'v1.0-2026',
       purposesJson: JSON.stringify(['academic_records', 'health_infirmary', 'live_gps_tracking']),
@@ -3908,7 +3908,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'dpdp_c_02',
       schoolId,
-      studentId: 'st_002',
+      studentId: 'stu_0002',
       parentId: 'grd_stu_2',
       policyVersion: 'v1.0-2026',
       purposesJson: JSON.stringify(['academic_records', 'health_infirmary', 'live_gps_tracking', 'photo_public_display']),
@@ -3921,7 +3921,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'dpdp_c_03',
       schoolId,
-      studentId: 'st_003',
+      studentId: 'stu_0003',
       parentId: 'grd_stu_3',
       policyVersion: 'v1.0-2026',
       purposesJson: JSON.stringify(['academic_records', 'health_infirmary']),
@@ -3938,7 +3938,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'dpdp_req_01',
       schoolId,
-      studentId: 'st_001',
+      studentId: 'stu_0001',
       parentId: 'grd_stu_1',
       requestType: 'access_export',
       details: 'Requesting statutory personal data export dossier under Section 11 of DPDP Act 2023.',
@@ -3952,7 +3952,7 @@ export async function seedDatabase(d1: D1Database) {
     {
       id: 'dpdp_req_02',
       schoolId,
-      studentId: 'st_002',
+      studentId: 'stu_0002',
       parentId: 'grd_stu_2',
       requestType: 'correction',
       details: 'Request correction of mother designation and secondary emergency phone number.',

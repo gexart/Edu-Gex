@@ -168,3 +168,4 @@ describe('Phase 6: Integrations, DLT SMS & DigiLocker Engine', () => {
     expect(mapSsoClaimsToRole({ email: 'teacher@heritage.edu.in', hd: 'heritage.edu.in' }, roleMapping)).toBe('teacher');
   });
 });
+
