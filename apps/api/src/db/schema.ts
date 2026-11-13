@@ -1,0 +1,1163 @@
+import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
+
+// ============================================================================
+// PHASE 1 TABLES
+// ============================================================================
+
+export const schools = sqliteTable('schools', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  code: text('code').notNull(),
+  affiliationNumber: text('affiliation_number').notNull(),
+  board: text('board').notNull().default('CBSE'),
+  logoUrl: text('logo_url'),
+  email: text('email').notNull(),
+  phone: text('phone').notNull(),
+  website: text('website'),
+  addressJson: text('address_json').notNull(),
+  letterheadJson: text('letterhead_json').notNull(),
+  admissionNoPattern: text('admission_no_pattern').notNull().default('{PREFIX}/{YEAR}/{SEQ:4}'),
+  admissionNoPrefix: text('admission_no_prefix').notNull().default('THA'),
+  admissionNoSeq: integer('admission_no_seq').notNull().default(1),
+  currency: text('currency').notNull().default('INR'),
+  timezone: text('timezone').notNull().default('Asia/Kolkata'),
+  notificationSettingsJson: text('notification_settings_json'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const academicYears = sqliteTable('academic_years', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date').notNull(),
+  isCurrent: integer('is_current', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+});
+
+export const terms = sqliteTable('terms', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  name: text('name').notNull(),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date').notNull(),
+});
+
+export const holidays = sqliteTable('holidays', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  name: text('name').notNull(),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date').notNull(),
+  type: text('type').notNull().default('gazetted'),
+});
+
+export const houses = sqliteTable('houses', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  color: text('color').notNull(),
+  motto: text('motto'),
+});
+
+export const gradingSchemes = sqliteTable('grading_schemes', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  type: text('type').notNull(),
+  isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+  gradesJson: text('grades_json').notNull(),
+});
+
+export const roles = sqliteTable('roles', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  description: text('description'),
+  isSystem: integer('is_system', { mode: 'boolean' }).notNull().default(false),
+  permissionsJson: text('permissions_json').notNull(),
+});
+
+export const users = sqliteTable('users', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  email: text('email').notNull(),
+  passwordHash: text('password_hash').notNull(),
+  passwordSalt: text('password_salt').notNull(),
+  name: text('name').notNull(),
+  phone: text('phone'),
+  role: text('role').notNull(),
+  avatarUrl: text('avatar_url'),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  mustChangePassword: integer('must_change_password', { mode: 'boolean' }).notNull().default(false),
+  totpSecret: text('totp_secret'),
+  totpEnabled: integer('totp_enabled', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const classes = sqliteTable('classes', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  stage: text('stage').notNull().default('SECONDARY'),
+  displayOrder: integer('display_order').notNull(),
+});
+
+export const sections = sqliteTable('sections', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  classId: text('class_id').notNull(),
+  name: text('name').notNull(),
+  capacity: integer('capacity').notNull().default(40),
+  classTeacherId: text('class_teacher_id'),
+  roomNumber: text('room_number'),
+});
+
+export const subjects = sqliteTable('subjects', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  code: text('code').notNull(),
+  type: text('type').notNull().default('scholastic'),
+  isElective: integer('is_elective', { mode: 'boolean' }).notNull().default(false),
+  description: text('description'),
+});
+
+export const classSubjects = sqliteTable('class_subjects', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  classId: text('class_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  teacherId: text('teacher_id'),
+  isElective: integer('is_elective', { mode: 'boolean' }).notNull().default(false),
+  periodsPerWeek: integer('periods_per_week').notNull().default(5),
+});
+
+export const students = sqliteTable('students', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  admissionNo: text('admission_no').notNull(),
+  rollNo: text('roll_no'),
+  firstName: text('first_name').notNull(),
+  middleName: text('middle_name'),
+  lastName: text('last_name').notNull(),
+  dob: text('dob').notNull(),
+  gender: text('gender').notNull(),
+  bloodGroup: text('blood_group'),
+  category: text('category').notNull().default('GENERAL'),
+  aadhaarNumber: text('aadhaar_number'),
+  nationality: text('nationality').notNull().default('Indian'),
+  religion: text('religion'),
+  classId: text('class_id').notNull(),
+  sectionId: text('section_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  houseId: text('house_id'),
+  photoUrl: text('photo_url'),
+  addressJson: text('address_json').notNull(),
+  permanentAddressJson: text('permanent_address_json'),
+  medicalJson: text('medical_json'),
+  previousSchoolJson: text('previous_school_json'),
+  status: text('status').notNull().default('active'),
+  userId: text('user_id'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const guardians = sqliteTable('guardians', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  relation: text('relation').notNull(),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  occupation: text('occupation'),
+  employer: text('employer'),
+  annualIncome: real('annual_income'),
+  aadhaarNumber: text('aadhaar_number'),
+  addressJson: text('address_json'),
+  userId: text('user_id'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentGuardians = sqliteTable('student_guardians', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  guardianId: text('guardian_id').notNull(),
+  isPrimary: integer('is_primary', { mode: 'boolean' }).notNull().default(false),
+  isEmergencyContact: integer('is_emergency_contact', { mode: 'boolean' }).notNull().default(false),
+});
+
+export const studentSiblings = sqliteTable('student_siblings', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  siblingStudentId: text('sibling_student_id').notNull(),
+});
+
+export const staff = sqliteTable('staff', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  empCode: text('emp_code').notNull(),
+  userId: text('user_id'),
+  firstName: text('first_name').notNull(),
+  lastName: text('last_name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone').notNull(),
+  gender: text('gender').notNull(),
+  dob: text('dob').notNull(),
+  joiningDate: text('joining_date').notNull(),
+  designation: text('designation').notNull(),
+  department: text('department').notNull(),
+  isTeaching: integer('is_teaching', { mode: 'boolean' }).notNull().default(true),
+  qualificationsJson: text('qualifications_json'),
+  salaryBand: text('salary_band'),
+  photoUrl: text('photo_url'),
+  addressJson: text('address_json'),
+  status: text('status').notNull().default('active'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const admissionsEnquiries = sqliteTable('admissions_enquiries', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  seekingClassId: text('seeking_class_id').notNull(),
+  studentName: text('student_name').notNull(),
+  parentName: text('parent_name').notNull(),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  source: text('source').notNull(),
+  status: text('status').notNull().default('new'),
+  notes: text('notes'),
+  followUpDate: text('follow_up_date'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const admissionsApplications = sqliteTable('admissions_applications', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  enquiryId: text('enquiry_id'),
+  academicYearId: text('academic_year_id').notNull(),
+  seekingClassId: text('seeking_class_id').notNull(),
+  applicantFirstName: text('applicant_first_name').notNull(),
+  applicantLastName: text('applicant_last_name').notNull(),
+  dob: text('dob').notNull(),
+  gender: text('gender').notNull(),
+  fatherName: text('father_name').notNull(),
+  fatherPhone: text('father_phone').notNull(),
+  fatherEmail: text('father_email'),
+  motherName: text('mother_name').notNull(),
+  motherPhone: text('mother_phone'),
+  residentialAddressJson: text('residential_address_json').notNull(),
+  previousSchoolName: text('previous_school_name'),
+  previousClassPassed: text('previous_class_passed'),
+  checklistBirthCert: integer('checklist_birth_cert', { mode: 'boolean' }).notNull().default(false),
+  checklistMarksheet: integer('checklist_marksheet', { mode: 'boolean' }).notNull().default(false),
+  checklistTc: integer('checklist_tc', { mode: 'boolean' }).notNull().default(false),
+  checklistAadhaar: integer('checklist_aadhaar', { mode: 'boolean' }).notNull().default(false),
+  checklistPhoto: integer('checklist_photo', { mode: 'boolean' }).notNull().default(false),
+  status: text('status').notNull().default('submitted'),
+  notes: text('notes'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const admissionsAssessments = sqliteTable('admissions_assessments', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  applicationId: text('application_id').notNull(),
+  scheduledAt: text('scheduled_at').notNull(),
+  interviewerId: text('interviewer_id'),
+  venue: text('venue'),
+  score: real('score'),
+  remarks: text('remarks'),
+  recommendation: text('recommendation').notNull().default('pending'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentDocuments = sqliteTable('student_documents', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  documentType: text('document_type').notNull(),
+  fileKey: text('file_key').notNull(),
+  fileName: text('file_name').notNull(),
+  fileSize: integer('file_size').notNull(),
+  mimeType: text('mime_type').notNull(),
+  uploadedAt: text('uploaded_at').notNull(),
+});
+
+export const certificates = sqliteTable('certificates', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  type: text('type').notNull(),
+  certificateNo: text('certificate_no').notNull(),
+  issueDate: text('issue_date').notNull(),
+  dataJson: text('data_json').notNull(),
+  issuedBy: text('issued_by').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const auditLogs = sqliteTable('audit_logs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  userId: text('user_id').notNull(),
+  userEmail: text('user_email').notNull(),
+  userRole: text('user_role').notNull(),
+  impersonatedBy: text('impersonated_by'),
+  action: text('action').notNull(),
+  resource: text('resource').notNull(),
+  resourceId: text('resource_id'),
+  oldValuesJson: text('old_values_json'),
+  newValuesJson: text('new_values_json'),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  createdAt: text('created_at').notNull(),
+});
+
+// ============================================================================
+// PHASE 2 SCHEMA EXTENSIONS
+// ============================================================================
+
+// 1. Attendance & Leaves
+export const studentAttendance = sqliteTable('student_attendance', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  classId: text('class_id').notNull(),
+  sectionId: text('section_id').notNull(),
+  date: text('date').notNull(),
+  status: text('status').notNull(), // present, absent, late, half_day, leave
+  periodNumber: integer('period_number'),
+  remarks: text('remarks'),
+  markedByStaffId: text('marked_by_staff_id'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const staffAttendance = sqliteTable('staff_attendance', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  date: text('date').notNull(),
+  status: text('status').notNull(), // present, absent, late, half_day, on_leave
+  checkInTime: text('check_in_time'),
+  checkOutTime: text('check_out_time'),
+  remarks: text('remarks'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const staffLeaveBalances = sqliteTable('staff_leave_balances', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  leaveType: text('leave_type').notNull(),
+  totalDays: real('total_days').notNull().default(12),
+  usedDays: real('used_days').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const leaveApplications = sqliteTable('leave_applications', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  applicantType: text('applicant_type').notNull(), // staff, student
+  applicantId: text('applicant_id').notNull(),
+  studentId: text('student_id'),
+  leaveType: text('leave_type').notNull(),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date').notNull(),
+  reason: text('reason').notNull(),
+  status: text('status').notNull().default('pending'), // pending, approved, rejected
+  reviewedByUserId: text('reviewed_by_user_id'),
+  reviewRemarks: text('review_remarks'),
+  appliedAt: text('applied_at').notNull(),
+  reviewedAt: text('reviewed_at'),
+});
+
+// 2. Timetable & Substitutions
+export const periods = sqliteTable('periods', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  periodNumber: integer('period_number').notNull(),
+  startTime: text('start_time').notNull(),
+  endTime: text('end_time').notNull(),
+  isBreak: integer('is_break', { mode: 'boolean' }).notNull().default(false),
+});
+
+export const timetableEntries = sqliteTable('timetable_entries', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  classId: text('class_id').notNull(),
+  sectionId: text('section_id').notNull(),
+  dayOfWeek: text('day_of_week').notNull(), // monday, tuesday, wednesday, thursday, friday, saturday
+  periodId: text('period_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  teacherId: text('teacher_id').notNull(),
+  roomNumber: text('room_number'),
+});
+
+export const teacherSubstitutions = sqliteTable('teacher_substitutions', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  date: text('date').notNull(),
+  timetableEntryId: text('timetable_entry_id').notNull(),
+  originalTeacherId: text('original_teacher_id').notNull(),
+  substituteTeacherId: text('substitute_teacher_id').notNull(),
+  status: text('status').notNull().default('assigned'), // assigned, completed, cancelled
+  remarks: text('remarks'),
+  createdAt: text('created_at').notNull(),
+});
+
+// 3. Exams, Assessments, Grading & Seating
+export const exams = sqliteTable('exams', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  termId: text('term_id').notNull(),
+  name: text('name').notNull(),
+  type: text('type').notNull(), // unit_test, mid_term, final, practical, internal
+  weightage: real('weightage').notNull().default(100.0),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date').notNull(),
+  status: text('status').notNull().default('draft'), // draft, scheduled, marks_entry, moderation, published
+  publishDate: text('publish_date'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const examSchedules = sqliteTable('exam_schedules', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examId: text('exam_id').notNull(),
+  classId: text('class_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  examDate: text('exam_date').notNull(),
+  startTime: text('start_time').notNull(),
+  endTime: text('end_time').notNull(),
+  maxMarks: real('max_marks').notNull().default(100.0),
+  passMarks: real('pass_marks').notNull().default(33.0),
+  roomNumber: text('room_number'),
+});
+
+export const examSeatingPlans = sqliteTable('exam_seating_plans', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examId: text('exam_id').notNull(),
+  examScheduleId: text('exam_schedule_id'),
+  roomNumber: text('room_number').notNull(),
+  deskNumber: text('desk_number').notNull(),
+  studentId: text('student_id').notNull(),
+  seatLabel: text('seat_label').notNull(),
+});
+
+export const examMarks = sqliteTable('exam_marks', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examScheduleId: text('exam_schedule_id').notNull(),
+  studentId: text('student_id').notNull(),
+  marksObtained: real('marks_obtained'),
+  isAbsent: integer('is_absent', { mode: 'boolean' }).notNull().default(false),
+  isExempt: integer('is_exempt', { mode: 'boolean' }).notNull().default(false),
+  grade: text('grade').notNull().default('F'),
+  gradePoint: real('grade_point').notNull().default(0.0),
+  remarks: text('remarks'),
+  isLocked: integer('is_locked', { mode: 'boolean' }).notNull().default(false),
+  enteredByStaffId: text('entered_by_staff_id').notNull(),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const markUnlockRequests = sqliteTable('mark_unlock_requests', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examScheduleId: text('exam_schedule_id').notNull(),
+  requestedByStaffId: text('requested_by_staff_id').notNull(),
+  reason: text('reason').notNull(),
+  status: text('status').notNull().default('pending'), // pending, approved, rejected
+  reviewedByUserId: text('reviewed_by_user_id'),
+  reviewRemarks: text('review_remarks'),
+  requestedAt: text('requested_at').notNull(),
+  reviewedAt: text('reviewed_at'),
+});
+
+export const coScholasticGrades = sqliteTable('co_scholastic_grades', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  termId: text('term_id').notNull(),
+  activityName: text('activity_name').notNull(),
+  grade: text('grade').notNull(), // A, B, C, D, E
+  remarks: text('remarks'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const examRemarks = sqliteTable('exam_remarks', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examId: text('exam_id').notNull(),
+  studentId: text('student_id').notNull(),
+  classTeacherRemarks: text('class_teacher_remarks'),
+  principalRemarks: text('principal_remarks'),
+  promotedToClassId: text('promoted_to_class_id'),
+  resultStatus: text('result_status').notNull().default('passed'), // passed, compartment, essential_repeat, withheld
+});
+
+// 4. Teaching Tools
+export const syllabusTopics = sqliteTable('syllabus_topics', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  classId: text('class_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  chapterNumber: integer('chapter_number').notNull(),
+  chapterTitle: text('chapter_title').notNull(),
+  topicTitle: text('topic_title').notNull(),
+  plannedClasses: integer('planned_classes').notNull().default(4),
+  isCompleted: integer('is_completed', { mode: 'boolean' }).notNull().default(false),
+  completedAt: text('completed_at'),
+  remarks: text('remarks'),
+});
+
+export const homework = sqliteTable('homework', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  classId: text('class_id').notNull(),
+  sectionId: text('section_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  teacherId: text('teacher_id').notNull(),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  attachmentUrl: text('attachment_url'),
+  assignedDate: text('assigned_date').notNull(),
+  dueDate: text('due_date').notNull(),
+  maxScore: real('max_score').default(10.0),
+  createdAt: text('created_at').notNull(),
+});
+
+export const homeworkSubmissions = sqliteTable('homework_submissions', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  homeworkId: text('homework_id').notNull(),
+  studentId: text('student_id').notNull(),
+  submissionText: text('submission_text'),
+  attachmentUrl: text('attachment_url'),
+  submittedAt: text('submitted_at').notNull(),
+  status: text('status').notNull().default('submitted'), // submitted, late, evaluated
+  score: real('score'),
+  feedback: text('feedback'),
+  evaluatedByStaffId: text('evaluated_by_staff_id'),
+  evaluatedAt: text('evaluated_at'),
+});
+
+export const studyMaterials = sqliteTable('study_materials', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  classId: text('class_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  title: text('title').notNull(),
+  description: text('description'),
+  fileUrl: text('file_url').notNull(),
+  fileType: text('file_type').notNull().default('pdf'),
+  uploadedByStaffId: text('uploaded_by_staff_id').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+// 5. Communication, Notices, Messaging, PTM & Events
+export const notices = sqliteTable('notices', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  title: text('title').notNull(),
+  content: text('content').notNull(),
+  audienceType: text('audience_type').notNull().default('all'), // all, class, section, role, individual
+  targetId: text('target_id'),
+  priority: text('priority').notNull().default('normal'), // normal, important, urgent
+  attachmentUrl: text('attachment_url'),
+  publishedAt: text('published_at').notNull(),
+  publishedByUserId: text('published_by_user_id').notNull(),
+});
+
+export const noticeReads = sqliteTable('notice_reads', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  noticeId: text('notice_id').notNull(),
+  userId: text('user_id').notNull(),
+  readAt: text('read_at').notNull(),
+});
+
+export const messages = sqliteTable('messages', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  threadId: text('thread_id').notNull(),
+  senderUserId: text('sender_user_id').notNull(),
+  recipientUserId: text('recipient_user_id').notNull(),
+  studentId: text('student_id'),
+  body: text('body').notNull(),
+  sentAt: text('sent_at').notNull(),
+  isRead: integer('is_read', { mode: 'boolean' }).notNull().default(false),
+});
+
+export const ptmSlots = sqliteTable('ptm_slots', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  teacherId: text('teacher_id').notNull(),
+  date: text('date').notNull(),
+  startTime: text('start_time').notNull(),
+  endTime: text('end_time').notNull(),
+  studentId: text('student_id'),
+  parentUserId: text('parent_user_id'),
+  status: text('status').notNull().default('open'), // open, booked, completed, cancelled
+  meetingMode: text('meeting_mode').notNull().default('in_person'),
+  notes: text('notes'),
+});
+
+export const events = sqliteTable('events', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  title: text('title').notNull(),
+  description: text('description'),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date').notNull(),
+  location: text('location'),
+  targetAudience: text('target_audience').notNull().default('all'),
+  rsvpEnabled: integer('rsvp_enabled', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const eventRsvps = sqliteTable('event_rsvps', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  eventId: text('event_id').notNull(),
+  userId: text('user_id').notNull(),
+  status: text('status').notNull().default('attending'), // attending, declined, tentative
+  notes: text('notes'),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const notifications = sqliteTable('notifications', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  userId: text('user_id').notNull(),
+  title: text('title').notNull(),
+  message: text('message').notNull(),
+  category: text('category').notNull().default('system'), // attendance, exam, homework, notice, system
+  linkUrl: text('link_url'),
+  isRead: integer('is_read', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+});
+
+// 6. Library & Wellbeing
+export const libraryBooks = sqliteTable('library_books', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  isbn: text('isbn'),
+  title: text('title').notNull(),
+  author: text('author').notNull(),
+  publisher: text('publisher'),
+  category: text('category').notNull().default('General'),
+  totalCopies: integer('total_copies').notNull().default(1),
+  availableCopies: integer('available_copies').notNull().default(1),
+  shelfLocation: text('shelf_location'),
+  callNumber: text('call_number'),
+});
+
+export const bookIssues = sqliteTable('book_issues', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  bookId: text('book_id').notNull(),
+  borrowerType: text('borrower_type').notNull(), // student, staff
+  borrowerId: text('borrower_id').notNull(),
+  issuedAt: text('issued_at').notNull(),
+  dueDate: text('due_date').notNull(),
+  returnedAt: text('returned_at'),
+  fineAmount: real('fine_amount').notNull().default(0.0),
+  fineStatus: text('fine_status').notNull().default('none'), // none, pending, paid, waived
+  issuedByStaffId: text('issued_by_staff_id').notNull(),
+});
+
+export const studentConductLogs = sqliteTable('student_conduct_logs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  type: text('type').notNull(), // achievement, disciplinary
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  severityOrLevel: text('severity_or_level').notNull(), // minor, major, critical / school, zonal, national, international
+  actionTaken: text('action_taken'),
+  date: text('date').notNull(),
+  recordedByStaffId: text('recorded_by_staff_id').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+// ==========================================
+// PHASE 3: FEES, ACCOUNTS, PAYROLL, TRANSPORT,
+// HOSTEL, INVENTORY, HR & HARDENING
+// (All money values stored as integer paise)
+// ==========================================
+
+// 1. Fee Management Tables
+export const feeHeads = sqliteTable('fee_heads', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  code: text('code').notNull(),
+  description: text('description'),
+  isRecurring: integer('is_recurring', { mode: 'boolean' }).notNull().default(true),
+  accountId: text('account_id'),
+  status: text('status').notNull().default('active'),
+});
+
+export const feeStructures = sqliteTable('fee_structures', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  classId: text('class_id').notNull(),
+  category: text('category').notNull().default('general'),
+  name: text('name').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const feeStructureItems = sqliteTable('fee_structure_items', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  feeStructureId: text('fee_structure_id').notNull(),
+  feeHeadId: text('fee_head_id').notNull(),
+  amountPaise: integer('amount_paise').notNull(),
+  periodicity: text('periodicity').notNull().default('quarterly'), // one_time, monthly, quarterly, half_yearly, annual
+});
+
+export const feeInstallments = sqliteTable('fee_installments', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  name: text('name').notNull(),
+  dueDate: text('due_date').notNull(),
+  lateFeeGraceDays: integer('late_fee_grace_days').notNull().default(10),
+  lateFeePerDayPaise: integer('late_fee_per_day_paise').notNull().default(5000), // ₹50/day
+  maxLateFeePaise: integer('max_late_fee_paise').notNull().default(100000), // ₹1,000 max
+});
+
+export const feeConcessions = sqliteTable('fee_concessions', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  type: text('type').notNull(), // percentage, fixed_amount
+  value: real('value').notNull(),
+  feeHeadId: text('fee_head_id'),
+  description: text('description'),
+});
+
+export const studentConcessions = sqliteTable('student_concessions', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  feeConcessionId: text('fee_concession_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  status: text('status').notNull().default('approved'), // pending, approved, rejected
+  approvedByStaffId: text('approved_by_staff_id'),
+  reason: text('reason'),
+});
+
+export const studentFeeDemands = sqliteTable('student_fee_demands', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  installmentId: text('installment_id').notNull(),
+  grossAmountPaise: integer('gross_amount_paise').notNull(),
+  concessionAmountPaise: integer('concession_amount_paise').notNull().default(0),
+  fineAmountPaise: integer('fine_amount_paise').notNull().default(0),
+  netAmountPaise: integer('net_amount_paise').notNull(),
+  paidAmountPaise: integer('paid_amount_paise').notNull().default(0),
+  status: text('status').notNull().default('pending'), // pending, partially_paid, paid, overdue, cancelled
+  dueDate: text('due_date').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentFeeDemandItems = sqliteTable('student_fee_demand_items', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  demandId: text('demand_id').notNull(),
+  feeHeadId: text('fee_head_id').notNull(),
+  amountPaise: integer('amount_paise').notNull(),
+  concessionAmountPaise: integer('concession_amount_paise').notNull().default(0),
+  netAmountPaise: integer('net_amount_paise').notNull(),
+});
+
+export const feeReceiptSequences = sqliteTable('fee_receipt_sequences', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  lastNumber: integer('last_number').notNull().default(0),
+  prefix: text('prefix').notNull().default('REC'),
+});
+
+export const feePayments = sqliteTable('fee_payments', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  receiptNo: text('receipt_no').notNull(),
+  studentId: text('student_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  demandId: text('demand_id'),
+  amountPaise: integer('amount_paise').notNull(),
+  paymentMode: text('payment_mode').notNull(), // cash, cheque, upi, card, net_banking, demand_draft
+  referenceNo: text('reference_no'),
+  bankName: text('bank_name'),
+  paymentDate: text('payment_date').notNull(),
+  collectedByUserId: text('collected_by_user_id').notNull(),
+  status: text('status').notNull().default('success'), // success, reversed, refunded
+  reversalReason: text('reversal_reason'),
+  reversedAt: text('reversed_at'),
+  journalEntryId: text('journal_entry_id'),
+  remarks: text('remarks'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const feePaymentItems = sqliteTable('fee_payment_items', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  paymentId: text('payment_id').notNull(),
+  feeHeadId: text('fee_head_id').notNull(),
+  amountPaise: integer('amount_paise').notNull(),
+});
+
+export const paymentGatewayOrders = sqliteTable('payment_gateway_orders', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  demandId: text('demand_id').notNull(),
+  orderId: text('order_id').notNull(),
+  amountPaise: integer('amount_paise').notNull(),
+  currency: text('currency').notNull().default('INR'),
+  status: text('status').notNull().default('created'), // created, paid, failed
+  paymentId: text('payment_id'),
+  signature: text('signature'),
+  createdAt: text('created_at').notNull(),
+});
+
+// 2. Double-Entry Bookkeeping Tables
+export const accountsChart = sqliteTable('accounts_chart', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  code: text('code').notNull(),
+  name: text('name').notNull(),
+  type: text('type').notNull(), // asset, liability, equity, income, expense
+  parentId: text('parent_id'),
+  balancePaise: integer('balance_paise').notNull().default(0),
+  isSystem: integer('is_system', { mode: 'boolean' }).notNull().default(false),
+  status: text('status').notNull().default('active'),
+});
+
+export const journalEntries = sqliteTable('journal_entries', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  entryNumber: text('entry_number').notNull(),
+  entryDate: text('entry_date').notNull(),
+  narration: text('narration').notNull(),
+  source: text('source').notNull(), // fee_receipt, expense, payroll, manual_adjustment, reversal
+  sourceId: text('source_id'),
+  isLocked: integer('is_locked', { mode: 'boolean' }).notNull().default(false),
+  createdByUserId: text('created_by_user_id').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const journalLines = sqliteTable('journal_lines', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  journalEntryId: text('journal_entry_id').notNull(),
+  accountId: text('account_id').notNull(),
+  entryType: text('entry_type').notNull(), // debit, credit
+  amountPaise: integer('amount_paise').notNull(),
+});
+
+export const vendors = sqliteTable('vendors', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  category: text('category').notNull(), // stationery, lab_supplies, uniform, maintenance, it_services, bus_fuel
+  contactPerson: text('contact_person'),
+  phone: text('phone'),
+  email: text('email'),
+  gstin: text('gstin'),
+  pan: text('pan'),
+  bankDetailsJson: text('bank_details_json'),
+  status: text('status').notNull().default('active'),
+});
+
+export const purchaseBills = sqliteTable('purchase_bills', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  vendorId: text('vendor_id').notNull(),
+  billNumber: text('bill_number').notNull(),
+  billDate: text('bill_date').notNull(),
+  dueDate: text('due_date').notNull(),
+  amountPaise: integer('amount_paise').notNull(),
+  category: text('category').notNull(),
+  description: text('description').notNull(),
+  attachmentUrl: text('attachment_url'),
+  status: text('status').notNull().default('submitted'), // submitted, approved, rejected, paid
+  approvedByUserId: text('approved_by_user_id'),
+  paymentMode: text('payment_mode'),
+  paymentDate: text('payment_date'),
+  journalEntryId: text('journal_entry_id'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const budgets = sqliteTable('budgets', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  accountId: text('account_id').notNull(),
+  allocatedPaise: integer('allocated_paise').notNull(),
+  spentPaise: integer('spent_paise').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+});
+
+export const financialYearLocks = sqliteTable('financial_year_locks', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  financialYear: text('financial_year').notNull(),
+  isLocked: integer('is_locked', { mode: 'boolean' }).notNull().default(false),
+  lockedAt: text('locked_at'),
+  lockedByUserId: text('locked_by_user_id'),
+});
+
+// 3. Payroll Tables
+export const salaryComponents = sqliteTable('salary_components', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  type: text('type').notNull(), // earning, deduction
+  calculationType: text('calculation_type').notNull(), // flat, percentage_of_basic
+  defaultValue: real('default_value').notNull(),
+  isStatutory: integer('is_statutory', { mode: 'boolean' }).notNull().default(false),
+});
+
+export const staffSalaryStructures = sqliteTable('staff_salary_structures', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  basicPaise: integer('basic_paise').notNull(),
+  daPaise: integer('da_paise').notNull().default(0),
+  hraPaise: integer('hra_paise').notNull().default(0),
+  allowancesPaise: integer('allowances_paise').notNull().default(0),
+  pfApplicable: integer('pf_applicable', { mode: 'boolean' }).notNull().default(true),
+  esiApplicable: integer('esi_applicable', { mode: 'boolean' }).notNull().default(false),
+  ptApplicable: integer('pt_applicable', { mode: 'boolean' }).notNull().default(true),
+  tdsMonthlyPaise: integer('tds_monthly_paise').notNull().default(0),
+  effectiveDate: text('effective_date').notNull(),
+});
+
+export const payrollRuns = sqliteTable('payroll_runs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  month: integer('month').notNull(),
+  year: integer('year').notNull(),
+  workingDays: integer('working_days').notNull().default(26),
+  totalGrossPaise: integer('total_gross_paise').notNull(),
+  totalDeductionsPaise: integer('total_deductions_paise').notNull(),
+  totalNetPaise: integer('total_net_paise').notNull(),
+  status: text('status').notNull().default('draft'), // draft, approved, disbursed
+  processedByUserId: text('processed_by_user_id').notNull(),
+  disbursedAt: text('disbursed_at'),
+  journalEntryId: text('journal_entry_id'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const payrollLineItems = sqliteTable('payroll_line_items', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  payrollRunId: text('payroll_run_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  daysWorked: real('days_worked').notNull(),
+  daysAbsentUnpaid: real('days_absent_unpaid').notNull().default(0),
+  grossPayPaise: integer('gross_pay_paise').notNull(),
+  pfDeductionPaise: integer('pf_deduction_paise').notNull().default(0),
+  esiDeductionPaise: integer('esi_deduction_paise').notNull().default(0),
+  ptDeductionPaise: integer('pt_deduction_paise').notNull().default(0),
+  tdsDeductionPaise: integer('tds_deduction_paise').notNull().default(0),
+  loanDeductionPaise: integer('loan_deduction_paise').notNull().default(0),
+  netPayPaise: integer('net_pay_paise').notNull(),
+  payslipNumber: text('payslip_number').notNull(),
+  status: text('status').notNull().default('calculated'),
+});
+
+export const staffSalaryAdvances = sqliteTable('staff_salary_advances', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  staffId: text('staff_id').notNull(),
+  amountPaise: integer('amount_paise').notNull(),
+  monthlyDeductionPaise: integer('monthly_deduction_paise').notNull(),
+  balancePaise: integer('balance_paise').notNull(),
+  reason: text('reason'),
+  status: text('status').notNull().default('active'), // active, repaid
+  disbursedAt: text('disbursed_at').notNull(),
+});
+
+// 4. Transport & Hostel Tables
+export const transportRoutes = sqliteTable('transport_routes', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  routeName: text('route_name').notNull(),
+  routeCode: text('route_code').notNull(),
+  startLocation: text('start_location').notNull(),
+  endLocation: text('end_location').notNull(),
+  monthlyFarePaise: integer('monthly_fare_paise').notNull(),
+});
+
+export const transportStops = sqliteTable('transport_stops', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  routeId: text('route_id').notNull(),
+  stopName: text('stop_name').notNull(),
+  stopOrder: integer('stop_order').notNull(),
+  pickupTime: text('pickup_time').notNull(),
+  dropTime: text('drop_time').notNull(),
+  farePaise: integer('fare_paise').notNull(),
+});
+
+export const transportVehicles = sqliteTable('transport_vehicles', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  vehicleNumber: text('vehicle_number').notNull(),
+  routeId: text('route_id'),
+  capacity: integer('capacity').notNull(),
+  driverName: text('driver_name').notNull(),
+  driverPhone: text('driver_phone').notNull(),
+  driverLicense: text('driver_license').notNull(),
+  insuranceExpiry: text('insurance_expiry').notNull(),
+  fitnessExpiry: text('fitness_expiry').notNull(),
+  pollutionExpiry: text('pollution_expiry').notNull(),
+  gpsDeviceId: text('gps_device_id'),
+});
+
+export const studentTransportAllocations = sqliteTable('student_transport_allocations', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  routeId: text('route_id').notNull(),
+  stopId: text('stop_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  status: text('status').notNull().default('active'),
+});
+
+export const hostelBuildings = sqliteTable('hostel_buildings', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  gender: text('gender').notNull(), // boys, girls
+  wardenName: text('warden_name').notNull(),
+  wardenPhone: text('warden_phone').notNull(),
+  totalCapacity: integer('total_capacity').notNull(),
+});
+
+export const hostelRooms = sqliteTable('hostel_rooms', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  buildingId: text('building_id').notNull(),
+  roomNumber: text('room_number').notNull(),
+  capacity: integer('capacity').notNull().default(4),
+  annualFeePaise: integer('annual_fee_paise').notNull(),
+});
+
+export const hostelAllocations = sqliteTable('hostel_allocations', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  roomId: text('room_id').notNull(),
+  bedNumber: text('bed_number').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  status: text('status').notNull().default('active'),
+});
+
+export const hostelVisitors = sqliteTable('hostel_visitors', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  visitorName: text('visitor_name').notNull(),
+  relation: text('relation').notNull(),
+  phone: text('phone').notNull(),
+  visitDate: text('visit_date').notNull(),
+  checkInTime: text('check_in_time').notNull(),
+  checkOutTime: text('check_out_time'),
+  purpose: text('purpose'),
+});
+
+// 5. Inventory & Fixed Assets
+export const inventoryItems = sqliteTable('inventory_items', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  category: text('category').notNull(), // uniform, books, stationery, lab_consumable
+  sku: text('sku').notNull(),
+  quantityOnHand: integer('quantity_on_hand').notNull().default(0),
+  unitPricePaise: integer('unit_price_paise').notNull(),
+  salePricePaise: integer('sale_price_paise').notNull(),
+  reorderLevel: integer('reorder_level').notNull().default(10),
+});
+
+export const inventoryTransactions = sqliteTable('inventory_transactions', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  itemId: text('item_id').notNull(),
+  type: text('type').notNull(), // purchase, issue_to_staff, sale_to_student, adjustment
+  quantity: integer('quantity').notNull(),
+  recipientStudentId: text('recipient_student_id'),
+  recipientStaffId: text('recipient_staff_id'),
+  unitPricePaise: integer('unit_price_paise').notNull(),
+  totalAmountPaise: integer('total_amount_paise').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const fixedAssets = sqliteTable('fixed_assets', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  assetName: text('asset_name').notNull(),
+  assetCode: text('asset_code').notNull(),
+  location: text('location').notNull(),
+  purchaseDate: text('purchase_date').notNull(),
+  purchaseCostPaise: integer('purchase_cost_paise').notNull(),
+  depreciationRatePercent: real('depreciation_rate_percent').notNull().default(10.0),
+  currentValuePaise: integer('current_value_paise').notNull(),
+  status: text('status').notNull().default('active'),
+});
+
+// 6. HR & Platform Hardening
+export const jobPostings = sqliteTable('job_postings', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  title: text('title').notNull(),
+  department: text('department').notNull(),
+  experienceRequired: text('experience_required').notNull(),
+  status: text('status').notNull().default('active'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const jobApplicants = sqliteTable('job_applicants', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  jobId: text('job_id').notNull(),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone').notNull(),
+  resumeUrl: text('resume_url'),
+  status: text('status').notNull().default('applied'), // applied, shortlisted, interviewed, offered, rejected
+  notes: text('notes'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const schoolBackups = sqliteTable('school_backups', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  fileUrl: text('file_url').notNull(),
+  backupSizeBytes: integer('backup_size_bytes').notNull(),
+  status: text('status').notNull().default('completed'),
+  createdAt: text('created_at').notNull(),
+});

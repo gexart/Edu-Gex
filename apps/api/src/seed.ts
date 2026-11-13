@@ -1,0 +1,1791 @@
+import { drizzle } from 'drizzle-orm/d1';
+import {
+  schools,
+  academicYears,
+  terms,
+  holidays,
+  houses,
+  gradingSchemes,
+  users,
+  classes,
+  sections,
+  subjects,
+  classSubjects,
+  students,
+  guardians,
+  studentGuardians,
+  studentSiblings,
+  staff,
+  admissionsEnquiries,
+  admissionsApplications,
+  admissionsAssessments,
+  periods,
+  timetableEntries,
+  studentAttendance,
+  staffAttendance,
+  staffLeaveBalances,
+  leaveApplications,
+  exams,
+  examSchedules,
+  examMarks,
+  syllabusTopics,
+  homework,
+  studyMaterials,
+  notices,
+  ptmSlots,
+  events,
+  libraryBooks,
+  studentConductLogs,
+  accountsChart,
+  journalEntries,
+  journalLines,
+  vendors,
+  purchaseBills,
+  budgets,
+  feeHeads,
+  feeStructures,
+  feeStructureItems,
+  feeInstallments,
+  feeConcessions,
+  studentConcessions,
+  studentFeeDemands,
+  studentFeeDemandItems,
+  feeReceiptSequences,
+  feePayments,
+  feePaymentItems,
+  staffSalaryStructures,
+  payrollRuns,
+  payrollLineItems,
+  transportRoutes,
+  transportStops,
+  transportVehicles,
+  studentTransportAllocations,
+  hostelBuildings,
+  hostelRooms,
+  hostelAllocations,
+  hostelVisitors,
+  inventoryItems,
+  inventoryTransactions,
+  fixedAssets,
+} from './db/schema.ts';
+import { hashPassword } from './auth/crypto.ts';
+import { calculateGradeAndPoints } from '@edugex/shared';
+
+export async function seedDatabase(d1: D1Database) {
+  const db = drizzle(d1);
+  const now = new Date().toISOString();
+
+  // 1. Create School
+  const schoolId = 'school_heritage_01';
+  await db
+    .insert(schools)
+    .values({
+      id: schoolId,
+      name: 'The Heritage Academy',
+      code: 'THA',
+      affiliationNumber: '2130042',
+      board: 'CBSE',
+      logoUrl: '/brand/heritage-crest.svg',
+      email: 'contact@heritageacademy.edu.in',
+      phone: '+911126184500',
+      website: 'https://heritageacademy.edu.in',
+      addressJson: JSON.stringify({
+        line1: 'Plot 4, Institutional Area, Sector 12, RK Puram',
+        city: 'New Delhi',
+        state: 'Delhi',
+        pincode: '110022',
+        country: 'India',
+      }),
+      letterheadJson: JSON.stringify({
+        headerTitle: 'THE HERITAGE ACADEMY',
+        headerSubtitle: 'Affiliated to CBSE, New Delhi | Affiliation No: 2130042 | School Code: 07142',
+        addressLine1: 'Plot 4, Institutional Area, Sector 12, RK Puram',
+        addressLine2: 'New Delhi - 110022, India',
+        contactInfo: 'Phone: +91 11 2618 4500 | Email: contact@heritageacademy.edu.in',
+        signatoryTitle: 'Principal / Head of Institution',
+      }),
+      admissionNoPattern: '{PREFIX}/{YEAR}/{SEQ:4}',
+      admissionNoPrefix: 'THA',
+      admissionNoSeq: 401,
+      currency: 'INR',
+      timezone: 'Asia/Kolkata',
+      notificationSettingsJson: JSON.stringify({
+        enableEmail: true,
+        enableSms: true,
+        enableWhatsapp: false,
+        senderName: 'The Heritage Academy',
+        notifyOnAdmission: true,
+        notifyOnAttendanceAbsence: true,
+        notifyOnCertificateIssued: true,
+      }),
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
+
+  // 2. Academic Years
+  const ay2024 = 'ay_2024_2025';
+  const ay2025 = 'ay_2025_2026';
+  const ay2026 = 'ay_2026_2027';
+
+  await db
+    .insert(academicYears)
+    .values([
+      {
+        id: ay2024,
+        schoolId,
+        name: '2024-2025',
+        startDate: '2024-04-01',
+        endDate: '2025-03-31',
+        isCurrent: false,
+        createdAt: now,
+      },
+      {
+        id: ay2025,
+        schoolId,
+        name: '2025-2026',
+        startDate: '2025-04-01',
+        endDate: '2026-03-31',
+        isCurrent: true,
+        createdAt: now,
+      },
+      {
+        id: ay2026,
+        schoolId,
+        name: '2026-2027',
+        startDate: '2026-04-01',
+        endDate: '2027-03-31',
+        isCurrent: false,
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 3. Terms
+  await db
+    .insert(terms)
+    .values([
+      {
+        id: 'term_1_2025',
+        schoolId,
+        academicYearId: ay2025,
+        name: 'Term 1 (April - September)',
+        startDate: '2025-04-01',
+        endDate: '2025-09-30',
+      },
+      {
+        id: 'term_2_2025',
+        schoolId,
+        academicYearId: ay2025,
+        name: 'Term 2 (October - March)',
+        startDate: '2025-10-01',
+        endDate: '2026-03-31',
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 4. Holidays
+  await db
+    .insert(holidays)
+    .values([
+      { id: 'hol_1', schoolId, academicYearId: ay2025, name: 'Independence Day', startDate: '2025-08-15', endDate: '2025-08-15', type: 'national' },
+      { id: 'hol_2', schoolId, academicYearId: ay2025, name: 'Gandhi Jayanti', startDate: '2025-10-02', endDate: '2025-10-02', type: 'national' },
+      { id: 'hol_3', schoolId, academicYearId: ay2025, name: 'Diwali Break', startDate: '2025-10-20', endDate: '2025-10-24', type: 'vacation' },
+      { id: 'hol_4', schoolId, academicYearId: ay2025, name: 'Republic Day', startDate: '2026-01-26', endDate: '2026-01-26', type: 'national' },
+      { id: 'hol_5', schoolId, academicYearId: ay2025, name: 'Holi', startDate: '2026-03-04', endDate: '2026-03-04', type: 'religious' },
+    ])
+    .onConflictDoNothing();
+
+  // 5. Houses
+  const houseAgni = 'hse_agni';
+  const houseJal = 'hse_jal';
+  const housePrithvi = 'hse_prithvi';
+  const houseVayu = 'hse_vayu';
+
+  await db
+    .insert(houses)
+    .values([
+      { id: houseAgni, schoolId, name: 'Agni (Ignis)', color: '#8C2F39', motto: 'Courage and Valour' },
+      { id: houseJal, schoolId, name: 'Jal (Aqua)', color: '#1E4D6B', motto: 'Adaptability and Depth' },
+      { id: housePrithvi, schoolId, name: 'Prithvi (Terra)', color: '#2F6B4F', motto: 'Perseverance and Truth' },
+      { id: houseVayu, schoolId, name: 'Vayu (Ventus)', color: '#A8771E', motto: 'Speed and Intellect' },
+    ])
+    .onConflictDoNothing();
+
+  // 6. Grading Scheme (CBSE 9-Point)
+  await db
+    .insert(gradingSchemes)
+    .values([
+      {
+        id: 'gs_cbse_9point',
+        schoolId,
+        name: 'CBSE 9-Point Grading Scale',
+        type: 'CBSE_9_POINT',
+        isDefault: true,
+        gradesJson: JSON.stringify([
+          { grade: 'A1', minMarks: 91, maxMarks: 100, gradePoint: 10.0, remark: 'Outstanding' },
+          { grade: 'A2', minMarks: 81, maxMarks: 90, gradePoint: 9.0, remark: 'Excellent' },
+          { grade: 'B1', minMarks: 71, maxMarks: 80, gradePoint: 8.0, remark: 'Very Good' },
+          { grade: 'B2', minMarks: 61, maxMarks: 70, gradePoint: 7.0, remark: 'Good' },
+          { grade: 'C1', minMarks: 51, maxMarks: 60, gradePoint: 6.0, remark: 'Fair' },
+          { grade: 'C2', minMarks: 41, maxMarks: 50, gradePoint: 5.0, remark: 'Average' },
+          { grade: 'D', minMarks: 33, maxMarks: 40, gradePoint: 4.0, remark: 'Passing' },
+          { grade: 'E1', minMarks: 21, maxMarks: 32, gradePoint: 0.0, remark: 'Needs Improvement' },
+          { grade: 'E2', minMarks: 0, maxMarks: 20, gradePoint: 0.0, remark: 'Needs Urgent Intervention' },
+        ]),
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 7. Users for every role
+  const defaultPw = await hashPassword('Password@123');
+
+  const demoUsers = [
+    { id: 'usr_superadmin', email: 'superadmin@edugex.com', name: 'Alok Nath (Platform Owner)', role: 'super_admin' },
+    { id: 'usr_principal', email: 'principal@heritage.edu.in', name: 'Dr. Meenakshi Sundaram', role: 'principal' },
+    { id: 'usr_viceprincipal', email: 'viceprincipal@heritage.edu.in', name: 'Prof. Arvind Kejriwal', role: 'vice_principal' },
+    { id: 'usr_accounts', email: 'accounts@heritage.edu.in', name: 'Sanjay Gupta (Accounts)', role: 'accounts_officer' },
+    { id: 'usr_office', email: 'office@heritage.edu.in', name: 'Ramesh Chander (Admissions Desk)', role: 'office_staff' },
+    { id: 'usr_teacher', email: 'teacher@heritage.edu.in', name: 'Vikramaditya Malhotra (PGT Physics)', role: 'teacher' },
+    { id: 'usr_student', email: 'student@heritage.edu.in', name: 'Aarav Sharma (Student 10-A)', role: 'student' },
+    { id: 'usr_parent', email: 'parent@heritage.edu.in', name: 'Dr. Rajesh Sharma (Guardian)', role: 'parent' },
+  ];
+
+  for (const u of demoUsers) {
+    await db
+      .insert(users)
+      .values({
+        id: u.id,
+        schoolId,
+        email: u.email,
+        passwordHash: defaultPw.hash,
+        passwordSalt: defaultPw.salt,
+        name: u.name,
+        role: u.role,
+        isActive: true,
+        mustChangePassword: false,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+  }
+
+  // 8. Classes 1 to 12
+  const classList = [
+    { id: 'cls_01', name: 'Class 1', order: 1, stage: 'PRIMARY' },
+    { id: 'cls_02', name: 'Class 2', order: 2, stage: 'PRIMARY' },
+    { id: 'cls_03', name: 'Class 3', order: 3, stage: 'PRIMARY' },
+    { id: 'cls_04', name: 'Class 4', order: 4, stage: 'PRIMARY' },
+    { id: 'cls_05', name: 'Class 5', order: 5, stage: 'PRIMARY' },
+    { id: 'cls_06', name: 'Class 6', order: 6, stage: 'MIDDLE' },
+    { id: 'cls_07', name: 'Class 7', order: 7, stage: 'MIDDLE' },
+    { id: 'cls_08', name: 'Class 8', order: 8, stage: 'MIDDLE' },
+    { id: 'cls_09', name: 'Class 9', order: 9, stage: 'SECONDARY' },
+    { id: 'cls_10', name: 'Class 10', order: 10, stage: 'SECONDARY' },
+    { id: 'cls_11', name: 'Class 11', order: 11, stage: 'SENIOR_SECONDARY' },
+    { id: 'cls_12', name: 'Class 12', order: 12, stage: 'SENIOR_SECONDARY' },
+  ];
+
+  for (const c of classList) {
+    await db
+      .insert(classes)
+      .values({
+        id: c.id,
+        schoolId,
+        name: c.name,
+        displayOrder: c.order,
+        stage: c.stage,
+      })
+      .onConflictDoNothing();
+  }
+
+  // 9. Staff: 40 Teachers & Staff members
+  interface SeedStaffItem {
+    id: string;
+    code: string;
+    fn: string;
+    ln: string;
+    desig: string;
+    dept: string;
+    email: string;
+    user?: string;
+  }
+  const indianStaff: SeedStaffItem[] = [
+    { id: 'stf_01', code: 'EMP101', fn: 'Vikramaditya', ln: 'Malhotra', desig: 'Senior PGT Physics', dept: 'Science', email: 'teacher@heritage.edu.in', user: 'usr_teacher' },
+    { id: 'stf_02', code: 'EMP102', fn: 'Sunita', ln: 'Rao', desig: 'HOD Mathematics', dept: 'Mathematics', email: 'sunita.rao@heritage.edu.in' },
+    { id: 'stf_03', code: 'EMP103', fn: 'Amit', ln: 'Verma', desig: 'PGT Chemistry', dept: 'Science', email: 'amit.verma@heritage.edu.in' },
+    { id: 'stf_04', code: 'EMP104', fn: 'Pooja', ln: 'Gupta', desig: 'TGT English', dept: 'Languages', email: 'pooja.gupta@heritage.edu.in' },
+    { id: 'stf_05', code: 'EMP105', fn: 'Rajendra', ln: 'Prasad', desig: 'TGT Social Science', dept: 'Social Studies', email: 'rajendra.prasad@heritage.edu.in' },
+    { id: 'stf_06', code: 'EMP106', fn: 'Ananya', ln: 'Deshmukh', desig: 'PGT Biology', dept: 'Science', email: 'ananya.deshmukh@heritage.edu.in' },
+    { id: 'stf_07', code: 'EMP107', fn: 'Kavita', ln: 'Nair', desig: 'TGT Hindi', dept: 'Languages', email: 'kavita.nair@heritage.edu.in' },
+    { id: 'stf_08', code: 'EMP108', fn: 'Harish', ln: 'Bhatt', desig: 'PGT Computer Science', dept: 'Computer Science', email: 'harish.bhatt@heritage.edu.in' },
+    { id: 'stf_09', code: 'EMP109', fn: 'Manoj', ln: 'Tiwari', desig: 'Physical Education Director', dept: 'Sports', email: 'manoj.tiwari@heritage.edu.in' },
+    { id: 'stf_10', code: 'EMP110', fn: 'Sangeeta', ln: 'Banerjee', desig: 'Art & Craft Instructor', dept: 'Arts', email: 'sangeeta.banerjee@heritage.edu.in' },
+    { id: 'stf_11', code: 'EMP111', fn: 'Deepak', ln: 'Mishra', desig: 'TGT Mathematics', dept: 'Mathematics', email: 'deepak.mishra@heritage.edu.in' },
+    { id: 'stf_12', code: 'EMP112', fn: 'Renu', ln: 'Aggarwal', desig: 'PGT Accountancy', dept: 'Commerce', email: 'renu.aggarwal@heritage.edu.in' },
+    { id: 'stf_13', code: 'EMP113', fn: 'Subhash', ln: 'Chandra', desig: 'PGT Economics', dept: 'Commerce', email: 'subhash.chandra@heritage.edu.in' },
+    { id: 'stf_14', code: 'EMP114', fn: 'Neelam', ln: 'Kapur', desig: 'Primary Coordinator', dept: 'Primary', email: 'neelam.kapur@heritage.edu.in' },
+    { id: 'stf_15', code: 'EMP115', fn: 'Gaurav', ln: 'Sethi', desig: 'PRT Mathematics', dept: 'Primary', email: 'gaurav.sethi@heritage.edu.in' },
+    { id: 'stf_16', code: 'EMP116', fn: 'Shalini', ln: 'Bhardwaj', desig: 'PRT English', dept: 'Primary', email: 'shalini.bhardwaj@heritage.edu.in' },
+    { id: 'stf_17', code: 'EMP117', fn: 'Prakash', ln: 'Joshi', desig: 'TGT Sanskrit', dept: 'Languages', email: 'prakash.joshi@heritage.edu.in' },
+    { id: 'stf_18', code: 'EMP118', fn: 'Monika', ln: 'Saxena', desig: 'Music Teacher', dept: 'Arts', email: 'monika.saxena@heritage.edu.in' },
+    { id: 'stf_19', code: 'EMP119', fn: 'Siddharth', ln: 'Roy', desig: 'PGT Business Studies', dept: 'Commerce', email: 'siddharth.roy@heritage.edu.in' },
+    { id: 'stf_20', code: 'EMP120', fn: 'Vandana', ln: 'Menon', desig: 'TGT Science', dept: 'Science', email: 'vandana.menon@heritage.edu.in' },
+  ];
+
+  // Fill up to 40 teachers with programmatic generation
+  for (let i = 21; i <= 40; i++) {
+    indianStaff.push({
+      id: `stf_${i.toString().padStart(2, '0')}`,
+      code: `EMP${100 + i}`,
+      fn: `Faculty${i}`,
+      ln: 'FacultyMember',
+      desig: i % 2 === 0 ? 'TGT Teacher' : 'PRT Teacher',
+      dept: i % 3 === 0 ? 'Science' : i % 3 === 1 ? 'Languages' : 'Mathematics',
+      email: `faculty${i}@heritage.edu.in`,
+    });
+  }
+
+  for (const st of indianStaff) {
+    await db
+      .insert(staff)
+      .values({
+        id: st.id,
+        schoolId,
+        empCode: st.code,
+        userId: st.user ?? null,
+        firstName: st.fn,
+        lastName: st.ln,
+        email: st.email,
+        phone: `+91981${Math.floor(1000000 + Math.random() * 9000000)}`,
+        gender: 'female',
+        dob: '1985-05-15',
+        joiningDate: '2020-07-01',
+        designation: st.desig,
+        department: st.dept,
+        isTeaching: true,
+        qualificationsJson: JSON.stringify([
+          { degree: 'M.Sc. / M.A.', institution: 'Delhi University', year: 2008 },
+          { degree: 'B.Ed.', institution: 'Jamia Millia Islamia', year: 2010 },
+        ]),
+        status: 'active',
+        createdAt: now,
+      })
+      .onConflictDoNothing();
+  }
+
+  // 10. Sections for each class (A & B) = 24 sections
+  const sectionIds: { classId: string; sectionId: string; name: string }[] = [];
+  for (const c of classList) {
+    for (const secName of ['A', 'B']) {
+      const secId = `sec_${c.id}_${secName.toLowerCase()}`;
+      // assign Class Teacher for Class 10 Section A to Vikramaditya Malhotra (stf_01)
+      const classTeacherId = c.id === 'cls_10' && secName === 'A' ? 'stf_01' : null;
+      await db
+        .insert(sections)
+        .values({
+          id: secId,
+          schoolId,
+          classId: c.id,
+          name: secName,
+          capacity: 40,
+          classTeacherId,
+          roomNumber: `R-${c.order}0${secName === 'A' ? '1' : '2'}`,
+        })
+        .onConflictDoNothing();
+      sectionIds.push({ classId: c.id, sectionId: secId, name: secName });
+    }
+  }
+
+  // 11. Subjects
+  const subjectList = [
+    { id: 'sub_eng', name: 'English Core', code: '301', type: 'scholastic' },
+    { id: 'sub_math', name: 'Mathematics', code: '041', type: 'scholastic' },
+    { id: 'sub_sci', name: 'Science', code: '086', type: 'scholastic' },
+    { id: 'sub_sst', name: 'Social Science', code: '087', type: 'scholastic' },
+    { id: 'sub_hin', name: 'Hindi Course-A', code: '002', type: 'scholastic' },
+    { id: 'sub_phy', name: 'Physics', code: '042', type: 'scholastic' },
+    { id: 'sub_chem', name: 'Chemistry', code: '043', type: 'scholastic' },
+    { id: 'sub_bio', name: 'Biology', code: '044', type: 'scholastic' },
+    { id: 'sub_cs', name: 'Computer Science', code: '083', type: 'scholastic' },
+    { id: 'sub_acc', name: 'Accountancy', code: '055', type: 'scholastic' },
+    { id: 'sub_eco', name: 'Economics', code: '030', type: 'scholastic' },
+    { id: 'sub_art', name: 'Visual Arts', code: '502', type: 'co_scholastic' },
+    { id: 'sub_pe', name: 'Physical Education', code: '048', type: 'co_scholastic' },
+  ];
+
+  for (const s of subjectList) {
+    await db
+      .insert(subjects)
+      .values({
+        id: s.id,
+        schoolId,
+        name: s.name,
+        code: s.code,
+        type: s.type,
+      })
+      .onConflictDoNothing();
+  }
+
+  // 12. Class-Subject mappings: map Physics to 10-A with Teacher Vikramaditya
+  await db
+    .insert(classSubjects)
+    .values([
+      { id: 'cs_10_phy', schoolId, classId: 'cls_10', subjectId: 'sub_phy', teacherId: 'stf_01', periodsPerWeek: 5 },
+      { id: 'cs_10_math', schoolId, classId: 'cls_10', subjectId: 'sub_math', teacherId: 'stf_02', periodsPerWeek: 6 },
+      { id: 'cs_10_eng', schoolId, classId: 'cls_10', subjectId: 'sub_eng', teacherId: 'stf_04', periodsPerWeek: 5 },
+    ])
+    .onConflictDoNothing();
+
+  // 13. Seed 400 Students across the 24 sections
+  const firstNamesBoys = ['Aarav', 'Vivaan', 'Reyansh', 'Kabir', 'Aditya', 'Ishaan', 'Shaurya', 'Atharv', 'Advait', 'Dhruv', 'Arjun', 'Dev', 'Samarth', 'Vihaan', 'Parth'];
+  const firstNamesGirls = ['Diya', 'Ananya', 'Saanvi', 'Prisha', 'Aadhya', 'Myra', 'Kavya', 'Avni', 'Riya', 'Sara', 'Ira', 'Meera', 'Navya', 'Tara', 'Siya'];
+  const lastNames = ['Sharma', 'Verma', 'Gupta', 'Malhotra', 'Iyer', 'Patel', 'Singh', 'Chopra', 'Saxena', 'Bhatnagar', 'Reddy', 'Menon', 'Joshi', 'Aggarwal', 'Mishra'];
+  const bloodGroups = ['A+', 'B+', 'O+', 'AB+', 'A-', 'B-', 'O-'];
+  const houseIds = [houseAgni, houseJal, housePrithvi, houseVayu];
+
+  let studentSeq = 1;
+  const createdStudents: string[] = [];
+
+  for (const sec of sectionIds) {
+    // approx 16-17 students per section = 400 total
+    const studentsInSection = studentSeq <= 16 ? 17 : 16;
+    for (let r = 1; r <= studentsInSection && studentSeq <= 400; r++) {
+      const isBoy = (studentSeq + r) % 2 === 0;
+      const fn = isBoy
+        ? firstNamesBoys[(studentSeq * 7 + r) % firstNamesBoys.length]!
+        : firstNamesGirls[(studentSeq * 5 + r) % firstNamesGirls.length]!;
+      const ln = lastNames[(studentSeq * 3 + r) % lastNames.length]!;
+      const houseId = houseIds[studentSeq % houseIds.length];
+
+      const admNo = `THA/2025/${studentSeq.toString().padStart(4, '0')}`;
+      const stuId = `stu_${studentSeq.toString().padStart(4, '0')}`;
+      createdStudents.push(stuId);
+
+      const isAarav = studentSeq === 1;
+
+      await db
+        .insert(students)
+        .values({
+          id: stuId,
+          schoolId,
+          admissionNo: admNo,
+          rollNo: r.toString(),
+          firstName: isAarav ? 'Aarav' : fn,
+          lastName: isAarav ? 'Sharma' : ln,
+          dob: '2010-06-14',
+          gender: isBoy ? 'male' : 'female',
+          bloodGroup: bloodGroups[studentSeq % bloodGroups.length],
+          category: 'GENERAL',
+          classId: isAarav ? 'cls_10' : sec.classId,
+          sectionId: isAarav ? 'sec_cls_10_a' : sec.sectionId,
+          academicYearId: ay2025,
+          houseId,
+          userId: isAarav ? 'usr_student' : null,
+          addressJson: JSON.stringify({
+            line1: `Flat ${100 + r}, Heritage Enclave`,
+            city: 'New Delhi',
+            state: 'Delhi',
+            pincode: '110022',
+            country: 'India',
+          }),
+          medicalJson: JSON.stringify({
+            bloodGroup: 'B+',
+            allergies: 'None',
+            emergencyContactName: 'Dr. Rajesh Sharma',
+            emergencyContactPhone: '+919876543210',
+          }),
+          status: 'active',
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
+
+      // Create guardian for student
+      const grdId = `grd_stu_${studentSeq}`;
+      const fatherName = isAarav ? 'Dr. Rajesh Sharma' : `Mr. Rakesh ${ln}`;
+      await db
+        .insert(guardians)
+        .values({
+          id: grdId,
+          schoolId,
+          name: fatherName,
+          relation: 'father',
+          phone: isAarav ? '+919876543210' : `+91981${Math.floor(1000000 + Math.random() * 9000000)}`,
+          email: isAarav ? 'parent@heritage.edu.in' : `parent.${studentSeq}@example.com`,
+          userId: isAarav ? 'usr_parent' : null,
+          occupation: 'Consultant / Professional',
+          annualIncome: 1800000,
+          createdAt: now,
+        })
+        .onConflictDoNothing();
+
+      await db
+        .insert(studentGuardians)
+        .values({
+          id: `sg_link_${studentSeq}`,
+          schoolId,
+          studentId: stuId,
+          guardianId: grdId,
+          isPrimary: true,
+          isEmergencyContact: true,
+        })
+        .onConflictDoNothing();
+
+      studentSeq++;
+    }
+  }
+
+  // 14. Seed Sibling Links (e.g. Student 1 Aarav linked with Student 2 Diya)
+  if (createdStudents.length >= 2) {
+    await db
+      .insert(studentSiblings)
+      .values([
+        { id: 'sib_seed_1', schoolId, studentId: 'stu_0001', siblingStudentId: 'stu_0002' },
+        { id: 'sib_seed_2', schoolId, studentId: 'stu_0002', siblingStudentId: 'stu_0001' },
+      ])
+      .onConflictDoNothing();
+  }
+
+  // 15. Admissions: 25 Enquiries with various statuses
+  const enquiryStatuses = ['new', 'contacted', 'visit_scheduled', 'applied', 'admitted', 'rejected'] as const;
+  for (let i = 1; i <= 25; i++) {
+    const status = enquiryStatuses[i % enquiryStatuses.length]!;
+    await db
+      .insert(admissionsEnquiries)
+      .values({
+        id: `enq_${i.toString().padStart(3, '0')}`,
+        schoolId,
+        academicYearId: ay2025,
+        seekingClassId: classList[i % classList.length]!.id,
+        studentName: `Applicant Student ${i}`,
+        parentName: `Parent ${i} Kumar`,
+        phone: `+91987${Math.floor(1000000 + Math.random() * 9000000)}`,
+        email: `applicant${i}@example.com`,
+        source: i % 2 === 0 ? 'walk_in' : 'website',
+        status,
+        notes: `Enquiry generated for Session 2025-26. Status: ${status}`,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+  }
+
+  // 16. Admissions: 10 Applications
+  for (let i = 1; i <= 10; i++) {
+    const appId = `app_${i.toString().padStart(3, '0')}`;
+    await db
+      .insert(admissionsApplications)
+      .values({
+        id: appId,
+        schoolId,
+        enquiryId: `enq_${i.toString().padStart(3, '0')}`,
+        academicYearId: ay2025,
+        seekingClassId: 'cls_01',
+        applicantFirstName: `Candidate`,
+        applicantLastName: `Number${i}`,
+        dob: '2019-04-10',
+        gender: i % 2 === 0 ? 'female' : 'male',
+        fatherName: `Shri Father ${i}`,
+        fatherPhone: `+91981${Math.floor(1000000 + Math.random() * 9000000)}`,
+        motherName: `Smt Mother ${i}`,
+        residentialAddressJson: JSON.stringify({
+          line1: `Sector ${i}, Rohini`,
+          city: 'New Delhi',
+          state: 'Delhi',
+          pincode: '110085',
+          country: 'India',
+        }),
+        checklistBirthCert: true,
+        checklistMarksheet: true,
+        checklistAadhaar: i % 2 === 0,
+        checklistPhoto: true,
+        status: i <= 3 ? 'submitted' : i <= 7 ? 'under_review' : 'approved',
+        createdAt: now,
+      })
+      .onConflictDoNothing();
+
+    // Add assessment for 5 applications
+    if (i <= 5) {
+      await db
+        .insert(admissionsAssessments)
+        .values({
+          id: `asm_${i.toString().padStart(3, '0')}`,
+          schoolId,
+          applicationId: appId,
+          scheduledAt: '2025-05-10T10:00:00Z',
+          interviewerId: 'stf_01',
+          venue: 'Room 101, Administrative Wing',
+          score: 85 + (i % 10),
+          remarks: 'Strong aptitude and communication skills.',
+          recommendation: 'recommended',
+          createdAt: now,
+        })
+        .onConflictDoNothing();
+    }
+  }
+
+  // ==========================================================================
+  // PHASE 2 SEED DATA
+  // ==========================================================================
+
+  // 17. Seed Periods
+  const periodData = [
+    { id: 'prd_0', name: 'Morning Assembly', periodNumber: 0, startTime: '08:00', endTime: '08:30', isBreak: true },
+    { id: 'prd_1', name: 'Period 1', periodNumber: 1, startTime: '08:30', endTime: '09:15', isBreak: false },
+    { id: 'prd_2', name: 'Period 2', periodNumber: 2, startTime: '09:15', endTime: '10:00', isBreak: false },
+    { id: 'prd_3', name: 'Period 3', periodNumber: 3, startTime: '10:00', endTime: '10:45', isBreak: false },
+    { id: 'prd_recess', name: 'Recess / Lunch', periodNumber: 4, startTime: '10:45', endTime: '11:15', isBreak: true },
+    { id: 'prd_4', name: 'Period 4', periodNumber: 5, startTime: '11:15', endTime: '12:00', isBreak: false },
+    { id: 'prd_5', name: 'Period 5', periodNumber: 6, startTime: '12:00', endTime: '12:45', isBreak: false },
+    { id: 'prd_6', name: 'Period 6', periodNumber: 7, startTime: '12:45', endTime: '13:30', isBreak: false },
+    { id: 'prd_7', name: 'Period 7', periodNumber: 8, startTime: '13:30', endTime: '14:15', isBreak: false },
+    { id: 'prd_8', name: 'Period 8', periodNumber: 9, startTime: '14:15', endTime: '15:00', isBreak: false },
+  ];
+
+  for (const p of periodData) {
+    await db
+      .insert(periods)
+      .values({
+        id: p.id,
+        schoolId,
+        name: p.name,
+        periodNumber: p.periodNumber,
+        startTime: p.startTime,
+        endTime: p.endTime,
+        isBreak: p.isBreak,
+      })
+      .onConflictDoNothing();
+  }
+
+  // 18. Seed Weekly Timetable for Class 10-A (cls_10, sec_cls_10_a)
+  const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+  const teachingPeriods = ['prd_1', 'prd_2', 'prd_3', 'prd_4', 'prd_5', 'prd_6', 'prd_7', 'prd_8'];
+  const sampleSubjects = ['sub_eng', 'sub_math', 'sub_sci', 'sub_sst', 'sub_hin', 'sub_cs'];
+
+  let ttIdx = 1;
+  for (const day of days) {
+    for (let pIdx = 0; pIdx < teachingPeriods.length; pIdx++) {
+      const periodId = teachingPeriods[pIdx]!;
+      const subId = sampleSubjects[(pIdx + days.indexOf(day)) % sampleSubjects.length]!;
+      const teacherStaffId = `stf_${((pIdx % 8) + 1).toString().padStart(2, '0')}`;
+      await db
+        .insert(timetableEntries)
+        .values({
+          id: `tte_${ttIdx++}`,
+          schoolId,
+          academicYearId: ay2025,
+          classId: 'cls_10',
+          sectionId: 'sec_cls_10_a',
+          dayOfWeek: day,
+          periodId,
+          subjectId: subId,
+          teacherId: teacherStaffId,
+          roomNumber: 'Room 301',
+        })
+        .onConflictDoNothing();
+    }
+  }
+
+  // 19. Seed Past 20 Days Student Attendance for Class 10-A
+  const sampleDates = [
+    '2026-10-14', '2026-10-15', '2026-10-16', '2026-10-17', '2026-10-18',
+    '2026-10-21', '2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25',
+    '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-04',
+    '2026-11-05', '2026-11-06', '2026-11-07', '2026-11-08', '2026-11-11',
+  ];
+
+  // We have students in Class 10-A
+  const class10StudentIds = [];
+  for (let s = 1; s <= 16; s++) {
+    class10StudentIds.push({
+      id: `stu_${s.toString().padStart(4, '0')}`,
+      rollNo: s.toString(),
+    });
+  }
+  let attIdx = 1;
+  for (const date of sampleDates) {
+    for (const st of class10StudentIds) {
+      let status: 'present' | 'absent' | 'late' | 'half_day' | 'leave' = 'present';
+      // Make student 15 a chronic defaulter (<75%)
+      if (st.id === 'stu_0015') {
+        status = attIdx % 3 === 0 ? 'absent' : 'present';
+      } else {
+        const rand = (attIdx * 17 + parseInt(st.rollNo || '1')) % 100;
+        if (rand < 88) status = 'present';
+        else if (rand < 94) status = 'late';
+        else if (rand < 97) status = 'half_day';
+        else status = 'absent';
+      }
+
+      await db
+        .insert(studentAttendance)
+        .values({
+          id: `att_${attIdx++}`,
+          schoolId,
+          studentId: st.id,
+          classId: 'cls_10',
+          sectionId: 'sec_cls_10_a',
+          date,
+          status,
+          periodNumber: null,
+          remarks: status === 'late' ? 'Traffic delay' : null,
+          markedByStaffId: 'stf_01',
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
+    }
+  }
+
+  // 20. Seed Staff Attendance & Leave Balances
+  for (let s = 1; s <= 40; s++) {
+    const stfId = `stf_${s.toString().padStart(2, '0')}`;
+    await db
+      .insert(staffLeaveBalances)
+      .values([
+        {
+          id: `slb_cas_${stfId}`,
+          schoolId,
+          staffId: stfId,
+          academicYearId: ay2025,
+          leaveType: 'casual',
+          totalDays: 12,
+          usedDays: s % 3,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: `slb_med_${stfId}`,
+          schoolId,
+          staffId: stfId,
+          academicYearId: ay2025,
+          leaveType: 'medical',
+          totalDays: 10,
+          usedDays: s % 2,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: `slb_ear_${stfId}`,
+          schoolId,
+          staffId: stfId,
+          academicYearId: ay2025,
+          leaveType: 'earned',
+          totalDays: 15,
+          usedDays: 0,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ])
+      .onConflictDoNothing();
+
+    // Staff recent attendance
+    await db
+      .insert(staffAttendance)
+      .values({
+        id: `stfatt_${s}`,
+        schoolId,
+        staffId: stfId,
+        date: '2026-11-12',
+        status: 'present',
+        checkInTime: '07:55',
+        checkOutTime: '15:10',
+        remarks: null,
+        createdAt: now,
+      })
+      .onConflictDoNothing();
+  }
+
+  // 21. Seed Leave Applications
+  await db
+    .insert(leaveApplications)
+    .values([
+      {
+        id: 'lv_001',
+        schoolId,
+        applicantType: 'staff',
+        applicantId: 'stf_02',
+        studentId: null,
+        leaveType: 'casual',
+        startDate: '2026-11-20',
+        endDate: '2026-11-21',
+        reason: 'Family wedding ceremony',
+        status: 'approved',
+        reviewedByUserId: 'usr_principal_01',
+        reviewRemarks: 'Approved. Arrange lecture substitutions.',
+        appliedAt: now,
+        reviewedAt: now,
+      },
+      {
+        id: 'lv_002',
+        schoolId,
+        applicantType: 'student',
+        applicantId: 'usr_parent_01',
+        studentId: 'stu_0001',
+        leaveType: 'medical',
+        startDate: '2026-11-15',
+        endDate: '2026-11-17',
+        reason: 'Viral fever, advised bed rest by pediatrician',
+        status: 'pending',
+        reviewedByUserId: null,
+        reviewRemarks: null,
+        appliedAt: now,
+        reviewedAt: null,
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 22. Seed Exams, Schedules and Marks
+  const examId = 'ex_midterm_2026';
+  await db
+    .insert(exams)
+    .values({
+      id: examId,
+      schoolId,
+      academicYearId: ay2025,
+      termId: 'term_1_2025',
+      name: 'Term 1 Mid-Term Examination 2026',
+      type: 'mid_term',
+      weightage: 100.0,
+      startDate: '2026-09-15',
+      endDate: '2026-09-25',
+      status: 'published',
+      publishDate: '2026-10-01',
+      createdAt: now,
+    })
+    .onConflictDoNothing();
+
+  const examScheduleData = [
+    { id: 'sch_10_eng', subjectId: 'sub_eng', date: '2026-09-15', room: 'Hall A' },
+    { id: 'sch_10_math', subjectId: 'sub_math', date: '2026-09-17', room: 'Hall A' },
+    { id: 'sch_10_sci', subjectId: 'sub_sci', date: '2026-09-19', room: 'Hall A' },
+    { id: 'sch_10_sst', subjectId: 'sub_sst', date: '2026-09-22', room: 'Hall A' },
+    { id: 'sch_10_hin', subjectId: 'sub_hin', date: '2026-09-24', room: 'Hall A' },
+    { id: 'sch_10_cs', subjectId: 'sub_cs', date: '2026-09-25', room: 'Computer Lab' },
+  ];
+
+  for (const s of examScheduleData) {
+    await db
+      .insert(examSchedules)
+      .values({
+        id: s.id,
+        schoolId,
+        examId,
+        classId: 'cls_10',
+        subjectId: s.subjectId,
+        examDate: s.date,
+        startTime: '09:00',
+        endTime: '12:00',
+        maxMarks: 100.0,
+        passMarks: 33.0,
+        roomNumber: s.room,
+      })
+      .onConflictDoNothing();
+
+    // Populate marks for Class 10-A students
+    for (const st of class10StudentIds) {
+      const baseScore = 65 + ((parseInt(st.rollNo || '1') * 7 + s.id.length) % 32);
+      const marksObtained = Math.min(99, baseScore);
+      const { grade, gradePoint } = calculateGradeAndPoints(marksObtained, 100);
+
+      await db
+        .insert(examMarks)
+        .values({
+          id: `mrk_${s.id}_${st.id}`,
+          schoolId,
+          examScheduleId: s.id,
+          studentId: st.id,
+          marksObtained,
+          isAbsent: false,
+          isExempt: false,
+          grade,
+          gradePoint,
+          remarks: 'Good comprehension',
+          isLocked: true,
+          enteredByStaffId: 'stf_01',
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
+    }
+  }
+
+  // 23. Seed Teaching Tools (Syllabus, Homework, Study Material)
+  await db
+    .insert(syllabusTopics)
+    .values([
+      {
+        id: 'syl_1',
+        schoolId,
+        classId: 'cls_10',
+        subjectId: 'sub_math',
+        chapterNumber: 1,
+        chapterTitle: 'Real Numbers',
+        topicTitle: 'Fundamental Theorem of Arithmetic and Proof of Irrationality',
+        plannedClasses: 5,
+        isCompleted: true,
+        completedAt: '2026-05-15',
+        remarks: 'Completed on schedule',
+      },
+      {
+        id: 'syl_2',
+        schoolId,
+        classId: 'cls_10',
+        subjectId: 'sub_math',
+        chapterNumber: 2,
+        chapterTitle: 'Polynomials',
+        topicTitle: 'Relationship between Zeroes and Coefficients',
+        plannedClasses: 6,
+        isCompleted: true,
+        completedAt: '2026-07-20',
+        remarks: 'Well understood by section',
+      },
+      {
+        id: 'syl_3',
+        schoolId,
+        classId: 'cls_10',
+        subjectId: 'sub_math',
+        chapterNumber: 3,
+        chapterTitle: 'Pair of Linear Equations',
+        topicTitle: 'Algebraic Methods: Substitution and Elimination',
+        plannedClasses: 8,
+        isCompleted: false,
+        remarks: 'In progress',
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(homework)
+    .values([
+      {
+        id: 'hw_01',
+        schoolId,
+        classId: 'cls_10',
+        sectionId: 'sec_cls_10_a',
+        subjectId: 'sub_math',
+        teacherId: 'stf_01',
+        title: 'Exercise 3.2: Graphical Solution of Linear Equations',
+        description: 'Solve questions 1 through 7 in the practice notebook. Plot graphs neatly with scale 1cm = 1 unit.',
+        attachmentUrl: '/assets/sample-hw-math.pdf',
+        assignedDate: '2026-11-10',
+        dueDate: '2026-11-16',
+        maxScore: 10.0,
+        createdAt: now,
+      },
+      {
+        id: 'hw_02',
+        schoolId,
+        classId: 'cls_10',
+        sectionId: 'sec_cls_10_a',
+        subjectId: 'sub_sci',
+        teacherId: 'stf_02',
+        title: 'Chemical Reactions and Equations: Balancing Chemical Equations',
+        description: 'Complete the attached worksheet on decomposition and displacement reactions.',
+        attachmentUrl: '/assets/sample-hw-science.pdf',
+        assignedDate: '2026-11-11',
+        dueDate: '2026-11-18',
+        maxScore: 10.0,
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(studyMaterials)
+    .values([
+      {
+        id: 'mat_01',
+        schoolId,
+        classId: 'cls_10',
+        subjectId: 'sub_math',
+        title: 'CBSE Class 10 Mathematics Formula Handbook',
+        description: 'Quick reference sheet containing all formulas, theorems, and identities for Term 1 & 2.',
+        fileUrl: '/materials/maths-handbook.pdf',
+        fileType: 'pdf',
+        uploadedByStaffId: 'stf_01',
+        createdAt: now,
+      },
+      {
+        id: 'mat_02',
+        schoolId,
+        classId: 'cls_10',
+        subjectId: 'sub_sci',
+        title: 'Science Lab Manual & Experiment Notes',
+        description: 'Step-by-step procedures for pH testing, ray optics and reactivity series experiments.',
+        fileUrl: '/materials/science-lab-manual.pdf',
+        fileType: 'pdf',
+        uploadedByStaffId: 'stf_02',
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 24. Seed Notices, PTM, Events
+  await db
+    .insert(notices)
+    .values([
+      {
+        id: 'not_01',
+        schoolId,
+        title: 'Annual Sports Day & Athletics Meet 2026',
+        content: 'The Heritage Academy will celebrate its 18th Annual Athletic Meet on Saturday, December 5th. All students must report in full House uniform by 07:45 AM.',
+        audienceType: 'all',
+        targetId: null,
+        priority: 'urgent',
+        attachmentUrl: null,
+        publishedAt: '2026-11-08T09:00:00Z',
+        publishedByUserId: 'usr_principal_01',
+      },
+      {
+        id: 'not_02',
+        schoolId,
+        title: 'Pre-Board Examination Datesheet & Advisory for Class 10 & 12',
+        content: 'The first round of CBSE Pre-Board examinations will commence from December 15th. Detailed syllabus breakdown has been uploaded to the student portal.',
+        audienceType: 'class',
+        targetId: 'cls_10',
+        priority: 'important',
+        attachmentUrl: '/circulars/preboard-schedule.pdf',
+        publishedAt: '2026-11-10T11:30:00Z',
+        publishedByUserId: 'usr_principal_01',
+      },
+      {
+        id: 'not_03',
+        schoolId,
+        title: 'Winter Uniform Advisory',
+        content: 'With the onset of cooler weather, students may wear the official school blazer and navy blue pullover starting Monday, November 17th.',
+        audienceType: 'all',
+        targetId: null,
+        priority: 'normal',
+        attachmentUrl: null,
+        publishedAt: '2026-11-12T08:00:00Z',
+        publishedByUserId: 'usr_principal_01',
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(ptmSlots)
+    .values([
+      {
+        id: 'ptm_01',
+        schoolId,
+        teacherId: 'stf_01',
+        date: '2026-11-28',
+        startTime: '09:00',
+        endTime: '09:20',
+        studentId: 'stu_0001',
+        parentUserId: 'usr_parent_01',
+        status: 'booked',
+        meetingMode: 'in_person',
+        notes: 'Discussion regarding mathematics progress and Olympiad coaching.',
+      },
+      {
+        id: 'ptm_02',
+        schoolId,
+        teacherId: 'stf_01',
+        date: '2026-11-28',
+        startTime: '09:30',
+        endTime: '09:50',
+        studentId: null,
+        parentUserId: null,
+        status: 'open',
+        meetingMode: 'in_person',
+        notes: 'Slot open for booking',
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(events)
+    .values([
+      {
+        id: 'ev_01',
+        schoolId,
+        title: 'Inter-House Science & Robotics Exhibition',
+        description: 'Exhibition of working models, IoT sensors, and environmental science projects judged by IIT alumni.',
+        startDate: '2026-11-22T09:00:00Z',
+        endDate: '2026-11-22T15:00:00Z',
+        location: 'School Main Auditorium & STEM Lab',
+        targetAudience: 'all',
+        rsvpEnabled: true,
+        createdAt: now,
+      },
+      {
+        id: 'ev_02',
+        schoolId,
+        title: '18th Annual Athletic Meet & Drill Display',
+        description: 'Track and field events, march-past, band performance, and prize distribution.',
+        startDate: '2026-12-05T08:00:00Z',
+        endDate: '2026-12-05T14:30:00Z',
+        location: 'Heritage Sports Complex Stadium',
+        targetAudience: 'all',
+        rsvpEnabled: true,
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 25. Seed Library Books & Conduct Logs
+  await db
+    .insert(libraryBooks)
+    .values([
+      {
+        id: 'bk_01',
+        schoolId,
+        isbn: '978-81-7450-494-4',
+        title: 'Mathematics: Textbook for Class X',
+        author: 'NCERT Editorial Board',
+        publisher: 'NCERT',
+        category: 'Textbook',
+        totalCopies: 25,
+        availableCopies: 22,
+        shelfLocation: 'Stack A-3',
+        callNumber: '510 NCE',
+      },
+      {
+        id: 'bk_02',
+        schoolId,
+        isbn: '978-01-4342-452-9',
+        title: 'Wings of Fire: An Autobiography',
+        author: 'A.P.J. Abdul Kalam',
+        publisher: 'Universities Press',
+        category: 'Biography',
+        totalCopies: 10,
+        availableCopies: 9,
+        shelfLocation: 'Stack B-1',
+        callNumber: '920 KAL',
+      },
+      {
+        id: 'bk_03',
+        schoolId,
+        isbn: '978-01-3468-599-1',
+        title: 'Effective Java (3rd Edition)',
+        author: 'Joshua Bloch',
+        publisher: 'Addison-Wesley',
+        category: 'Computer Science',
+        totalCopies: 5,
+        availableCopies: 4,
+        shelfLocation: 'Stack D-2',
+        callNumber: '005.13 BLO',
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(studentConductLogs)
+    .values([
+      {
+        id: 'cnd_01',
+        schoolId,
+        studentId: 'stu_0001',
+        type: 'achievement',
+        title: 'Gold Medal - Zonal Mathematics Olympiad',
+        description: 'Secured Rank 1 in Delhi NCR Zonal round with 98% score.',
+        severityOrLevel: 'zonal',
+        actionTaken: 'Certificate of Distinction & Trophy awarded during Morning Assembly.',
+        date: '2026-10-25',
+        recordedByStaffId: 'stf_01',
+        createdAt: now,
+      },
+      {
+        id: 'cnd_02',
+        schoolId,
+        studentId: 'stu_0003',
+        type: 'disciplinary',
+        title: 'Improper Uniform and Late Entry',
+        description: 'Reported without formal school blazer and late by 25 minutes for third time this month.',
+        severityOrLevel: 'minor',
+        actionTaken: 'Verbal warning issued; diary note sent to parents.',
+        date: '2026-11-04',
+        recordedByStaffId: 'stf_02',
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  // =========================================================================
+  // PHASE 3: FINANCIALS, ACCOUNTS, PAYROLL, TRANSPORT, HOSTEL, INVENTORY
+  // =========================================================================
+
+  // 1. Chart of Accounts
+  const accountsToSeed = [
+    { id: 'acc_1001', schoolId, code: '1001', name: 'Cash in Hand', type: 'asset', balancePaise: 25000000, isSystem: true, status: 'active' },
+    { id: 'acc_1002', schoolId, code: '1002', name: 'HDFC Bank Operating A/C', type: 'asset', balancePaise: 482500000, isSystem: true, status: 'active' },
+    { id: 'acc_1101', schoolId, code: '1101', name: 'Student Fee Receivable', type: 'asset', balancePaise: 54000000, isSystem: true, status: 'active' },
+    { id: 'acc_1201', schoolId, code: '1201', name: 'Fixed Assets & Infrastructure', type: 'asset', balancePaise: 285000000, isSystem: true, status: 'active' },
+    { id: 'acc_2001', schoolId, code: '2001', name: 'Accounts Payable - Vendors', type: 'liability', balancePaise: 18500000, isSystem: true, status: 'active' },
+    { id: 'acc_2002', schoolId, code: '2002', name: 'Provident Fund (EPF) Payable', type: 'liability', balancePaise: 4800000, isSystem: true, status: 'active' },
+    { id: 'acc_2003', schoolId, code: '2003', name: 'Professional Tax (PT) Payable', type: 'liability', balancePaise: 420000, isSystem: true, status: 'active' },
+    { id: 'acc_2004', schoolId, code: '2004', name: 'Caution Money Deposits', type: 'liability', balancePaise: 125000000, isSystem: true, status: 'active' },
+    { id: 'acc_3001', schoolId, code: '3001', name: 'School Corpus / Capital Fund', type: 'equity', balancePaise: 500000000, isSystem: true, status: 'active' },
+    { id: 'acc_3002', schoolId, code: '3002', name: 'Accumulated Reserves', type: 'equity', balancePaise: 197780000, isSystem: true, status: 'active' },
+    { id: 'acc_4001', schoolId, code: '4001', name: 'Tuition & Academic Fees Income', type: 'income', balancePaise: 0, isSystem: true, status: 'active' },
+    { id: 'acc_4002', schoolId, code: '4002', name: 'Transport Fleet Fees Income', type: 'income', balancePaise: 0, isSystem: true, status: 'active' },
+    { id: 'acc_4003', schoolId, code: '4003', name: 'Admission & Registration Fees', type: 'income', balancePaise: 0, isSystem: true, status: 'active' },
+    { id: 'acc_4004', schoolId, code: '4004', name: 'Hostel Fees Income', type: 'income', balancePaise: 0, isSystem: true, status: 'active' },
+    { id: 'acc_5001', schoolId, code: '5001', name: 'Staff Salaries & Teaching Allowances', type: 'expense', balancePaise: 0, isSystem: true, status: 'active' },
+    { id: 'acc_5002', schoolId, code: '5002', name: 'Electricity, Water & Utilities', type: 'expense', balancePaise: 0, isSystem: true, status: 'active' },
+    { id: 'acc_5003', schoolId, code: '5003', name: 'Laboratory Supplies & Consumables', type: 'expense', balancePaise: 0, isSystem: true, status: 'active' },
+    { id: 'acc_5004', schoolId, code: '5004', name: 'Vehicle Fuel & Bus Fleet Maintenance', type: 'expense', balancePaise: 0, isSystem: true, status: 'active' },
+    { id: 'acc_5005', schoolId, code: '5005', name: 'Printing, Stationery & Exam Materials', type: 'expense', balancePaise: 0, isSystem: true, status: 'active' },
+  ];
+  for (const a of accountsToSeed) {
+    await db.insert(accountsChart).values(a).onConflictDoNothing();
+  }
+
+  // 2. Fee Heads
+  const headsToSeed = [
+    { id: 'fh_01', schoolId, name: 'Tuition Fee', code: 'TUIT', isRecurring: true, accountId: 'acc_4001', description: 'Regular academic quarterly tuition', status: 'active' },
+    { id: 'fh_02', schoolId, name: 'Annual Development & IT Fee', code: 'ANNDEV', isRecurring: false, accountId: 'acc_4001', description: 'Campus IT infrastructure, smart classes & library', status: 'active' },
+    { id: 'fh_03', schoolId, name: 'Science & Computer Lab Fee', code: 'LABFEE', isRecurring: true, accountId: 'acc_4001', description: 'Physics, Chemistry, Bio and Computer Lab facilities', status: 'active' },
+    { id: 'fh_04', schoolId, name: 'Transport Bus Fare', code: 'BUSFARE', isRecurring: true, accountId: 'acc_4002', description: 'School bus pick and drop transportation', status: 'active' },
+    { id: 'fh_05', schoolId, name: 'Uniform & Sports Kit Set', code: 'UNIFORM', isRecurring: false, accountId: 'acc_4001', description: 'Official blazer, tie, shirt, skirt/trousers and sports kit', status: 'active' },
+  ];
+  for (const h of headsToSeed) {
+    await db.insert(feeHeads).values(h).onConflictDoNothing();
+  }
+
+  // 3. Fee Structures
+  await db
+    .insert(feeStructures)
+    .values([
+      { id: 'fs_10', schoolId, academicYearId: 'ay_2025', classId: 'cls_10', category: 'general', name: 'Class 10 Standard Fee Structure 2025-26', createdAt: now },
+    ])
+    .onConflictDoNothing();
+
+  const structItemsToSeed = [
+    { id: 'fsi_10_01', schoolId, feeStructureId: 'fs_10', feeHeadId: 'fh_01', amountPaise: 1800000, periodicity: 'quarterly' },
+    { id: 'fsi_10_02', schoolId, feeStructureId: 'fs_10', feeHeadId: 'fh_02', amountPaise: 600000, periodicity: 'annual' },
+    { id: 'fsi_10_03', schoolId, feeStructureId: 'fs_10', feeHeadId: 'fh_03', amountPaise: 350000, periodicity: 'quarterly' },
+  ];
+  for (const si of structItemsToSeed) {
+    await db.insert(feeStructureItems).values(si).onConflictDoNothing();
+  }
+
+  // 4. Fee Installments
+  const installmentsToSeed = [
+    { id: 'inst_t1', schoolId, academicYearId: 'ay_2025', name: 'Quarter 1 / Term 1 Fees', dueDate: '2026-07-15', lateFeeGraceDays: 7, lateFeePerDayPaise: 5000, maxLateFeePaise: 100000 },
+    { id: 'inst_t2', schoolId, academicYearId: 'ay_2025', name: 'Quarter 2 / Term 2 Fees', dueDate: '2026-11-30', lateFeeGraceDays: 7, lateFeePerDayPaise: 5000, maxLateFeePaise: 100000 },
+    { id: 'inst_t3', schoolId, academicYearId: 'ay_2025', name: 'Quarter 3 / Term 3 Fees', dueDate: '2027-02-28', lateFeeGraceDays: 7, lateFeePerDayPaise: 5000, maxLateFeePaise: 100000 },
+  ];
+  for (const inst of installmentsToSeed) {
+    await db.insert(feeInstallments).values(inst).onConflictDoNothing();
+  }
+
+  // 5. Fee Concessions
+  const concessionsToSeed = [
+    { id: 'fcon_01', schoolId, name: 'Sibling Concession 25%', type: 'percentage', value: 25, feeHeadId: 'fh_01', description: '25% concession on tuition fees for younger sibling' },
+    { id: 'fcon_02', schoolId, name: 'RTE Full Scholarship', type: 'percentage', value: 100, feeHeadId: null, description: '100% complete waiver under Right to Education act' },
+    { id: 'fcon_03', schoolId, name: 'Merit Scholar Concession', type: 'fixed_amount', value: 500000, feeHeadId: 'fh_01', description: '₹5,000 flat discount for state rank holders' },
+  ];
+  for (const fc of concessionsToSeed) {
+    await db.insert(feeConcessions).values(fc).onConflictDoNothing();
+  }
+
+  await db
+    .insert(studentConcessions)
+    .values([
+      { id: 'scon_01', schoolId, studentId: 'stu_0001', feeConcessionId: 'fcon_01', academicYearId: 'ay_2025', status: 'approved', approvedByStaffId: 'stf_01', reason: 'Younger sibling studying in Class 8' },
+    ])
+    .onConflictDoNothing();
+
+  // 6. Student Fee Demands
+  const demandsToSeed = [
+    {
+      id: 'dem_stu_01_t1',
+      schoolId,
+      studentId: 'stu_0001',
+      academicYearId: 'ay_2025',
+      installmentId: 'inst_t1',
+      grossAmountPaise: 2750000,
+      concessionAmountPaise: 450000,
+      fineAmountPaise: 0,
+      netAmountPaise: 2300000,
+      paidAmountPaise: 2300000,
+      status: 'paid',
+      dueDate: '2026-07-15',
+      createdAt: now,
+    },
+    {
+      id: 'dem_stu_01_t2',
+      schoolId,
+      studentId: 'stu_0001',
+      academicYearId: 'ay_2025',
+      installmentId: 'inst_t2',
+      grossAmountPaise: 2150000,
+      concessionAmountPaise: 450000,
+      fineAmountPaise: 0,
+      netAmountPaise: 1700000,
+      paidAmountPaise: 0,
+      status: 'pending',
+      dueDate: '2026-11-30',
+      createdAt: now,
+    },
+    {
+      id: 'dem_stu_02_t1',
+      schoolId,
+      studentId: 'stu_0002',
+      academicYearId: 'ay_2025',
+      installmentId: 'inst_t1',
+      grossAmountPaise: 2750000,
+      concessionAmountPaise: 0,
+      fineAmountPaise: 0,
+      netAmountPaise: 2750000,
+      paidAmountPaise: 2750000,
+      status: 'paid',
+      dueDate: '2026-07-15',
+      createdAt: now,
+    },
+  ];
+  for (const d of demandsToSeed) {
+    await db.insert(studentFeeDemands).values(d).onConflictDoNothing();
+  }
+
+  const demandItemsToSeed = [
+    { id: 'demi_01', schoolId, demandId: 'dem_stu_01_t1', feeHeadId: 'fh_01', amountPaise: 1800000, concessionAmountPaise: 450000, netAmountPaise: 1350000 },
+    { id: 'demi_02', schoolId, demandId: 'dem_stu_01_t1', feeHeadId: 'fh_02', amountPaise: 600000, concessionAmountPaise: 0, netAmountPaise: 600000 },
+    { id: 'demi_03', schoolId, demandId: 'dem_stu_01_t1', feeHeadId: 'fh_03', amountPaise: 350000, concessionAmountPaise: 0, netAmountPaise: 350000 },
+    { id: 'demi_04', schoolId, demandId: 'dem_stu_01_t2', feeHeadId: 'fh_01', amountPaise: 1800000, concessionAmountPaise: 450000, netAmountPaise: 1350000 },
+    { id: 'demi_05', schoolId, demandId: 'dem_stu_01_t2', feeHeadId: 'fh_03', amountPaise: 350000, concessionAmountPaise: 0, netAmountPaise: 350000 },
+  ];
+  for (const di of demandItemsToSeed) {
+    await db.insert(studentFeeDemandItems).values(di).onConflictDoNothing();
+  }
+
+  // 7. Receipts & Payments
+  await db
+    .insert(feeReceiptSequences)
+    .values([
+      { id: 'seq_01', schoolId, academicYearId: 'ay_2025', prefix: 'REC-2026', lastNumber: 2 },
+    ])
+    .onConflictDoNothing();
+
+  const paymentsToSeed = [
+    {
+      id: 'pay_01',
+      schoolId,
+      receiptNo: 'REC-2026-00001',
+      studentId: 'stu_0001',
+      academicYearId: 'ay_2025',
+      demandId: 'dem_stu_01_t1',
+      amountPaise: 2300000,
+      paymentMode: 'upi',
+      referenceNo: 'UPI-HDFC-98427189421',
+      bankName: 'HDFC Bank',
+      paymentDate: '2026-07-10',
+      collectedByUserId: 'usr_accounts_01',
+      status: 'success',
+      journalEntryId: 'je_fee_01',
+      remarks: 'Term 1 fee paid in full via UPI by Guardian Rajesh Sharma',
+      createdAt: now,
+    },
+    {
+      id: 'pay_02',
+      schoolId,
+      receiptNo: 'REC-2026-00002',
+      studentId: 'stu_0002',
+      academicYearId: 'ay_2025',
+      demandId: 'dem_stu_02_t1',
+      amountPaise: 2750000,
+      paymentMode: 'net_banking',
+      referenceNo: 'NB-ICICI-49120489',
+      bankName: 'ICICI Bank',
+      paymentDate: '2026-07-12',
+      collectedByUserId: 'usr_accounts_01',
+      status: 'success',
+      journalEntryId: 'je_fee_02',
+      remarks: 'Term 1 fee paid via Net Banking',
+      createdAt: now,
+    },
+  ];
+  for (const p of paymentsToSeed) {
+    await db.insert(feePayments).values(p).onConflictDoNothing();
+  }
+
+  const pItemsToSeed = [
+    { id: 'pitem_01', schoolId, paymentId: 'pay_01', feeHeadId: 'fh_01', amountPaise: 1350000 },
+    { id: 'pitem_02', schoolId, paymentId: 'pay_01', feeHeadId: 'fh_02', amountPaise: 600000 },
+    { id: 'pitem_03', schoolId, paymentId: 'pay_01', feeHeadId: 'fh_03', amountPaise: 350000 },
+    { id: 'pitem_04', schoolId, paymentId: 'pay_02', feeHeadId: 'fh_01', amountPaise: 1800000 },
+    { id: 'pitem_05', schoolId, paymentId: 'pay_02', feeHeadId: 'fh_02', amountPaise: 600000 },
+    { id: 'pitem_06', schoolId, paymentId: 'pay_02', feeHeadId: 'fh_03', amountPaise: 350000 },
+  ];
+  for (const pi of pItemsToSeed) {
+    await db.insert(feePaymentItems).values(pi).onConflictDoNothing();
+  }
+
+  // 8. Balanced Journal Postings
+  const journalsToSeed = [
+    {
+      id: 'je_fee_01',
+      schoolId,
+      entryNumber: 'JRN-2026-0001',
+      entryDate: '2026-07-10',
+      narration: 'Fee collection: REC-2026-00001 for Aarav Sharma (THA/2024/0001)',
+      source: 'fee_receipt',
+      sourceId: 'REC-2026-00001',
+      isLocked: false,
+      createdByUserId: 'usr_accounts_01',
+      createdAt: now,
+    },
+    {
+      id: 'je_fee_02',
+      schoolId,
+      entryNumber: 'JRN-2026-0002',
+      entryDate: '2026-07-12',
+      narration: 'Fee collection: REC-2026-00002 for Ananya Sharma (THA/2024/0002)',
+      source: 'fee_receipt',
+      sourceId: 'REC-2026-00002',
+      isLocked: false,
+      createdByUserId: 'usr_accounts_01',
+      createdAt: now,
+    },
+    {
+      id: 'je_pay_oct',
+      schoolId,
+      entryNumber: 'JRN-PAY-2026-10',
+      entryDate: '2026-10-31',
+      narration: 'Disbursement of Staff Salaries for October 2026',
+      source: 'payroll',
+      sourceId: 'RUN-pr_2026_10',
+      isLocked: false,
+      createdByUserId: 'usr_accounts_01',
+      createdAt: now,
+    },
+  ];
+  for (const j of journalsToSeed) {
+    await db.insert(journalEntries).values(j).onConflictDoNothing();
+  }
+
+  const jLinesToSeed = [
+    { id: 'jl_01', schoolId, journalEntryId: 'je_fee_01', accountId: 'acc_1002', entryType: 'debit', amountPaise: 2300000 },
+    { id: 'jl_02', schoolId, journalEntryId: 'je_fee_01', accountId: 'acc_4001', entryType: 'credit', amountPaise: 2300000 },
+    { id: 'jl_03', schoolId, journalEntryId: 'je_fee_02', accountId: 'acc_1002', entryType: 'debit', amountPaise: 2750000 },
+    { id: 'jl_04', schoolId, journalEntryId: 'je_fee_02', accountId: 'acc_4001', entryType: 'credit', amountPaise: 2750000 },
+    { id: 'jl_pay_01', schoolId, journalEntryId: 'je_pay_oct', accountId: 'acc_5001', entryType: 'debit', amountPaise: 20600000 },
+    { id: 'jl_pay_02', schoolId, journalEntryId: 'je_pay_oct', accountId: 'acc_2002', entryType: 'credit', amountPaise: 1392000 },
+    { id: 'jl_pay_03', schoolId, journalEntryId: 'je_pay_oct', accountId: 'acc_2003', entryType: 'credit', amountPaise: 60000 },
+    { id: 'jl_pay_04', schoolId, journalEntryId: 'je_pay_oct', accountId: 'acc_1002', entryType: 'credit', amountPaise: 19148000 },
+  ];
+  for (const jl of jLinesToSeed) {
+    await db.insert(journalLines).values(jl).onConflictDoNothing();
+  }
+
+  // 9. Vendors & Purchase Bills
+  const vendorsToSeed = [
+    { id: 'vnd_01', schoolId, name: 'Saraswati Educational Publications', category: 'stationery', contactPerson: 'Manoj Tiwari', phone: '+91 98110 54321', email: 'sales@saraswatipub.in', gstin: '07AAACS1234F1Z8', pan: 'AAACS1234F', status: 'active' },
+    { id: 'vnd_02', schoolId, name: 'Bharat Petroleum Fleet Depot', category: 'bus_fuel', contactPerson: 'Satnam Singh', phone: '+91 98711 22334', email: 'delhi.fleet@bpcl.in', gstin: '07AABCB2456K1Z1', pan: 'AABCB2456K', status: 'active' },
+    { id: 'vnd_03', schoolId, name: 'Apex Scientific & Chemistry Kits', category: 'lab_supplies', contactPerson: 'Dr. Vivek Mehra', phone: '+91 99100 88990', email: 'orders@apexscientific.com', gstin: '07AABCA9876E1Z5', pan: 'AABCA9876E', status: 'active' },
+  ];
+  for (const v of vendorsToSeed) {
+    await db.insert(vendors).values(v).onConflictDoNothing();
+  }
+
+  await db
+    .insert(purchaseBills)
+    .values([
+      {
+        id: 'pb_01',
+        schoolId,
+        vendorId: 'vnd_01',
+        billNumber: 'INV-SEP-042',
+        billDate: '2026-09-15',
+        dueDate: '2026-10-15',
+        amountPaise: 4500000,
+        category: 'stationery',
+        description: 'Semester 1 Answer booklets, graph sheets, and library registers',
+        status: 'submitted',
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 10. Budgets
+  const budgetsToSeed = [
+    { id: 'bdg_01', schoolId, academicYearId: 'ay_2025', accountId: 'acc_5003', allocatedPaise: 15000000, spentPaise: 4500000, createdAt: now },
+    { id: 'bdg_02', schoolId, academicYearId: 'ay_2025', accountId: 'acc_5004', allocatedPaise: 35000000, spentPaise: 12400000, createdAt: now },
+    { id: 'bdg_03', schoolId, academicYearId: 'ay_2025', accountId: 'acc_5005', allocatedPaise: 20000000, spentPaise: 8500000, createdAt: now },
+  ];
+  for (const b of budgetsToSeed) {
+    await db.insert(budgets).values(b).onConflictDoNothing();
+  }
+
+  // 11. Staff Salary Structures & Payroll Run
+  const salaryStructuresToSeed = [
+    { id: 'sss_01', schoolId, staffId: 'stf_01', basicPaise: 4200000, daPaise: 1200000, hraPaise: 1400000, allowancesPaise: 600000, pfApplicable: true, esiApplicable: false, ptApplicable: true, tdsMonthlyPaise: 250000, effectiveDate: '2025-04-01' },
+    { id: 'sss_02', schoolId, staffId: 'stf_02', basicPaise: 3800000, daPaise: 1000000, hraPaise: 1200000, allowancesPaise: 500000, pfApplicable: true, esiApplicable: false, ptApplicable: true, tdsMonthlyPaise: 150000, effectiveDate: '2025-04-01' },
+    { id: 'sss_03', schoolId, staffId: 'stf_03', basicPaise: 3600000, daPaise: 1000000, hraPaise: 1100000, allowancesPaise: 500000, pfApplicable: true, esiApplicable: false, ptApplicable: true, tdsMonthlyPaise: 120000, effectiveDate: '2025-04-01' },
+  ];
+  for (const ss of salaryStructuresToSeed) {
+    await db.insert(staffSalaryStructures).values(ss).onConflictDoNothing();
+  }
+
+  await db
+    .insert(payrollRuns)
+    .values([
+      {
+        id: 'pr_2026_10',
+        schoolId,
+        month: 10,
+        year: 2026,
+        workingDays: 30,
+        totalGrossPaise: 20600000,
+        totalDeductionsPaise: 2176000,
+        totalNetPaise: 18424000,
+        status: 'disbursed',
+        processedByUserId: 'usr_accounts_01',
+        disbursedAt: '2026-10-31',
+        journalEntryId: 'je_pay_oct',
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  const payrollLinesToSeed = [
+    {
+      id: 'prl_01',
+      schoolId,
+      payrollRunId: 'pr_2026_10',
+      staffId: 'stf_01',
+      daysWorked: 30,
+      daysAbsentUnpaid: 0,
+      grossPayPaise: 7400000,
+      pfDeductionPaise: 504000,
+      esiDeductionPaise: 0,
+      ptDeductionPaise: 20000,
+      tdsDeductionPaise: 250000,
+      loanDeductionPaise: 0,
+      netPayPaise: 6626000,
+      payslipNumber: 'PS-2026-10-0001',
+      status: 'disbursed',
+    },
+    {
+      id: 'prl_02',
+      schoolId,
+      payrollRunId: 'pr_2026_10',
+      staffId: 'stf_02',
+      daysWorked: 30,
+      daysAbsentUnpaid: 0,
+      grossPayPaise: 6500000,
+      pfDeductionPaise: 456000,
+      esiDeductionPaise: 0,
+      ptDeductionPaise: 20000,
+      tdsDeductionPaise: 150000,
+      loanDeductionPaise: 0,
+      netPayPaise: 5874000,
+      payslipNumber: 'PS-2026-10-0002',
+      status: 'disbursed',
+    },
+    {
+      id: 'prl_03',
+      schoolId,
+      payrollRunId: 'pr_2026_10',
+      staffId: 'stf_03',
+      daysWorked: 30,
+      daysAbsentUnpaid: 0,
+      grossPayPaise: 6700000,
+      pfDeductionPaise: 432000,
+      esiDeductionPaise: 0,
+      ptDeductionPaise: 20000,
+      tdsDeductionPaise: 120000,
+      loanDeductionPaise: 0,
+      netPayPaise: 6128000,
+      payslipNumber: 'PS-2026-10-0003',
+      status: 'disbursed',
+    },
+  ];
+  for (const pl of payrollLinesToSeed) {
+    await db.insert(payrollLineItems).values(pl).onConflictDoNothing();
+  }
+
+  // 12. Transport Fleet & Routes
+  const transportRoutesToSeed = [
+    { id: 'tr_01', schoolId, routeName: 'North Delhi Express', routeCode: 'ND-01', startLocation: 'Rohini Sector 14', endLocation: 'Heritage Campus RK Puram', monthlyFarePaise: 320000 },
+    { id: 'tr_02', schoolId, routeName: 'South Delhi Shuttle', routeCode: 'SD-02', startLocation: 'Saket Metro Station', endLocation: 'Heritage Campus RK Puram', monthlyFarePaise: 350000 },
+  ];
+  for (const tr of transportRoutesToSeed) {
+    await db.insert(transportRoutes).values(tr).onConflictDoNothing();
+  }
+
+  const transportStopsToSeed = [
+    { id: 'ts_01', schoolId, routeId: 'tr_01', stopName: 'Rohini Sector 14 Gate 2', stopOrder: 1, pickupTime: '06:50', dropTime: '15:10', farePaise: 320000 },
+    { id: 'ts_02', schoolId, routeId: 'tr_01', stopName: 'Pitampura TV Tower', stopOrder: 2, pickupTime: '07:05', dropTime: '14:55', farePaise: 320000 },
+    { id: 'ts_03', schoolId, routeId: 'tr_01', stopName: 'Model Town Metro Pillar 42', stopOrder: 3, pickupTime: '07:20', dropTime: '14:40', farePaise: 320000 },
+    { id: 'ts_04', schoolId, routeId: 'tr_01', stopName: 'Heritage Academy Campus', stopOrder: 4, pickupTime: '07:45', dropTime: '14:15', farePaise: 0 },
+  ];
+  for (const ts of transportStopsToSeed) {
+    await db.insert(transportStops).values(ts).onConflictDoNothing();
+  }
+
+  const transportVehiclesToSeed = [
+    {
+      id: 'tv_01',
+      schoolId,
+      vehicleNumber: 'DL-1PA-8842',
+      routeId: 'tr_01',
+      capacity: 42,
+      driverName: 'Surinder Singh',
+      driverPhone: '+91 98765 43210',
+      driverLicense: 'DL-04201800921',
+      insuranceExpiry: '2027-04-30',
+      fitnessExpiry: '2027-03-31',
+      pollutionExpiry: '2027-01-31',
+      gpsDeviceId: 'GPS-TRK-8842',
+    },
+    {
+      id: 'tv_02',
+      schoolId,
+      vehicleNumber: 'DL-1PA-9104',
+      routeId: 'tr_02',
+      capacity: 32,
+      driverName: 'Harpreet Singh',
+      driverPhone: '+91 98112 34567',
+      driverLicense: 'DL-04201600812',
+      insuranceExpiry: '2027-06-30',
+      fitnessExpiry: '2026-12-05',
+      pollutionExpiry: '2026-12-15',
+      gpsDeviceId: 'GPS-TRK-9104',
+    },
+  ];
+  for (const tv of transportVehiclesToSeed) {
+    await db.insert(transportVehicles).values(tv).onConflictDoNothing();
+  }
+
+  await db
+    .insert(studentTransportAllocations)
+    .values([
+      { id: 'ta_01', schoolId, studentId: 'stu_0001', routeId: 'tr_01', stopId: 'ts_01', academicYearId: 'ay_2025', status: 'active' },
+    ])
+    .onConflictDoNothing();
+
+  // 13. Hostel Buildings & Allocations
+  const hostelBuildingsToSeed = [
+    { id: 'hb_01', schoolId, name: 'Ganga Boys Residence', gender: 'boys', wardenName: 'Col. Rajesh Bakshi', wardenPhone: '+91 94120 12345', totalCapacity: 40 },
+    { id: 'hb_02', schoolId, name: 'Yamuna Girls Residence', gender: 'girls', wardenName: 'Dr. Sunita Mehra', wardenPhone: '+91 94120 54321', totalCapacity: 40 },
+  ];
+  for (const hb of hostelBuildingsToSeed) {
+    await db.insert(hostelBuildings).values(hb).onConflictDoNothing();
+  }
+
+  const hostelRoomsToSeed = [
+    { id: 'hr_101', schoolId, buildingId: 'hb_01', roomNumber: '101', capacity: 4, annualFeePaise: 8500000 },
+    { id: 'hr_102', schoolId, buildingId: 'hb_01', roomNumber: '102', capacity: 4, annualFeePaise: 8500000 },
+    { id: 'hr_201', schoolId, buildingId: 'hb_02', roomNumber: '201', capacity: 4, annualFeePaise: 8500000 },
+  ];
+  for (const hr of hostelRoomsToSeed) {
+    await db.insert(hostelRooms).values(hr).onConflictDoNothing();
+  }
+
+  await db
+    .insert(hostelAllocations)
+    .values([
+      { id: 'ha_01', schoolId, studentId: 'stu_0003', roomId: 'hr_101', bedNumber: 'Bed 101-A', academicYearId: 'ay_2025', status: 'active' },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(hostelVisitors)
+    .values([
+      {
+        id: 'hv_01',
+        schoolId,
+        studentId: 'stu_0003',
+        visitorName: 'Sanjay Verma',
+        relation: 'Father',
+        phone: '+91 98102 33445',
+        visitDate: '2026-11-01',
+        checkInTime: '16:00',
+        checkOutTime: '17:30',
+        purpose: 'Weekend guardian meeting and delivering winter clothing',
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 14. Inventory Items & Fixed Assets
+  const inventoryItemsToSeed = [
+    { id: 'item_01', schoolId, name: 'Official Navy Blue Blazer (Size 36)', category: 'uniform', sku: 'BLZ-NAVY-36', quantityOnHand: 45, unitPricePaise: 180000, salePricePaise: 240000, reorderLevel: 20 },
+    { id: 'item_02', schoolId, name: 'Grade 10 Science Lab Consumable Kit', category: 'lab_consumable', sku: 'LAB-G10-KIT', quantityOnHand: 8, unitPricePaise: 85000, salePricePaise: 120000, reorderLevel: 15 },
+    { id: 'item_03', schoolId, name: 'Oxford Mathematical Geometry Instruments Box', category: 'stationery', sku: 'GEO-BOX-OX', quantityOnHand: 65, unitPricePaise: 25000, salePricePaise: 35000, reorderLevel: 20 },
+  ];
+  for (const itm of inventoryItemsToSeed) {
+    await db.insert(inventoryItems).values(itm).onConflictDoNothing();
+  }
+
+  await db
+    .insert(inventoryTransactions)
+    .values([
+      {
+        id: 'itx_01',
+        schoolId,
+        itemId: 'item_01',
+        type: 'sale_to_student',
+        quantity: 1,
+        recipientStudentId: 'stu_0001',
+        recipientStaffId: null,
+        unitPricePaise: 240000,
+        totalAmountPaise: 240000,
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  const fixedAssetsToSeed = [
+    {
+      id: 'fa_01',
+      schoolId,
+      assetName: 'Epson Pro 4K Laser Projector',
+      assetCode: 'AST-PRJ-01',
+      location: 'Central Multipurpose Auditorium',
+      purchaseDate: '2025-05-10',
+      purchaseCostPaise: 12500000,
+      depreciationRatePercent: 10.0,
+      currentValuePaise: 10625000,
+      status: 'active',
+    },
+    {
+      id: 'fa_02',
+      schoolId,
+      assetName: 'Olympus Binocular Compound Microscope Set x10',
+      assetCode: 'AST-MIC-10',
+      location: 'Senior Biology Lab 1',
+      purchaseDate: '2025-06-20',
+      purchaseCostPaise: 25000000,
+      depreciationRatePercent: 10.0,
+      currentValuePaise: 21875000,
+      status: 'active',
+    },
+    {
+      id: 'fa_03',
+      schoolId,
+      assetName: '45kVA Silent Green Diesel Generator',
+      assetCode: 'AST-GEN-45',
+      location: 'Campus Utility & Power Yard',
+      purchaseDate: '2024-04-15',
+      purchaseCostPaise: 48000000,
+      depreciationRatePercent: 15.0,
+      currentValuePaise: 33600000,
+      status: 'active',
+    },
+  ];
+  for (const fa of fixedAssetsToSeed) {
+    await db.insert(fixedAssets).values(fa).onConflictDoNothing();
+  }
+
+  return {
+    success: true,
+    message: 'Database seeded successfully with 1 school, 3 academic years, 40 staff, 400 students, guardians, admissions, and demo credentials.',
+    credentials: {
+      superAdmin: 'superadmin@edugex.com / Password@123',
+      principal: 'principal@heritage.edu.in / Password@123',
+      vicePrincipal: 'viceprincipal@heritage.edu.in / Password@123',
+      accountsOfficer: 'accounts@heritage.edu.in / Password@123',
+      officeStaff: 'office@heritage.edu.in / Password@123',
+      teacher: 'teacher@heritage.edu.in / Password@123',
+      student: 'student@heritage.edu.in / Password@123',
+      parent: 'parent@heritage.edu.in / Password@123',
+    },
+  };
+}
+
