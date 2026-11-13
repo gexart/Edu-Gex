@@ -1,5 +1,7 @@
 export * from './base';
 export * from './report-card';
+export * from './broadsheet';
+export * from './topper-certificate';
 export * from './admit-card';
 export * from './receipt';
 export * from './payslip';

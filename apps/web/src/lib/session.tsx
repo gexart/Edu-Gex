@@ -1,77 +1,80 @@
-import {
-  can as canPerm,
-  type Permission,
-  type PermissionSet,
-  type RoleKey,
-  type Scope,
-} from '@edugex/core';
-import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { UserPublicProfile, Resource, Action } from '@edugex/shared';
+import { hasPermission } from '@edugex/shared';
 import { api, ApiError } from './api';
 
-export interface Me {
-  userId: string;
-  isPlatformAdmin: boolean;
-  impersonatedBy: string | null;
-  tenant: {
-    schoolId: string;
-    slug: string;
+export interface AuthMeResponse {
+  user: UserPublicProfile;
+  school: {
+    id: string;
     name: string;
-    modules: Record<string, boolean>;
-    branding: { logoKey?: string; accent?: string };
+    code: string;
+    affiliationNumber: string;
+    board: string;
+    logoUrl?: string | null;
+    letterhead?: Record<string, unknown>;
+    address?: Record<string, unknown>;
   } | null;
-  member: {
-    membershipId: string;
-    displayName: string;
-    roles: RoleKey[];
-    customRoleKeys: string[];
-    perms: PermissionSet;
-    sectionIds: string[];
-    childStudentIds: string[];
-    studentId: string | null;
-    staffId: string | null;
-    requiresMfa: boolean;
-    mfaEnabled: boolean;
-  } | null;
-  home: string | null;
 }
 
-export function useMe() {
+export function useSession() {
   return useQuery({
-    queryKey: ['me'],
+    queryKey: ['auth', 'me'],
     queryFn: async () => {
       try {
-        return await api.get<Me>('/api/me');
+        return await api.get<AuthMeResponse>('/api/auth/me');
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) return null;
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          return null;
+        }
         throw e;
       }
     },
     staleTime: 60_000,
+    retry: false,
   });
 }
 
-export function usePerm() {
-  const { data } = useMe();
-  return (perm: Permission, scope: Scope = 'self') =>
-    Boolean(data?.member && canPerm(data.member.perms, perm, scope));
+export function usePermission(resource: Resource, action: Action): boolean {
+  const { data } = useSession();
+  if (!data?.user) return false;
+  return hasPermission(data.user.role, resource, action);
 }
 
-/** Hide UI unless the member holds the permission. Server guards remain the real check. */
 export function Can({
-  perm,
-  scope,
+  resource,
+  action,
   children,
   fallback = null,
 }: {
-  perm: Permission;
-  scope?: Scope;
+  resource: Resource;
+  action: Action;
   children: ReactNode;
   fallback?: ReactNode;
 }) {
-  const can = usePerm();
-  return <>{can(perm, scope) ? children : fallback}</>;
+  const allowed = usePermission(resource, action);
+  return <>{allowed ? children : fallback}</>;
 }
 
-export const moduleEnabled = (me: Me | null | undefined, key: string) =>
-  me?.tenant?.modules?.[key] !== false;
+export function useLogout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post('/api/auth/logout'),
+    onSuccess: () => {
+      qc.clear();
+      window.location.href = '/login';
+    },
+  });
+}
+
+export function useRevertImpersonation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post('/api/auth/impersonate/revert'),
+    onSuccess: () => {
+      qc.invalidateQueries();
+      window.location.reload();
+    },
+  });
+}

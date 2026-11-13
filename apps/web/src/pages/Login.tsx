@@ -1,218 +1,210 @@
-import { Button, ByGexart, EduGexLockup, Field, Input, Tabs, toast } from '@edugex/ui';
-import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
-import { CalendarCheck, GraduationCap, Wallet } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useTranslation } from 'react-i18next';
-import { captchaHeaders, Turnstile } from '../components/Turnstile';
-import { useGet } from '../lib/api';
-import { authClient } from '../lib/auth';
+import { useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { Button, Input, Field } from '@edugex/ui';
+import { Shield, School, CheckCircle2, ArrowRight } from 'lucide-react';
+import { api, ApiError } from '../lib/api';
 
-const useSiteKey = () =>
-  useGet<{ turnstileSiteKey: string | null }>(['public-config'], '/api/public/config').data
-    ?.turnstileSiteKey;
-
-/** Normalise "98300 12345" / "09830012345" to +919830012345. */
-export const toE164India = (raw: string) => {
-  const d = raw.replace(/\D/g, '').replace(/^0+/, '');
-  return d.length === 10 ? `+91${d}` : d.startsWith('91') && d.length === 12 ? `+${d}` : raw.trim();
-};
-
-function StaffForm({ onDone }: { onDone: () => void }) {
-  const { t } = useTranslation();
-  const [id, setId] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [captcha, setCaptcha] = useState<string | null>(null);
-  const siteKey = useSiteKey();
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    const res = id.includes('@')
-      ? await authClient.signIn.email({
-          email: id,
-          password,
-          fetchOptions: captchaHeaders(captcha),
-        })
-      : await authClient.signIn.username({
-          username: id,
-          password,
-          fetchOptions: captchaHeaders(captcha),
-        });
-    setBusy(false);
-    if (res.error) toast.error(res.error.message ?? 'Sign-in failed');
-    else onDone();
-  };
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <Field id="login-id" label={t('auth.email')} required>
-        <Input
-          id="login-id"
-          autoComplete="username"
-          value={id}
-          onChange={(e) => setId(e.target.value)}
-          required
-        />
-      </Field>
-      <Field id="login-pw" label={t('auth.password')} required>
-        <Input
-          id="login-pw"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-      </Field>
-      <Turnstile siteKey={siteKey} onToken={setCaptcha} />
-      <Button type="submit" size="lg" loading={busy} disabled={Boolean(siteKey) && !captcha}>
-        {t('auth.signIn')}
-      </Button>
-      <a
-        href="/forgot-password"
-        className="text-center text-sm text-muted underline-offset-4 hover:underline"
-      >
-        {t('auth.forgot')}
-      </a>
-    </form>
-  );
-}
-
-function OtpForm({ onDone }: { onDone: () => void }) {
-  const { t } = useTranslation();
-  const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [captcha, setCaptcha] = useState<string | null>(null);
-  const siteKey = useSiteKey();
-  const send = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    const res = await authClient.phoneNumber.sendOtp({
-      phoneNumber: toE164India(phone),
-      fetchOptions: captchaHeaders(captcha),
-    });
-    setBusy(false);
-    if (res.error) toast.error(res.error.message ?? 'Could not send code');
-    else setSent(true);
-  };
-  const verify = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    const res = await authClient.phoneNumber.verify({ phoneNumber: toE164India(phone), code });
-    setBusy(false);
-    if (res.error) toast.error(res.error.message ?? 'Invalid code');
-    else onDone();
-  };
-  return sent ? (
-    <form onSubmit={verify} className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{t('auth.otpSent', { phone: toE164India(phone) })}</p>
-      <Field id="otp" label={t('auth.otp')} required>
-        <Input
-          id="otp"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="\d{6}"
-          maxLength={6}
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          required
-        />
-      </Field>
-      <Button type="submit" size="lg" loading={busy}>
-        {t('auth.verify')}
-      </Button>
-      <button type="button" className="text-sm text-muted underline" onClick={() => setSent(false)}>
-        Change number
-      </button>
-    </form>
-  ) : (
-    <form onSubmit={send} className="flex flex-col gap-4">
-      <Field id="phone" label={t('auth.phone')} hint="We'll send a 6-digit code by SMS" required>
-        <Input
-          id="phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="98300 12345"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          required
-        />
-      </Field>
-      <Turnstile siteKey={siteKey} onToken={setCaptcha} />
-      <Button type="submit" size="lg" loading={busy} disabled={Boolean(siteKey) && !captcha}>
-        {t('auth.sendOtp')}
-      </Button>
-    </form>
-  );
-}
-
-/** Branded split-screen login with role-aware redirect (the dashboard route picks the home). */
-export function LoginPage() {
-  const { t } = useTranslation();
+export function Login() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const done = async () => {
-    await qc.invalidateQueries({ queryKey: ['me'] });
-    void navigate({ to: '/' });
-  };
-  const features = [
-    { icon: <CalendarCheck className="h-5 w-5" />, text: 'Attendance in seconds, even offline' },
-    {
-      icon: <GraduationCap className="h-5 w-5" />,
-      text: 'Board-ready report cards for CBSE, WBBSE and ICSE',
-    },
-    { icon: <Wallet className="h-5 w-5" />, text: 'Online fees with instant receipts' },
+
+  const [email, setEmail] = useState('principal@heritage.edu.in');
+  const [password, setPassword] = useState('Password@123');
+  const [totpCode, setTotpCode] = useState('');
+  const [needsTotp, setNeedsTotp] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const demoAccounts = [
+    { role: 'Principal', email: 'principal@heritage.edu.in', label: 'Administration' },
+    { role: 'Office Staff', email: 'office@heritage.edu.in', label: 'Admissions' },
+    { role: 'Teacher', email: 'teacher@heritage.edu.in', label: 'Class Teacher' },
+    { role: 'Parent', email: 'parent@heritage.edu.in', label: 'Parent Portal' },
+    { role: 'Student', email: 'student@heritage.edu.in', label: 'Class 10-A' },
+    { role: 'Super Admin', email: 'superadmin@edugex.com', label: 'Platform Owner' },
   ];
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setLoading(true);
+
+    try {
+      const res = await api.post<{
+        twoFactorRequired?: boolean;
+        user?: { id: string; role: string; mustChangePassword: boolean };
+      }>('/api/auth/login', {
+        email,
+        password,
+        code: totpCode || undefined,
+      });
+
+      if (res.twoFactorRequired) {
+        setNeedsTotp(true);
+        setLoading(false);
+        return;
+      }
+
+      await qc.invalidateQueries({ queryKey: ['auth', 'me'] });
+
+      if (res.user?.mustChangePassword) {
+        navigate({ to: '/first-login-password' });
+      } else {
+        navigate({ to: '/' });
+      }
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setErrorMessage(err.message || 'Invalid email or password.');
+      } else {
+        setErrorMessage('Authentication service temporarily unavailable. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-navy-deep p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div
-          aria-hidden
-          className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand/30 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-[#2563eb]/20 blur-3xl"
-        />
-        <EduGexLockup inverted size="lg" className="relative" />
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="relative max-w-md"
-        >
-          <h1 className="font-display text-4xl font-semibold leading-tight">{t('app.tagline')}</h1>
-          <ul className="mt-8 space-y-4">
-            {features.map((f) => (
-              <li key={f.text} className="flex items-center gap-3 text-white/80">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-brand">
-                  {f.icon}
-                </span>
-                {f.text}
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-        <p className="relative text-xs text-white/50">Crafted in Kolkata by Gexart</p>
-      </section>
-      <section className="flex flex-col justify-center px-4 py-10 sm:px-10">
-        <div className="mx-auto w-full max-w-sm">
-          <EduGexLockup className="mb-8 lg:hidden" />
-          <h2 className="font-display text-2xl font-semibold">{t('auth.welcome')}</h2>
-          <p className="mb-6 mt-1 text-sm text-muted">Sign in with your school account</p>
-          <Tabs
-            tabs={[
-              { value: 'parent', label: t('auth.parent'), content: <OtpForm onDone={done} /> },
-              { value: 'staff', label: t('auth.staff'), content: <StaffForm onDone={done} /> },
-            ]}
-          />
-          <ByGexart className="mt-10 justify-center" />
+    <div className="min-h-screen flex flex-col md:flex-row bg-[var(--paper)]">
+      {/* Left Institutional Identity Panel */}
+      <div className="w-full md:w-5/12 bg-[var(--ink)] text-[#F7F4EE] p-8 md:p-14 flex flex-col justify-between border-r border-[#243049] relative">
+        <div className="relative z-10">
+          <div className="flex items-center gap-3 mb-12">
+            <div className="w-10 h-10 border border-[var(--brass)]/50 rounded-[var(--radius-sm)] flex items-center justify-center bg-[var(--brass)]/10 text-[var(--brass)]">
+              <School className="w-5 h-5" strokeWidth={1.5} />
+            </div>
+            <div>
+              <span className="font-serif text-lg tracking-wider font-semibold block text-[#FFFFFF]">
+                THE HERITAGE ACADEMY
+              </span>
+              <span className="text-[10px] font-mono tracking-widest text-[var(--brass)] uppercase">
+                CBSE Affiliation No: 2130042
+              </span>
+            </div>
+          </div>
+
+          <div className="max-w-md my-10">
+            <h1 className="font-serif text-3xl md:text-4xl leading-tight font-medium text-[#FFFFFF] mb-4">
+              Institutional Governance & Academic Records System
+            </h1>
+            <p className="text-sm text-[#A0AABF] leading-relaxed font-sans">
+              Centralized platform for admissions ledger, student master directories, teacher assignments, transfer certificates, and immutable audit journals.
+            </p>
+          </div>
         </div>
-      </section>
+
+        {/* Quick Demo Credentials */}
+        <div className="relative z-10 mt-8 pt-6 border-t border-[#243049]">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--brass)] block mb-3 font-semibold">
+            Select Demo Persona (Click to Fill):
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            {demoAccounts.map((acc) => (
+              <button
+                key={acc.role}
+                type="button"
+                onClick={() => {
+                  setEmail(acc.email);
+                  setPassword('Password@123');
+                  setNeedsTotp(false);
+                }}
+                className={`text-left p-2 rounded-[var(--radius-sm)] border text-xs transition-colors ${
+                  email === acc.email
+                    ? 'border-[var(--brass)] bg-[var(--brass)]/15 text-white'
+                    : 'border-[#243049] bg-[#162137] text-[#C9D4EA] hover:border-[#3D4C6C]'
+                }`}
+              >
+                <div className="font-medium flex items-center justify-between">
+                  <span>{acc.role}</span>
+                  {email === acc.email && <CheckCircle2 className="w-3 h-3 text-[var(--brass)]" />}
+                </div>
+                <div className="text-[10px] text-[#8695B3] font-mono mt-0.5">{acc.label}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Right Login Ledger Form */}
+      <div className="w-full md:w-7/12 flex items-center justify-center p-6 md:p-16">
+        <div className="w-full max-w-md">
+          <div className="mb-8">
+            <span className="text-xs font-mono uppercase tracking-widest text-[var(--brass)] font-semibold">
+              Authorized Portal Access
+            </span>
+            <h2 className="font-serif text-2xl font-medium text-[var(--ink)] mt-1">
+              Sign in to EduGex
+            </h2>
+            <p className="text-xs text-[var(--muted-ink)] mt-1">
+              Enter your institutional credentials to securely access your workspace.
+            </p>
+          </div>
+
+          {errorMessage && (
+            <div className="mb-6 p-3.5 border border-[var(--oxblood)]/40 bg-[var(--oxblood-soft)] rounded-[var(--radius-sm)] text-xs text-[var(--oxblood)] font-medium">
+              {errorMessage}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Field id="login-email" label="Institutional Email" required>
+              <Input
+                id="login-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@heritage.edu.in"
+                required
+                autoComplete="email"
+              />
+            </Field>
+
+            <Field id="login-password" label="Password" required>
+              <Input
+                id="login-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+              />
+            </Field>
+
+            {needsTotp && (
+              <Field id="login-totp" label="Two-Factor Authentication Code (6 digits)" required>
+                <Input
+                  id="login-totp"
+                  type="text"
+                  maxLength={6}
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
+                  placeholder="123456"
+                  required
+                  autoFocus
+                  className="font-mono tracking-widest text-base"
+                />
+              </Field>
+            )}
+
+            <div className="pt-2">
+              <Button type="submit" variant="primary" size="lg" loading={loading} className="w-full">
+                {needsTotp ? 'Verify Code & Sign In' : 'Sign In'}
+                <ArrowRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </form>
+
+          <div className="mt-8 pt-6 border-t border-[var(--hairline)] flex items-center justify-between text-xs text-[var(--muted-ink)]">
+            <div className="flex items-center gap-1.5 font-mono">
+              <Shield className="w-3.5 h-3.5 text-[var(--brass)]" />
+              <span>TLS 1.3 | WebCrypto PBKDF2</span>
+            </div>
+            <a href="/forgot-password" className="hover:text-[var(--ink)] hover:underline">
+              Forgot password?
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

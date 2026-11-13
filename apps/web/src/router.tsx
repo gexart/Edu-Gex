@@ -1,4 +1,3 @@
-import { Button, EmptyState, Spinner } from '@edugex/ui';
 import {
   createRootRoute,
   createRoute,
@@ -6,81 +5,275 @@ import {
   Navigate,
   Outlet,
 } from '@tanstack/react-router';
-import { Lock } from 'lucide-react';
-import type { ComponentType } from 'react';
-import { moduleEnabled, useMe, usePerm } from './lib/session';
-import { MODULES } from './modules';
-import type { PageDef } from './modules/registry';
-import { LoginPage } from './pages/Login';
+import { Spinner, EmptyState, Button } from '@edugex/ui';
+import { useSession } from './lib/session';
+import { Login } from './pages/Login';
+import { FirstLoginPassword } from './pages/FirstLoginPassword';
 import { AppShell } from './shell/AppShell';
+import { Dashboard } from './pages/Dashboard';
+import { Academics } from './pages/Academics';
+import { Students } from './pages/Students';
+import { Staff } from './pages/Staff';
+import { Admissions } from './pages/Admissions';
+import { Promotions } from './pages/Promotions';
+import { Certificates } from './pages/Certificates';
+import { ImportExport } from './pages/ImportExport';
+import { AuditLogs } from './pages/AuditLogs';
+import { Settings } from './pages/Settings';
+import { DesignSystem } from './pages/DesignSystem';
+import { Attendance } from './pages/Attendance';
+import { Timetable } from './pages/Timetable';
+import { Exams } from './pages/Exams';
+import { Results } from './pages/Results';
+import { Teaching } from './pages/Teaching';
+import { Communication } from './pages/Communication';
+import { Library } from './pages/Library';
+import { Conduct } from './pages/Conduct';
+import { Fees } from './pages/Fees';
+import { Accounts } from './pages/Accounts';
+import { Payroll } from './pages/Payroll';
+import { Facilities } from './pages/Facilities';
+import { Inventory } from './pages/Inventory';
 
 function RequireAuth() {
-  const { data: me, isLoading } = useMe();
-  if (isLoading)
+  const { data: session, isLoading } = useSession();
+
+  if (isLoading) {
     return (
-      <div className="grid min-h-dvh place-items-center">
-        <Spinner />
-      </div>
-    );
-  if (!me) return <Navigate to="/login" />;
-  if (!me.member && !me.isPlatformAdmin) {
-    return (
-      <div className="grid min-h-dvh place-items-center">
-        <EmptyState
-          icon={<Lock className="h-5 w-5" />}
-          title="No school selected"
-          description="Your account is not a member of this school. Open your school's EduGex address, or ask the school office for access."
-          action={
-            <Button variant="outline" onClick={() => location.assign('/login')}>
-              Back to sign in
-            </Button>
-          }
-        />
+      <div className="min-h-screen flex items-center justify-center bg-[var(--paper)]">
+        <Spinner label="Verifying session credentials…" />
       </div>
     );
   }
+
+  if (!session?.user) {
+    return <Navigate to="/login" />;
+  }
+
+  if (session.user.mustChangePassword) {
+    return <Navigate to="/first-login-password" />;
+  }
+
   return <AppShell />;
 }
 
-/** Page-level permission and module gate (the API enforces the same rules). */
-function Guarded({ page }: { page: PageDef }) {
-  const can = usePerm();
-  const { data: me } = useMe();
-  if (page.module && !moduleEnabled(me, page.module))
-    return (
-      <EmptyState
-        title="Module turned off"
-        description="Your school has switched this module off."
-      />
-    );
-  if (page.perm && !can(page.perm, page.scope))
-    return (
-      <EmptyState
-        icon={<Lock className="h-5 w-5" />}
-        title="No access"
-        description="Your role doesn't include this page. Ask your school admin if you need it."
-      />
-    );
-  const C: ComponentType = page.component;
-  return <C />;
-}
+// Root route
+const rootRoute = createRootRoute({
+  component: () => <Outlet />,
+});
 
-const root = createRootRoute({ component: () => <Outlet /> });
-const login = createRoute({ getParentRoute: () => root, path: '/login', component: LoginPage });
-const authed = createRoute({ getParentRoute: () => root, id: 'authed', component: RequireAuth });
-const pages = MODULES.flatMap((m) => m.pages).map((p) =>
-  createRoute({
-    getParentRoute: () => authed,
-    path: p.path,
-    component: () => <Guarded page={p} />,
-  }),
-);
+// Public auth routes
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  component: Login,
+});
+
+const firstLoginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/first-login-password',
+  component: FirstLoginPassword,
+});
+
+// Authenticated layout route
+const authedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'authed',
+  component: RequireAuth,
+});
+
+// App feature routes
+const dashboardRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/',
+  component: Dashboard,
+});
+
+const academicsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/academics',
+  component: Academics,
+});
+
+const studentsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/students',
+  component: Students,
+});
+
+const staffRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/staff',
+  component: Staff,
+});
+
+const admissionsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/admissions',
+  component: Admissions,
+});
+
+const promotionsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/promotions',
+  component: Promotions,
+});
+
+const certificatesRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/certificates',
+  component: Certificates,
+});
+
+const importRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/import',
+  component: ImportExport,
+});
+
+const auditLogsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/audit-logs',
+  component: AuditLogs,
+});
+
+const settingsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/settings',
+  component: Settings,
+});
+
+const designRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/design',
+  component: DesignSystem,
+});
+
+const attendanceRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/attendance',
+  component: Attendance,
+});
+
+const timetableRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/timetable',
+  component: Timetable,
+});
+
+const examsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/exams',
+  component: Exams,
+});
+
+const resultsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/results',
+  component: Results,
+});
+
+const teachingRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/teaching',
+  component: Teaching,
+});
+
+const commsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/communication',
+  component: Communication,
+});
+
+const libraryRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/library',
+  component: Library,
+});
+
+const conductRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/conduct',
+  component: Conduct,
+});
+
+const feesRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/fees',
+  component: Fees,
+});
+
+const accountsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/accounts',
+  component: Accounts,
+});
+
+const payrollRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/payroll',
+  component: Payroll,
+});
+
+const facilitiesRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/facilities',
+  component: Facilities,
+});
+
+const inventoryRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/inventory',
+  component: Inventory,
+});
+
+// Build Route Tree
+const routeTree = rootRoute.addChildren([
+  loginRoute,
+  firstLoginRoute,
+  authedRoute.addChildren([
+    dashboardRoute,
+    academicsRoute,
+    studentsRoute,
+    staffRoute,
+    attendanceRoute,
+    timetableRoute,
+    examsRoute,
+    resultsRoute,
+    teachingRoute,
+    commsRoute,
+    libraryRoute,
+    conductRoute,
+    feesRoute,
+    accountsRoute,
+    payrollRoute,
+    facilitiesRoute,
+    inventoryRoute,
+    admissionsRoute,
+    promotionsRoute,
+    certificatesRoute,
+    importRoute,
+    auditLogsRoute,
+    settingsRoute,
+    designRoute,
+  ]),
+]);
 
 export const router = createRouter({
-  routeTree: root.addChildren([login, authed.addChildren(pages)]),
+  routeTree,
   defaultPreload: 'intent',
   defaultNotFoundComponent: () => (
-    <EmptyState title="Page not found" description="The page you're looking for doesn't exist." />
+    <div className="min-h-screen flex items-center justify-center bg-[var(--paper)] p-6">
+      <EmptyState
+        title="Page not found"
+        description="The institutional record or route you requested does not exist."
+        action={
+          <Button variant="outline" onClick={() => window.location.assign('/')}>
+            Return to Dashboard
+          </Button>
+        }
+      />
+    </div>
   ),
 });
 

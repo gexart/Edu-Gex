@@ -1,9 +1,15 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": ["vite/client", "vite-plugin-pwa/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@edugex/ui": ["../../packages/ui/src/index.ts"],
+      "@edugex/ui/*": ["../../packages/ui/src/*"],
+      "@edugex/shared": ["../../packages/shared/src/index.ts"],
+      "@edugex/shared/*": ["../../packages/shared/src/*"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }

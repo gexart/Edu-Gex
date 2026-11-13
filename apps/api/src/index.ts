@@ -29,6 +29,7 @@ import { facilitiesRouter } from './routes/facilities.ts';
 import { inventoryRouter } from './routes/inventory.ts';
 import { analyticsRouter } from './routes/analytics.ts';
 import { superAdminRouter } from './routes/superAdmin.ts';
+import { resultsRouter } from './routes/results.ts';
 import { seedDatabase } from './seed.ts';
 
 const app = new Hono<AppEnv>();
@@ -96,6 +97,7 @@ app.route('/api/facilities', facilitiesRouter);
 app.route('/api/inventory', inventoryRouter);
 app.route('/api/analytics', analyticsRouter);
 app.route('/api/super-admin', superAdminRouter);
+app.route('/api/results', resultsRouter);
 
 // Cloudflare Workers Static Assets fallback for Frontend SPA
 app.all('*', async (c) => {

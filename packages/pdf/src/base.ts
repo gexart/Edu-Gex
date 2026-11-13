@@ -261,3 +261,13 @@ export function amountInWords(paise: number): string {
   const p = paise % 100;
   return `Rupees ${words(r)}${p ? ` and ${two(p)} Paise` : ''} Only`;
 }
+
+export async function mergePdfDocuments(documents: Uint8Array[]): Promise<Uint8Array> {
+  const mergedPdf = await PDFDocument.create();
+  for (const docBytes of documents) {
+    const pdf = await PDFDocument.load(docBytes);
+    const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+    copiedPages.forEach((page) => mergedPdf.addPage(page));
+  }
+  return mergedPdf.save();
+}

@@ -184,6 +184,7 @@ export async function upsertUser(tx: Tx, u: NewUser): Promise<string> {
     username: u.username ?? null,
     displayUsername: u.username ?? null,
     isPlatformAdmin: u.isPlatformAdmin ?? false,
+    role: u.isPlatformAdmin ? 'platform' : null,
   });
   if (u.passwordHash) {
     await tx.insert(authAccount).values({

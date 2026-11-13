@@ -1,118 +1,160 @@
-/* EduGex design tokens: Gexart palette (docs/PLAN.md §10). Import once from the app entry. */
+/* EduGex Institutional Design System Stylesheet */
 @import 'tailwindcss';
 @source '../src';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 :root {
-  --brand-orange: #f47b20;
-  --brand-orange-strong: #c85f10; /* AA on white for text and filled buttons */
-  --brand-orange-soft: #fde7d6;
-  --brand-navy: #14213d;
-  --brand-navy-deep: #0e1729;
+  /* Institutional Calm & Expensive Ledger Palette */
+  --paper: #F7F4EE;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --ink: #14213D;
+  --muted-ink: #5B6475;
+  --hairline: #E3DED3;
+  --brass: #A8771E;
+  --brass-soft: #F9F3E8;
+  --oxblood: #8C2F39;
+  --oxblood-soft: #FBF1F2;
+  --forest: #2F6B4F;
+  --forest-soft: #EFF7F2;
 
-  --bg: #f6f7fa;
-  --surface: #ffffff;
-  --surface-2: #f1f3f7;
-  --border: #e3e6ee;
-  --text: #14213d;
-  --text-muted: #5b6478;
-  --ring: #f47b20;
+  /* Aliases for semantic usage */
+  --bg: var(--paper);
+  --text: var(--ink);
+  --text-muted: var(--muted-ink);
+  --border: var(--hairline);
+  --accent: var(--brass);
+  --danger: var(--oxblood);
+  --success: var(--forest);
 
-  --success: #16a34a;
-  --warning: #b45309;
-  --danger: #dc2626;
-  --info: #2563eb;
+  /* Precise structural radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
-  /* Per-school accent override (header + PDFs only); defaults to brand orange. */
-  --school-accent: var(--brand-orange);
+  /* Typography families */
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --radius-card: 12px;
-  --radius-input: 8px;
-  --shadow-soft: 0 1px 2px rgb(20 33 61 / 0.06), 0 4px 16px rgb(20 33 61 / 0.06);
-  --shadow-pop: 0 8px 32px rgb(20 33 61 / 0.16);
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --brand-orange: #ff8a3d;
-  --brand-orange-strong: #ff8a3d;
-  --brand-orange-soft: #3a2414;
-  --brand-navy: #c9d4ea;
-  --bg: #0b1220;
-  --surface: #0f1626;
-  --surface-2: #151e31;
-  --border: #243049;
-  --text: #e6ebf5;
-  --text-muted: #9aa6bf;
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --info: #60a5fa;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-pop: 0 8px 32px rgb(0 0 0 / 0.5);
+  --paper: #0D121D;
+  --surface: #141B2B;
+  --surface-raised: #1C2438;
+  --ink: #F0F3FA;
+  --muted-ink: #8F9BB3;
+  --hairline: #263147;
+  --brass: #D4A043;
+  --brass-soft: #2E2614;
+  --oxblood: #E0606E;
+  --oxblood-soft: #36171B;
+  --forest: #4EAD80;
+  --forest-soft: #122B1E;
+
+  --bg: var(--paper);
+  --text: var(--ink);
+  --text-muted: var(--muted-ink);
+  --border: var(--hairline);
+  --accent: var(--brass);
+  --danger: var(--oxblood);
+  --success: var(--forest);
+
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
+  --color-paper: var(--paper);
   --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-border: var(--border);
-  --color-fg: var(--text);
-  --color-muted: var(--text-muted);
-  --color-brand: var(--brand-orange);
-  --color-brand-strong: var(--brand-orange-strong);
-  --color-brand-soft: var(--brand-orange-soft);
-  --color-navy: var(--brand-navy);
-  --color-navy-deep: var(--brand-navy-deep);
-  --color-accent: var(--school-accent);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-danger: var(--danger);
-  --color-info: var(--info);
-  --color-ring: var(--ring);
-  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
-  --font-sans:
-    'Inter Variable', 'Noto Sans Bengali', 'Noto Sans Devanagari', ui-sans-serif, system-ui,
-    sans-serif;
-  --radius-card: var(--radius-card);
-  --radius-input: var(--radius-input);
-  --shadow-soft: var(--shadow-soft);
-  --shadow-pop: var(--shadow-pop);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-muted-ink: var(--muted-ink);
+  --color-hairline: var(--hairline);
+  --color-brass: var(--brass);
+  --color-brass-soft: var(--brass-soft);
+  --color-oxblood: var(--oxblood);
+  --color-oxblood-soft: var(--oxblood-soft);
+  --color-forest: var(--forest);
+  --color-forest-soft: var(--forest-soft);
+
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
 }
 
 @layer base {
+  * {
+    border-color: var(--hairline);
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
+    background-color: var(--paper);
+    color: var(--ink);
   }
+
   body {
-    background: var(--bg);
-    color: var(--text);
+    background-color: var(--paper);
+    color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01';
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  h1,
-  h2,
-  h3,
-  .font-display {
-    font-family: var(--font-display);
+
+  h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    color: var(--ink);
     letter-spacing: -0.01em;
   }
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-  .tabular {
+
+  .font-mono, [data-mono], .tabular-nums {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  /* Thin hairline border utilities */
+  .border-hairline {
+    border: 1px solid var(--hairline);
+  }
+
+  .border-b-hairline {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .border-t-hairline {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .border-r-hairline {
+    border-right: 1px solid var(--hairline);
+  }
+
+  .border-l-hairline {
+    border-left: 1px solid var(--hairline);
+  }
+
+  /* Minimal institutional motion */
+  *, *::before, *::after {
+    transition-duration: 140ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }

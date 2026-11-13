@@ -1161,3 +1161,136 @@ export const schoolBackups = sqliteTable('school_backups', {
   status: text('status').notNull().default('completed'),
   createdAt: text('created_at').notNull(),
 });
+
+// ============================================================================
+// PHASE 8 TABLES: RESULTS ENGINE, MARKS UPLOAD & PRINTING PIPELINE
+// ============================================================================
+
+export const examResultConfigs = sqliteTable('exam_result_configs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  termWeightsJson: text('term_weights_json').notNull().default('{}'),
+  graceMarksMax: integer('grace_marks_max').notNull().default(5),
+  graceSubjectsMax: integer('grace_subjects_max').notNull().default(2),
+  compartmentSubjectsMax: integer('compartment_subjects_max').notNull().default(2),
+  bestOfNSubjects: integer('best_of_n_subjects'),
+  minAttendancePct: real('min_attendance_pct').notNull().default(75.0),
+  feeHoldEnabled: integer('fee_hold_enabled', { mode: 'boolean' }).notNull().default(true),
+  feeHoldThresholdPaise: integer('fee_hold_threshold_paise').notNull().default(0),
+  rankPolicy: text('rank_policy').notNull().default('standard'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const examResultRuns = sqliteTable('exam_result_runs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  examId: text('exam_id'),
+  name: text('name').notNull(),
+  scope: text('scope').notNull().default('school'), // school, class, section, student
+  targetId: text('target_id'),
+  status: text('status').notNull().default('draft'), // queued, calculating, draft, approved, published
+  totalStudents: integer('total_students').notNull().default(0),
+  passedStudents: integer('passed_students').notNull().default(0),
+  failedStudents: integer('failed_students').notNull().default(0),
+  compartmentStudents: integer('compartment_students').notNull().default(0),
+  withheldStudents: integer('withheld_students').notNull().default(0),
+  initiatedByUserId: text('initiated_by_user_id').notNull(),
+  approvedByUserId: text('approved_by_user_id'),
+  approvedAt: text('approved_at'),
+  publishedAt: text('published_at'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const studentExamResults = sqliteTable('student_exam_results', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  runId: text('run_id').notNull(),
+  studentId: text('student_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  classId: text('class_id').notNull(),
+  sectionId: text('section_id').notNull(),
+  totalMaxMarks: real('total_max_marks').notNull(),
+  totalObtainedMarks: real('total_obtained_marks').notNull(),
+  percentage: real('percentage').notNull(),
+  cgpa: real('cgpa').notNull(),
+  grade: text('grade').notNull(),
+  division: text('division').notNull(),
+  rankInClass: integer('rank_in_class'),
+  rankInSection: integer('rank_in_section'),
+  resultStatus: text('result_status').notNull().default('pass'), // pass, fail, compartment, promoted_grace, withheld, absent
+  compartmentSubjectsJson: text('compartment_subjects_json'),
+  graceMarksAwarded: real('grace_marks_awarded').notNull().default(0),
+  attendancePercentage: real('attendance_percentage').notNull().default(100.0),
+  feeHold: integer('fee_hold', { mode: 'boolean' }).notNull().default(false),
+  feeDueAmountPaise: integer('fee_due_amount_paise').notNull().default(0),
+  revision: integer('revision').notNull().default(1),
+  calculatedAt: text('calculated_at').notNull(),
+});
+
+export const studentSubjectResults = sqliteTable('student_subject_results', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentResultId: text('student_result_id').notNull(),
+  studentId: text('student_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  theoryMarks: real('theory_marks'),
+  practicalMarks: real('practical_marks'),
+  internalMarks: real('internal_marks'),
+  totalObtained: real('total_obtained').notNull(),
+  maxMarks: real('max_marks').notNull(),
+  percentage: real('percentage').notNull(),
+  grade: text('grade').notNull(),
+  gradePoint: real('grade_point').notNull(),
+  isPassed: integer('is_passed', { mode: 'boolean' }).notNull().default(true),
+  graceMarks: real('grace_marks').notNull().default(0),
+  specialCode: text('special_code'), // AB, ML, EX, NA, WH
+  remarks: text('remarks'),
+});
+
+export const examMarksUploads = sqliteTable('exam_marks_uploads', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examScheduleId: text('exam_schedule_id').notNull(),
+  fileName: text('file_name').notNull(),
+  totalRows: integer('total_rows').notNull(),
+  validRows: integer('valid_rows').notNull(),
+  errorRows: integer('error_rows').notNull(),
+  committedByUserId: text('committed_by_user_id').notNull(),
+  rollbackDataJson: text('rollback_data_json'),
+  proofAttachmentUrl: text('proof_attachment_url'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const examRecheckRequests = sqliteTable('exam_recheck_requests', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentResultId: text('student_result_id').notNull(),
+  studentId: text('student_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  reason: text('reason').notNull(),
+  feePaid: integer('fee_paid', { mode: 'boolean' }).notNull().default(false),
+  status: text('status').notNull().default('pending'), // pending, reviewing, revised, rejected
+  reviewerStaffId: text('reviewer_staff_id'),
+  oldMarks: real('old_marks').notNull(),
+  newMarks: real('new_marks'),
+  reviewerRemarks: text('reviewer_remarks'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const examPrintLogs = sqliteTable('exam_print_logs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  userId: text('user_id').notNull(),
+  documentType: text('document_type').notNull(), // report_card, broadsheet, marksheet, topper_certificate
+  targetId: text('target_id').notNull(),
+  studentCount: integer('student_count').notNull().default(1),
+  copyNumber: integer('copy_number').notNull().default(1),
+  isDuplicate: integer('is_duplicate', { mode: 'boolean' }).notNull().default(false),
+  printedAt: text('printed_at').notNull(),
+});
+

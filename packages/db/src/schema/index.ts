@@ -10,3 +10,4 @@ export * from './transport';
 export * from './library';
 export * from './comms';
 export * from './peopleops';
+export * from './platform';

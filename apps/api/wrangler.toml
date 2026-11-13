@@ -1,0 +1,83 @@
+name = "edugex-api"
+main = "src/index.ts"
+compatibility_date = "2025-02-24"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "edugex-db"
+database_id = "edugex-db-local"
+migrations_dir = "d1/migrations"
+
+[[kv_namespaces]]
+binding = "KV_SESSIONS"
+id = "edugex-kv-local"
+
+[[r2_buckets]]
+binding = "R2_STORAGE"
+bucket_name = "edugex-storage-local"
+
+[vars]
+ENVIRONMENT = "development"
+CSRF_SECRET = "edugex-local-csrf-secret-key-32chars"
+SESSION_TTL_SECONDS = 86400
+
+# Staging Environment
+[env.staging]
+name = "edugex-staging"
+routes = [
+  { pattern = "staging.edugex.com/*", zone_name = "edugex.com" }
+]
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "edugex-d1-staging"
+database_id = "f67b5791-0301-4475-b690-staging-d1"
+migrations_dir = "d1/migrations"
+
+[[env.staging.kv_namespaces]]
+binding = "KV_SESSIONS"
+id = "staging-kv-sessions-id"
+
+[[env.staging.r2_buckets]]
+binding = "R2_STORAGE"
+bucket_name = "edugex-storage-staging"
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+CSRF_SECRET = "edugex-staging-csrf-secret-key-32chars"
+SESSION_TTL_SECONDS = 86400
+
+# Production Environment
+[env.production]
+name = "edugex-production"
+routes = [
+  { pattern = "edugex.com/*", zone_name = "edugex.com" },
+  { pattern = "app.edugex.com/*", zone_name = "edugex.com" }
+]
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "edugex-d1-production"
+database_id = "a18c9241-1192-4932-b880-prod-d1"
+migrations_dir = "d1/migrations"
+
+[[env.production.kv_namespaces]]
+binding = "KV_SESSIONS"
+id = "prod-kv-sessions-id"
+
+[[env.production.r2_buckets]]
+binding = "R2_STORAGE"
+bucket_name = "edugex-storage-production"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+CSRF_SECRET = "edugex-prod-csrf-secret-key-32chars"
+SESSION_TTL_SECONDS = 86400
+
