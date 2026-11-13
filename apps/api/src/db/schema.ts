@@ -1294,3 +1294,382 @@ export const examPrintLogs = sqliteTable('exam_print_logs', {
   printedAt: text('printed_at').notNull(),
 });
 
+// ============================================================================
+// PHASE 4: STUDENT 360, BUS TRACKING, GATE SAFETY, HEALTH, PARENT ENGAGEMENT
+// ============================================================================
+
+export const studentEarlyWarningRules = sqliteTable('student_early_warning_rules', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  ruleName: text('rule_name').notNull(),
+  ruleType: text('rule_type').notNull(), // attendance_below, marks_drop, repeated_late, unpaid_dues, homework_streak
+  threshold: real('threshold').notNull(),
+  severity: text('severity').notNull().default('medium'), // low, medium, high, critical
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentEarlyWarningFlags = sqliteTable('student_early_warning_flags', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  ruleId: text('rule_id').notNull(),
+  triggerReason: text('trigger_reason').notNull(),
+  currentValue: real('current_value').notNull(),
+  thresholdValue: real('threshold_value').notNull(),
+  severity: text('severity').notNull().default('medium'),
+  status: text('status').notNull().default('active'), // active, acknowledged, resolved
+  resolvedByStaffId: text('resolved_by_staff_id'),
+  resolvedAt: text('resolved_at'),
+  resolutionNotes: text('resolution_notes'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentPortfolios = sqliteTable('student_portfolios', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  title: text('title').notNull(),
+  category: text('category').notNull(), // project, artwork, science_model, writing, certificate, sports
+  description: text('description'),
+  fileUrl: text('file_url').notNull(),
+  teacherEndorsement: text('teacher_endorsement'),
+  endorsedByStaffId: text('endorsed_by_staff_id'),
+  endorsedAt: text('endorsed_at'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentCounsellingRecords = sqliteTable('student_counselling_records', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  counsellorStaffId: text('counsellor_staff_id').notNull(),
+  sessionDate: text('session_date').notNull(),
+  referralReason: text('referral_reason').notNull(),
+  notesEncrypted: text('notes_encrypted').notNull(),
+  actionPlan: text('action_plan'),
+  followUpDate: text('follow_up_date'),
+  status: text('status').notNull().default('open'), // open, ongoing, resolved, closed
+  createdAt: text('created_at').notNull(),
+});
+
+export const transportTrips = sqliteTable('transport_trips', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  vehicleId: text('vehicle_id').notNull(),
+  routeId: text('route_id').notNull(),
+  driverStaffId: text('driver_staff_id').notNull(),
+  attendantStaffId: text('attendant_staff_id'),
+  tripType: text('trip_type').notNull(), // morning_pickup, afternoon_drop
+  tripDate: text('trip_date').notNull(),
+  status: text('status').notNull().default('scheduled'), // scheduled, in_progress, completed, cancelled
+  startTime: text('start_time'),
+  endTime: text('end_time'),
+  currentLat: real('current_lat'),
+  currentLng: real('current_lng'),
+  currentSpeedKmh: real('current_speed_kmh').default(0),
+  batteryLevel: real('battery_level').default(100),
+  lastPingAt: text('last_ping_at'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const transportTelemetry = sqliteTable('transport_telemetry', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  tripId: text('trip_id').notNull(),
+  vehicleId: text('vehicle_id').notNull(),
+  latitude: real('latitude').notNull(),
+  longitude: real('longitude').notNull(),
+  speedKmh: real('speed_kmh').notNull().default(0),
+  heading: real('heading').default(0),
+  batteryLevel: real('battery_level').default(100),
+  isOfflineBuffer: integer('is_offline_buffer', { mode: 'boolean' }).notNull().default(false),
+  recordedAt: text('recorded_at').notNull(),
+});
+
+export const transportTripEvents = sqliteTable('transport_trip_events', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  tripId: text('trip_id').notNull(),
+  stopId: text('stop_id'),
+  studentId: text('student_id'),
+  eventType: text('event_type').notNull(), // boarded, dropped, absent, geofence_exit, overspeed, delay, sos_triggered
+  latitude: real('latitude'),
+  longitude: real('longitude'),
+  speedKmh: real('speed_kmh'),
+  details: text('details'),
+  timestamp: text('timestamp').notNull(),
+});
+
+export const transportDeviceKeys = sqliteTable('transport_device_keys', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  vehicleId: text('vehicle_id').notNull(),
+  deviceSerial: text('device_serial').notNull(),
+  apiKeyHash: text('api_key_hash').notNull(),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  lastSeenAt: text('last_seen_at'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const gateLogs = sqliteTable('gate_logs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  personType: text('person_type').notNull(), // student, staff, visitor
+  personId: text('person_id').notNull(),
+  scanType: text('scan_type').notNull(), // entry, exit
+  timestamp: text('timestamp').notNull(),
+  gateNumber: text('gate_number').notNull().default('Main Gate'),
+  isLate: integer('is_late', { mode: 'boolean' }).notNull().default(false),
+  isEarlyExit: integer('is_early_exit', { mode: 'boolean' }).notNull().default(false),
+  reason: text('reason'),
+  authorizedByStaffId: text('authorized_by_staff_id'),
+  scanMethod: text('scan_method').notNull().default('qr_card'), // qr_card, rfid, manual, facial
+});
+
+export const studentAuthorizedPickups = sqliteTable('student_authorized_pickups', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  personName: text('person_name').notNull(),
+  relation: text('relation').notNull(),
+  phone: text('phone').notNull(),
+  photoUrl: text('photo_url'),
+  idProofUrl: text('id_proof_url'),
+  isBlocked: integer('is_blocked', { mode: 'boolean' }).notNull().default(false),
+  blockReason: text('block_reason'),
+  oneTimeQrCode: text('one_time_qr_code'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const visitorPasses = sqliteTable('visitor_passes', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  passNumber: text('pass_number').notNull(),
+  visitorName: text('visitor_name').notNull(),
+  phone: text('phone').notNull(),
+  purpose: text('purpose').notNull(),
+  hostStaffId: text('host_staff_id'),
+  studentId: text('student_id'),
+  photoUrl: text('photo_url'),
+  checkInTime: text('check_in_time').notNull(),
+  checkOutTime: text('check_out_time'),
+  badgePrinted: integer('badge_printed', { mode: 'boolean' }).notNull().default(true),
+  isOverstay: integer('is_overstay', { mode: 'boolean' }).notNull().default(false),
+  isBlacklisted: integer('is_blacklisted', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+});
+
+export const safetyIncidents = sqliteTable('safety_incidents', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  incidentNumber: text('incident_number').notNull(),
+  category: text('category').notNull(), // injury, bullying, safety_complaint, posh_complaint, infrastructure
+  severity: text('severity').notNull(), // low, medium, high, critical
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  location: text('location').notNull(),
+  studentId: text('student_id'),
+  reportedByUserId: text('reported_by_user_id').notNull(),
+  assignedStaffId: text('assigned_staff_id'),
+  status: text('status').notNull().default('reported'), // reported, investigating, resolved, closed
+  resolutionNotes: text('resolution_notes'),
+  isRestricted: integer('is_restricted', { mode: 'boolean' }).notNull().default(false),
+  parentNotified: integer('parent_notified', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+});
+
+export const emergencyBroadcasts = sqliteTable('emergency_broadcasts', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  broadcastType: text('broadcast_type').notNull(), // evacuation, lockdown, weather, general_alert
+  message: text('message').notNull(),
+  initiatedByUserId: text('initiated_by_user_id').notNull(),
+  targetAudience: text('target_audience').notNull(), // all_parents, all_staff, entire_school
+  status: text('status').notNull().default('completed'), // queued, broadcasting, completed
+  sentCount: integer('sent_count').notNull().default(0),
+  deliveredCount: integer('delivered_count').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+});
+
+export const emergencyDrills = sqliteTable('emergency_drills', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  drillType: text('drill_type').notNull(), // fire, earthquake, lockdown, medical
+  scheduledDate: text('scheduled_date').notNull(),
+  conductedDate: text('conducted_date'),
+  evacuationDurationSeconds: integer('evacuation_duration_seconds'),
+  totalStudents: integer('total_students').notNull().default(0),
+  accountedCount: integer('accounted_count').notNull().default(0),
+  missingCount: integer('missing_count').notNull().default(0),
+  notes: text('notes'),
+  conductedByStaffId: text('conducted_by_staff_id'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentHealthProfiles = sqliteTable('student_health_profiles', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull().unique(),
+  bloodGroup: text('blood_group'),
+  allergies: text('allergies'),
+  knownConditions: text('known_conditions'),
+  currentMedications: text('current_medications'),
+  emergencyContactName: text('emergency_contact_name').notNull(),
+  emergencyContactPhone: text('emergency_contact_phone').notNull(),
+  familyDoctorName: text('family_doctor_name'),
+  familyDoctorPhone: text('family_doctor_phone'),
+  dietaryPreferences: text('dietary_preferences'),
+  parentalConsentDate: text('parental_consent_date'),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const infirmaryVisits = sqliteTable('infirmary_visits', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  visitDate: text('visit_date').notNull(),
+  symptoms: text('symptoms').notNull(),
+  temperature: real('temperature'),
+  bloodPressure: text('blood_pressure'),
+  treatmentGiven: text('treatment_given').notNull(),
+  medicineDispensed: text('medicine_dispensed'),
+  restDurationMinutes: integer('rest_duration_minutes').default(0),
+  parentNotified: integer('parent_notified', { mode: 'boolean' }).notNull().default(false),
+  sentHome: integer('sent_home', { mode: 'boolean' }).notNull().default(false),
+  attendedByStaffId: text('attended_by_staff_id').notNull(),
+  remarks: text('remarks'),
+});
+
+export const studentHealthScreenings = sqliteTable('student_health_screenings', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  screeningType: text('screening_type').notNull(), // annual_checkup, vision, dental, hearing, bmi
+  screeningDate: text('screening_date').notNull(),
+  heightCm: real('height_cm'),
+  weightKg: real('weight_kg'),
+  bmi: real('bmi'),
+  visionLeft: text('vision_left'),
+  visionRight: text('vision_right'),
+  findings: text('findings'),
+  followUpRequired: integer('follow_up_required', { mode: 'boolean' }).notNull().default(false),
+  conductedByStaffId: text('conducted_by_staff_id'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentIep = sqliteTable('student_iep', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  diagnosis: text('diagnosis').notNull(),
+  goals: text('goals').notNull(),
+  accommodations: text('accommodations').notNull(),
+  shadowTeacherStaffId: text('shadow_teacher_staff_id'),
+  startDate: text('start_date').notNull(),
+  reviewDate: text('review_date'),
+  progressNotes: text('progress_notes'),
+  status: text('status').notNull().default('active'), // active, review_due, completed, discontinued
+  createdAt: text('created_at').notNull(),
+});
+
+export const dailyDiaries = sqliteTable('daily_diaries', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  classId: text('class_id').notNull(),
+  sectionId: text('section_id').notNull(),
+  subjectId: text('subject_id'),
+  teacherStaffId: text('teacher_staff_id').notNull(),
+  entryDate: text('entry_date').notNull(),
+  note: text('note').notNull(),
+  attachmentsJson: text('attachments_json'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const dailyDiaryAcknowledgements = sqliteTable('daily_diary_acknowledgements', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  diaryId: text('diary_id').notNull(),
+  studentId: text('student_id').notNull(),
+  guardianId: text('guardian_id').notNull(),
+  acknowledgedAt: text('acknowledged_at').notNull(),
+});
+
+export const parentConsentForms = sqliteTable('parent_consent_forms', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  formType: text('form_type').notNull(), // trip, photo_media, medical, undertaking
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  contentHtml: text('content_html').notNull(),
+  dueDate: text('due_date').notNull(),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const studentConsentResponses = sqliteTable('student_consent_responses', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  formId: text('form_id').notNull(),
+  studentId: text('student_id').notNull(),
+  guardianId: text('guardian_id').notNull(),
+  isAgreed: integer('is_agreed', { mode: 'boolean' }).notNull(),
+  signerName: text('signer_name').notNull(),
+  signerIp: text('signer_ip').notNull(),
+  signedAt: text('signed_at').notNull(),
+});
+
+export const schoolSurveys = sqliteTable('school_surveys', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  title: text('title').notNull(),
+  description: text('description'),
+  targetAudience: text('target_audience').notNull(), // parents, students, staff
+  questionsJson: text('questions_json').notNull(),
+  isAnonymous: integer('is_anonymous', { mode: 'boolean' }).notNull().default(true),
+  status: text('status').notNull().default('active'), // draft, active, closed
+  endsAt: text('ends_at').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const schoolSurveyResponses = sqliteTable('school_survey_responses', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  surveyId: text('survey_id').notNull(),
+  respondentUserId: text('respondent_user_id'),
+  answersJson: text('answers_json').notNull(),
+  submittedAt: text('submitted_at').notNull(),
+});
+
+export const helpdeskTickets = sqliteTable('helpdesk_tickets', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  ticketNumber: text('ticket_number').notNull(),
+  requesterUserId: text('requester_user_id').notNull(),
+  studentId: text('student_id'),
+  category: text('category').notNull(), // fees, transport, academics, conduct, general
+  priority: text('priority').notNull().default('medium'), // low, medium, high, urgent
+  subject: text('subject').notNull(),
+  description: text('description').notNull(),
+  status: text('status').notNull().default('open'), // open, in_progress, escalated_principal, resolved, closed
+  assignedStaffId: text('assigned_staff_id'),
+  resolutionSummary: text('resolution_summary'),
+  slaDueAt: text('sla_due_at'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const coCurricularAchievements = sqliteTable('co_curricular_achievements', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  activityType: text('activity_type').notNull(), // club, sports, competition, house
+  title: text('title').notNull(),
+  achievement: text('achievement').notNull(), // first_place, second_place, third_place, participated, special_mention
+  eventDate: text('event_date').notNull(),
+  certificateNo: text('certificate_no'),
+  verificationCode: text('verification_code'),
+  awardedByStaffId: text('awarded_by_staff_id'),
+  createdAt: text('created_at').notNull(),
+});
+

@@ -29,6 +29,10 @@ import {
   Bus,
   Package,
   FileSpreadsheet,
+  HeartPulse,
+  ShieldCheck,
+  Navigation,
+  Compass,
 } from 'lucide-react';
 import { Button, Badge, Modal, Input, Spinner } from '@edugex/ui';
 import { useSession, useLogout, useRevertImpersonation } from '../lib/session';
@@ -65,6 +69,41 @@ const NAVIGATION_SECTIONS: NavSection[] = [
         to: '/timetable',
         icon: <Clock className="w-4 h-4" strokeWidth={1.5} />,
         roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher', 'office_staff', 'parent', 'student'],
+      },
+    ],
+  },
+  {
+    title: 'STUDENT & PARENT 360',
+    items: [
+      {
+        label: 'Student 360 Dossier',
+        to: '/student-360',
+        icon: <Compass className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher', 'counsellor', 'office_staff'],
+      },
+      {
+        label: 'Parent & Family Portal',
+        to: '/parent',
+        icon: <Users className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'parent', 'student'],
+      },
+      {
+        label: 'Live Bus Tracking',
+        to: '/transport/live',
+        icon: <Navigation className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'office_staff', 'driver', 'parent', 'student'],
+      },
+      {
+        label: 'Campus Safety & Gate',
+        to: '/safety',
+        icon: <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'security_guard', 'office_staff'],
+      },
+      {
+        label: 'Health & Infirmary',
+        to: '/health',
+        icon: <HeartPulse className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'nurse', 'doctor', 'teacher', 'office_staff'],
       },
     ],
   },

@@ -20,3 +20,5 @@ export * from './payroll.ts';
 export * from './facilities.ts';
 export * from './inventory.ts';
 export * from './results_engine.ts';
+export * from './student360_engine.ts';
+export * from './transport_engine.ts';

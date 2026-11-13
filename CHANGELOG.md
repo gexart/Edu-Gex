@@ -289,4 +289,64 @@ All notable changes and architectural milestones for Edugex are documented in th
   - **Report Cards & Certificates**: Student cards hub with direct links to printable PDFs.
   - **Re-Evaluations Console**: Formal re-checking request logging and resolution tracking.
 
+---
+
+## [Phase 4.0.0] — 2026-11-13
+
+### Student 360 Longitudinal Profile & Early Warnings
+- **Multi-Year Longitudinal Profile Engine (`@edugex/shared/student360_engine`)**:
+  - Longitudinal chronological event feed combining attendance incidents, disciplinary logs, academic achievements, homework streaks, and counselling interactions.
+  - Early warning rules engine supporting customizable rules (`attendance_below`, `marks_drop`, `repeated_late`, `unpaid_dues`, `homework_streak`) with severity tiers (`low`, `medium`, `high`, `critical`).
+  - Term-over-term growth trends and CBSE academic rating computation.
+- **Role-Gated Privacy & Confidentiality**:
+  - Sensitive counselling records and disciplinary flags restricted to Counsellors, Principals, and Vice Principals.
+- **Pure-JS Student Dossier PDF (`@edugex/pdf/student-dossier`)**:
+  - Multi-year cumulative dossier document with student profile summary, early warning history, academic growth timeline, and co-curricular accolades.
+- **Web UI (`apps/web/src/pages/Student360.tsx`)**:
+  - Unified 360 profile view with real-time student switcher, key performance KPI metrics, category-filtered timeline, and digital portfolio showcase.
+
+### Live Bus Tracking, Geofencing & Driver PWA
+- **GPS Telemetry & Transit Math (`@edugex/shared/transport_engine`)**:
+  - Haversine distance, speed, and geofence boundary calculation.
+  - Real-time stop ETA calculation with sequence tracking and delay estimates.
+  - Speed limit monitoring with overspeed violation alert triggers.
+- **Fleet Management & Hardware Telemetry API (`apps/api/src/routes/transport_live.ts`)**:
+  - High-frequency GPS ping ingestion endpoint supporting both hardware AIS-140 device serials and Driver PWA streams.
+  - Boarding and deboarding event tracking with real-time stop verification.
+- **Dual-Mode Web Experience (`apps/web/src/pages/BusTracking.tsx`)**:
+  - **Parent View**: Live bus location radar, route timeline with dynamic ETAs, and speed/battery status indicators.
+  - **Driver PWA Console**: 1-tap trip start/finish, stop arrival controls, and 1-tap student boarding/deboarding actions.
+
+### Campus Safety, Gate Management & Visitor Badges
+- **Gate Entry / Exit Logging & Scanner (`apps/api/src/routes/safety.ts`)**:
+  - High-speed QR card and RFID gate check-in/check-out scanning for students, staff, and visitors.
+  - Late arrival and early exit automated logging with authorization audit tracking.
+- **Authorized Pickups & Anti-Abduction Protection**:
+  - Multi-guardian authorized pickup registry with verified photos, relationship credentials, and emergency revocation blocking.
+- **Visitor Pass Management & Pure-JS Badge Printing (`@edugex/pdf/visitor-badge`)**:
+  - Digital visitor registry with host staff allocation, purpose capture, and overstay tracking.
+  - Instant pure-JS 4x3-inch visitor pass PDF generation with verification QR codes.
+- **Campus Safety & Emergency Center (`apps/web/src/pages/CampusSafety.tsx`)**:
+  - Five-tab operations console: Gate Scan Terminal, Authorized Pickups, Visitor Passes, Emergency Broadcast & Evacuation Roll-Call Board, and POSH/Child Protection Incident Register.
+
+### Student Health, Infirmary Triage & Special Needs IEP
+- **Infirmary Daily Triage & Clinic Log (`apps/api/src/routes/health.ts`)**:
+  - Digital clinical triage tracking vital signs, symptoms, medication dispensing, cot rest durations, and parent emergency alerts.
+- **Health Profiles & Screenings**:
+  - Student health profiles with blood group, allergies, chronic conditions, and emergency contacts.
+  - Annual physiological screenings (BMI percentiles, Snellen vision acuity, dental records).
+- **Special Needs IEP Registry**:
+  - Individualized Education Plans (IEP) tracking clinical diagnoses, accommodation provisions, shadow teacher allocations, and quarterly goal progress.
+- **Health Console UI (`apps/web/src/pages/HealthInfirmary.tsx`)**:
+  - Dedicated medical workspace for school nurses and medical officers.
+
+### Parent Engagement & Family Hub
+- **Mobile-First Family Portal (`apps/web/src/pages/ParentPortal.tsx`)**:
+  - Sibling switcher for multi-child families with seamless context toggling.
+  - Daily "Today at School" snapshot summarizing attendance, current timetable period, and fee balances.
+  - Class Diary feed with 1-tap digital parent acknowledgements.
+  - Digital consent forms with timestamped, IP-stamped cryptographic e-signatures.
+  - Integrated family helpdesk ticketing with SLA tracking.
+
+
 

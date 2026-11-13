@@ -7,3 +7,5 @@ export * from './receipt';
 export * from './payslip';
 export * from './id-card';
 export * from './tc';
+export * from './student-dossier';
+export * from './visitor-badge';

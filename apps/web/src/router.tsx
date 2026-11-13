@@ -34,6 +34,11 @@ import { Accounts } from './pages/Accounts';
 import { Payroll } from './pages/Payroll';
 import { Facilities } from './pages/Facilities';
 import { Inventory } from './pages/Inventory';
+import { Student360 } from './pages/Student360';
+import { BusTracking } from './pages/BusTracking';
+import { CampusSafety } from './pages/CampusSafety';
+import { HealthInfirmary } from './pages/HealthInfirmary';
+import { ParentPortal } from './pages/ParentPortal';
 
 function RequireAuth() {
   const { data: session, isLoading } = useSession();
@@ -227,12 +232,47 @@ const inventoryRoute = createRoute({
   component: Inventory,
 });
 
+const student360Route = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/student-360',
+  component: Student360,
+});
+
+const busTrackingRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/transport/live',
+  component: BusTracking,
+});
+
+const safetyRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/safety',
+  component: CampusSafety,
+});
+
+const healthRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/health',
+  component: HealthInfirmary,
+});
+
+const parentPortalRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/parent',
+  component: ParentPortal,
+});
+
 // Build Route Tree
 const routeTree = rootRoute.addChildren([
   loginRoute,
   firstLoginRoute,
   authedRoute.addChildren([
     dashboardRoute,
+    student360Route,
+    parentPortalRoute,
+    busTrackingRoute,
+    safetyRoute,
+    healthRoute,
     academicsRoute,
     studentsRoute,
     staffRoute,

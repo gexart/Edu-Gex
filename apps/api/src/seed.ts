@@ -67,6 +67,22 @@ import {
   inventoryItems,
   inventoryTransactions,
   fixedAssets,
+  studentEarlyWarningRules,
+  studentEarlyWarningFlags,
+  studentPortfolios,
+  transportTrips,
+  transportTelemetry,
+  gateLogs,
+  studentAuthorizedPickups,
+  visitorPasses,
+  safetyIncidents,
+  studentHealthProfiles,
+  infirmaryVisits,
+  studentHealthScreenings,
+  dailyDiaries,
+  parentConsentForms,
+  helpdeskTickets,
+  coCurricularAchievements,
 } from './db/schema.ts';
 import { hashPassword } from './auth/crypto.ts';
 import { calculateGradeAndPoints } from '@edugex/shared';
@@ -1771,6 +1787,363 @@ export async function seedDatabase(d1: D1Database) {
   ];
   for (const fa of fixedAssetsToSeed) {
     await db.insert(fixedAssets).values(fa).onConflictDoNothing();
+  }
+
+  // 36. Phase 4 Demo Data (Student 360, Transport Live, Gate Safety, Health & Parent Engagement)
+  const earlyWarningRulesToSeed = [
+    {
+      id: 'ewr_01',
+      schoolId,
+      ruleName: 'Low Attendance Alert',
+      ruleType: 'attendance_below',
+      threshold: 75.0,
+      severity: 'high',
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: 'ewr_02',
+      schoolId,
+      ruleName: 'Critical Score Drop Alert',
+      ruleType: 'marks_drop',
+      threshold: 40.0,
+      severity: 'critical',
+      isActive: true,
+      createdAt: now,
+    },
+  ];
+  for (const rule of earlyWarningRulesToSeed) {
+    await db.insert(studentEarlyWarningRules).values(rule).onConflictDoNothing();
+  }
+
+  const earlyWarningFlagsToSeed = [
+    {
+      id: 'ewf_01',
+      schoolId,
+      studentId: 'stu_0001',
+      ruleId: 'ewr_01',
+      triggerReason: 'Attendance dropped below institutional threshold of 75%',
+      currentValue: 71.4,
+      thresholdValue: 75.0,
+      severity: 'high',
+      status: 'active',
+      createdAt: now,
+    },
+  ];
+  for (const flag of earlyWarningFlagsToSeed) {
+    await db.insert(studentEarlyWarningFlags).values(flag).onConflictDoNothing();
+  }
+
+  const portfoliosToSeed = [
+    {
+      id: 'pf_01',
+      schoolId,
+      studentId: 'stu_0001',
+      title: 'Smart Hydroponics Automated Irrigation Model',
+      category: 'project',
+      description: 'Arduino and IoT sensor-driven micro-irrigation system developed for CBSE State Science Fair 2025',
+      fileUrl: 'https://docs.heritage.edu.in/portfolios/stu_0001_hydroponics.pdf',
+      teacherEndorsement: 'Exemplary engineering rigor and hardware integration. Recommended for National Children Science Congress.',
+      endorsedByStaffId: 'stf_01',
+      endorsedAt: now,
+      createdAt: now,
+    },
+    {
+      id: 'pf_02',
+      schoolId,
+      studentId: 'stu_0001',
+      title: 'Symphony of the Gangetic Plains',
+      category: 'writing',
+      description: 'Award-winning creative non-fiction essay published in the Annual Heritage Chronicle.',
+      fileUrl: 'https://docs.heritage.edu.in/portfolios/stu_0001_essay.pdf',
+      teacherEndorsement: 'Superb prose and historical imagery.',
+      endorsedByStaffId: 'stf_02',
+      endorsedAt: now,
+      createdAt: now,
+    },
+  ];
+  for (const pf of portfoliosToSeed) {
+    await db.insert(studentPortfolios).values(pf).onConflictDoNothing();
+  }
+
+  const tripsToSeed = [
+    {
+      id: 'trip_demo_01',
+      schoolId,
+      vehicleId: 'tv_01',
+      routeId: 'tr_01',
+      driverStaffId: 'stf_01',
+      tripType: 'morning_pickup',
+      tripDate: '2026-11-14',
+      status: 'in_progress',
+      startTime: '07:15',
+      currentLat: 28.5355,
+      currentLng: 77.251,
+      currentSpeedKmh: 36.5,
+      batteryLevel: 92.0,
+      lastPingAt: now,
+      createdAt: now,
+    },
+  ];
+  for (const tr of tripsToSeed) {
+    await db.insert(transportTrips).values(tr).onConflictDoNothing();
+  }
+
+  const telemetryToSeed = [
+    {
+      id: 'telemetry_01',
+      schoolId,
+      tripId: 'trip_demo_01',
+      vehicleId: 'tv_01',
+      latitude: 28.5355,
+      longitude: 77.251,
+      speedKmh: 36.5,
+      heading: 90,
+      recordedAt: now,
+    },
+  ];
+  for (const te of telemetryToSeed) {
+    await db.insert(transportTelemetry).values(te).onConflictDoNothing();
+  }
+
+  const gateLogsToSeed = [
+    {
+      id: 'gate_01',
+      schoolId,
+      personType: 'student',
+      personId: 'stu_0001',
+      scanType: 'entry',
+      timestamp: `${now.substring(0, 10)}T07:42:00Z`,
+      gateNumber: 'Main Gate 1',
+      isLate: false,
+      isEarlyExit: false,
+      scanMethod: 'qr_card',
+    },
+    {
+      id: 'gate_02',
+      schoolId,
+      personType: 'staff',
+      personId: 'stf_01',
+      scanType: 'entry',
+      timestamp: `${now.substring(0, 10)}T07:25:00Z`,
+      gateNumber: 'Staff Barrier Gate',
+      isLate: false,
+      isEarlyExit: false,
+      scanMethod: 'rfid',
+    },
+  ];
+  for (const gl of gateLogsToSeed) {
+    await db.insert(gateLogs).values(gl).onConflictDoNothing();
+  }
+
+  const authorizedPickupsToSeed = [
+    {
+      id: 'sap_01',
+      schoolId,
+      studentId: 'stu_0001',
+      personName: 'Sunita Sharma',
+      relation: 'Mother',
+      phone: '+919876543210',
+      photoUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
+      isBlocked: false,
+      createdAt: now,
+    },
+    {
+      id: 'sap_02',
+      schoolId,
+      studentId: 'stu_0001',
+      personName: 'Vikram Sharma',
+      relation: 'Uncle',
+      phone: '+919876543211',
+      photoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
+      isBlocked: false,
+      createdAt: now,
+    },
+  ];
+  for (const ap of authorizedPickupsToSeed) {
+    await db.insert(studentAuthorizedPickups).values(ap).onConflictDoNothing();
+  }
+
+  const visitorPassesToSeed = [
+    {
+      id: 'vp_01',
+      schoolId,
+      passNumber: 'VIS-2026-0042',
+      visitorName: 'Rameshwar Dayal',
+      phone: '+919812345678',
+      purpose: 'Admissions Inquiry for Grade 6',
+      hostStaffId: 'stf_01',
+      checkInTime: `${now.substring(0, 10)}T09:15:00Z`,
+      badgePrinted: true,
+      isOverstay: false,
+      isBlacklisted: false,
+      createdAt: now,
+    },
+  ];
+  for (const vp of visitorPassesToSeed) {
+    await db.insert(visitorPasses).values(vp).onConflictDoNothing();
+  }
+
+  const safetyIncidentsToSeed = [
+    {
+      id: 'inc_01',
+      schoolId,
+      incidentNumber: 'INC-2026-003',
+      category: 'injury',
+      severity: 'low',
+      title: 'Skinned knee during football training',
+      description: 'Student scraped knee on wet artificial turf during morning sports session.',
+      location: 'Senior Football Ground B',
+      studentId: 'stu_0001',
+      reportedByUserId: 'usr_teacher_01',
+      assignedStaffId: 'stf_01',
+      status: 'resolved',
+      resolutionNotes: 'Antiseptic applied and dressed with sterile bandage at infirmary. Cleared to resume classes.',
+      parentNotified: true,
+      createdAt: now,
+    },
+  ];
+  for (const inc of safetyIncidentsToSeed) {
+    await db.insert(safetyIncidents).values(inc).onConflictDoNothing();
+  }
+
+  const healthProfilesToSeed = [
+    {
+      id: 'shp_01',
+      schoolId,
+      studentId: 'stu_0001',
+      bloodGroup: 'O+',
+      allergies: 'Peanuts, Pollen',
+      knownConditions: 'Mild Seasonal Asthma',
+      currentMedications: 'Salbutamol Inhaler (SOS)',
+      emergencyContactName: 'Rajesh Sharma (Father)',
+      emergencyContactPhone: '+919876543210',
+      familyDoctorName: 'Dr. A. K. Gupta',
+      familyDoctorPhone: '+919811223344',
+      dietaryPreferences: 'Vegetarian',
+      updatedAt: now,
+    },
+  ];
+  for (const hp of healthProfilesToSeed) {
+    await db.insert(studentHealthProfiles).values(hp).onConflictDoNothing();
+  }
+
+  const infirmaryVisitsToSeed = [
+    {
+      id: 'inf_01',
+      schoolId,
+      studentId: 'stu_0001',
+      visitDate: now.substring(0, 10),
+      symptoms: 'Mild headache and eye strain after computer lab session',
+      temperature: 98.4,
+      bloodPressure: '115/75',
+      treatmentGiven: 'Cold compress, hydration, and 20-minute rest in infirmary cot',
+      restDurationMinutes: 20,
+      parentNotified: false,
+      sentHome: false,
+      attendedByStaffId: 'stf_01',
+      remarks: 'Symptoms resolved promptly after rest.',
+    },
+  ];
+  for (const iv of infirmaryVisitsToSeed) {
+    await db.insert(infirmaryVisits).values(iv).onConflictDoNothing();
+  }
+
+  const healthScreeningsToSeed = [
+    {
+      id: 'scr_01',
+      schoolId,
+      studentId: 'stu_0001',
+      screeningType: 'annual_checkup',
+      screeningDate: '2026-08-20',
+      heightCm: 162.0,
+      weightKg: 52.5,
+      bmi: 20.0,
+      visionLeft: '6/6',
+      visionRight: '6/6',
+      findings: 'Healthy pediatric growth percentiles. Good posture and normal vision.',
+      followUpRequired: false,
+      conductedByStaffId: 'stf_01',
+      createdAt: now,
+    },
+  ];
+  for (const hs of healthScreeningsToSeed) {
+    await db.insert(studentHealthScreenings).values(hs).onConflictDoNothing();
+  }
+
+  const dailyDiariesToSeed = [
+    {
+      id: 'diary_01',
+      schoolId,
+      classId: 'cls_10',
+      sectionId: 'sec_10_a',
+      subjectId: 'sub_math',
+      teacherStaffId: 'stf_01',
+      entryDate: now.substring(0, 10),
+      note: 'Completed Quadratic Equations Chapter 4. Homework: Solve Exercise 4.3 questions 1 to 6 in homework notebook. Weekly quiz on Friday.',
+      createdAt: now,
+    },
+  ];
+  for (const dd of dailyDiariesToSeed) {
+    await db.insert(dailyDiaries).values(dd).onConflictDoNothing();
+  }
+
+  const consentFormsToSeed = [
+    {
+      id: 'pcf_01',
+      schoolId,
+      formType: 'trip',
+      title: 'National Science Centre & Planetarium Educational Excursion',
+      description: 'Field trip for Class 10 students covering interactive physics exhibits and astrophysics immersion.',
+      contentHtml: '<p>The school is organizing a day trip to the National Science Centre on Friday, 28th November 2026. AC coach transport and guided tours provided.</p>',
+      dueDate: '2026-11-25',
+      isActive: true,
+      createdAt: now,
+    },
+  ];
+  for (const cf of consentFormsToSeed) {
+    await db.insert(parentConsentForms).values(cf).onConflictDoNothing();
+  }
+
+  const helpdeskTicketsToSeed = [
+    {
+      id: 'hdt_01',
+      schoolId,
+      ticketNumber: 'TKT-2026-0104',
+      requesterUserId: 'usr_parent_01',
+      studentId: 'stu_0001',
+      category: 'transport',
+      priority: 'medium',
+      subject: 'Stop arrival notification SMS query',
+      description: 'Requesting confirmation whether the SMS broadcast triggers 10 minutes prior to stop arrival.',
+      status: 'resolved',
+      assignedStaffId: 'stf_01',
+      resolutionSummary: 'Explained live tracking PWA feature and geofence automated alerts.',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+  for (const ht of helpdeskTicketsToSeed) {
+    await db.insert(helpdeskTickets).values(ht).onConflictDoNothing();
+  }
+
+  const coCurricularAchievementsToSeed = [
+    {
+      id: 'cca_01',
+      schoolId,
+      studentId: 'stu_0001',
+      activityType: 'competition',
+      title: 'CBSE Regional Science & Innovation Olympiad',
+      achievement: 'first_place',
+      eventDate: '2026-09-18',
+      certificateNo: 'CBSE-SCI-2026-891',
+      verificationCode: 'V7X9-K2M1-44',
+      awardedByStaffId: 'stf_01',
+      createdAt: now,
+    },
+  ];
+  for (const cca of coCurricularAchievementsToSeed) {
+    await db.insert(coCurricularAchievements).values(cca).onConflictDoNothing();
   }
 
   return {
