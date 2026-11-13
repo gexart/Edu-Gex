@@ -230,3 +230,49 @@ Phases 1, 2, 3, 8, and 4 are verified, tested, hardened, and free of security, i
   - `pnpm test`: 11/11 packages passed (159 total tests passed, 0 failures).
   - `pnpm lint`: 0 warnings, 0 errors (`eslint . --max-warnings=0`).
   - `pnpm build`: 11/11 packages passed clean production build.
+
+---
+
+## 11. Phase 10 Auto Timetable Generator, Exam Logistics, Library & Canteen Depth Audit
+
+- **Migration**: `0010_phase10_timetable_depth.sql` applied locally via Wrangler D1. All 24 commands executed cleanly.
+- **Drizzle Schema**: Added 15 SQLite tables:
+  - `timetable_generation_runs`, `timetable_constraints`, `teacher_substitution_records`.
+  - `exam_date_sheets`, `exam_invigilation_rosters`, `exam_bundle_logistics`.
+  - `library_book_copies`, `library_reservations`, `library_digital_assets`, `library_book_requests`.
+  - `canteen_items`, `canteen_wallets`, `canteen_wallet_transactions`, `canteen_orders`, `school_store_items`.
+- **Shared Mathematical & Constraint Solvers (`packages/shared`)**:
+  - `timetable_solver_engine.ts`:
+    - Deterministic backtracking solver with Most Constrained Variable (MRV) and forward checking.
+    - Hard constraints: 0 faculty double-bookings, 0 room double-bookings, consecutive double-period science/computer lab blocks, faculty unavailability, fixed assembly/recess periods.
+    - Soft penalties: even subject distribution across week days, morning STEM prioritization, and idle gap minimization.
+    - Automated faculty substitution recommender (`recommendSubstitutes`) ranking free teachers by fairness score, daily period caps, and subject match.
+  - `exam_scheduling_engine.ts`:
+    - Elective conflict matrix analyzer checking student enrollment overlaps across date-sheet time slots.
+    - Bipartite mixed-class seating plan generator (`generateMixedClassSeating`) alternating Class A and Class B candidates across benches to prevent collusion.
+    - Conflict-free invigilation roster generator (`generateInvigilationRoster`) excluding subject teachers from their own subject exam room and balancing duty counts.
+  - `library_canteen_engine.ts`:
+    - Automated overdue fine calculator with institutional loan period (14 days), grace days (2 days), and daily penal rate (`calculateLibraryFine`).
+    - Indian allergen screening engine (`screenCanteenOrderAllergens`) cross-referencing ordered items against student medical allergen file.
+    - Student smart wallet validation (`validateCanteenWalletSpend`) enforcing balance and parental daily spend caps (97 total tests passing in `@edugex/shared`).
+- **Pure-JS Vector PDF Documents (`packages/pdf`)**:
+  - `class-timetable-grid.ts`: A4 Landscape weekly master timetable grid with period timings, subject names, faculty initials, room numbers, and authority sign-off blocks.
+  - `exam-seating-chart.ts`: Room door slip & examination hall seating layout chart detailing bench numbers, left/right alternating candidates, invigilator assignments, and verification table (17 total tests passing in `@edugex/pdf`).
+- **API Endpoints**:
+  - `/api/timetable/advanced`: Grid view, solver run generator with telemetry, execution run logs, automated substitute ranking, and class timetable PDF stream.
+  - `/api/exams/logistics`: Date-sheet management with elective clash detection, mixed-class seating generator, room door slip PDF stream, conflict-free invigilation roster, and tamper-sealed question paper bundle custody desk.
+  - `/api/library/depth`: Accessioned physical copies with individual barcode tracking, circulation issue & return with automatic grace-period fine calculation, digital e-book repository, and reading challenge leaderboard.
+  - `/api/canteen/pos`: Canteen menu items with allergen tags, student prepaid meal wallet balances & daily spend limit checks, POS checkout with allergen filter, and school store uniform & book kit inventory.
+- **Web UI Studio & Workstations**:
+  - `TimetableAdvanced.tsx`: 5-day × 6-period master schedule grid with lab block badges, section selector, solver execution telemetry console, and automated substitute teacher assignment modal.
+  - `ExamLogistics.tsx`: 3 tabs: Official Date-Sheets & Elective Clash Check, Mixed-Class Seating Planner with Room Door Slip PDF download, and Invigilation Roster & Tamper-Sealed Bundle Custody.
+  - `LibraryCanteenDepth.tsx`: 4 tabs: Library Accession Desk with barcode return and fine calculator, Digital Assets & Reading Challenge Leaderboard, Canteen POS with allergen warning banners & smart meal wallet, and School Uniform & Store Inventory.
+- **Navigation Mounted in `AppShell.tsx` & Router**:
+  - `Auto Timetable Solver` (`/timetable/advanced`) under `ACADEMICS & EXAMS`
+  - `Exam Logistics & Seating` (`/exams/logistics`) under `ACADEMICS & EXAMS`
+  - `Library Accession & Canteen` (`/campus/library-canteen`) under `FACILITIES & INVENTORY`
+- **Quality Gates**:
+  - `pnpm typecheck`: 11/11 packages passed (code 0).
+  - `pnpm test`: 11/11 packages passed (167 total tests passed, 0 failures).
+  - `pnpm lint`: 0 warnings, 0 errors (`eslint . --max-warnings=0`).
+  - `pnpm build`: 11/11 packages passed clean production build.

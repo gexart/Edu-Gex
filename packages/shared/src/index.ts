@@ -29,3 +29,6 @@ export * from './school_presets_engine.ts';
 export * from './lms_engine.ts';
 export * from './exam_grading_engine.ts';
 export * from './admissions_crm_engine.ts';
+export * from './timetable_solver_engine.ts';
+export * from './exam_scheduling_engine.ts';
+export * from './library_canteen_engine.ts';

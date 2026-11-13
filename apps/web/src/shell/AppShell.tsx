@@ -36,6 +36,8 @@ import {
   CheckSquare,
   Wrench,
   Globe,
+  Grid,
+  Coffee,
 } from 'lucide-react';
 import { Button, Badge, Modal, Input, Spinner } from '@edugex/ui';
 import { useSession, useLogout, useRevertImpersonation } from '../lib/session';
@@ -167,6 +169,18 @@ const NAVIGATION_SECTIONS: NavSection[] = [
         icon: <BookOpen className="w-4 h-4" strokeWidth={1.5} />,
         roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher', 'student'],
       },
+      {
+        label: 'Auto Timetable Solver',
+        to: '/timetable/advanced',
+        icon: <Clock className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher'],
+      },
+      {
+        label: 'Exam Logistics & Seating',
+        to: '/exams/logistics',
+        icon: <Grid className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'coordinator', 'teacher'],
+      },
     ],
   },
   {
@@ -281,6 +295,12 @@ const NAVIGATION_SECTIONS: NavSection[] = [
         to: '/inventory',
         icon: <Package className="w-4 h-4" strokeWidth={1.5} />,
         roles: ['super_admin', 'principal', 'office_staff', 'accounts_officer'],
+      },
+      {
+        label: 'Library Accession & Canteen',
+        to: '/campus/library-canteen',
+        icon: <Coffee className="w-4 h-4" strokeWidth={1.5} />,
+        roles: ['super_admin', 'principal', 'vice_principal', 'office_staff', 'librarian'],
       },
     ],
   },

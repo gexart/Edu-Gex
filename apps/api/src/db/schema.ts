@@ -2407,3 +2407,210 @@ export const cmsPublicEnquiries = sqliteTable('cms_public_enquiries', {
   createdAt: text('created_at').notNull(),
 });
 
+// ==========================================
+// PHASE 10: AUTO TIMETABLE GENERATOR, EXAM LOGISTICS, LIBRARY & CANTEEN DEPTH
+// ==========================================
+
+export const timetableGenerationRuns = sqliteTable('timetable_generation_runs', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  academicYearId: text('academic_year_id').notNull(),
+  runName: text('run_name').notNull(),
+  status: text('status').notNull().default('draft'), // draft, generating, completed, published, failed
+  solverStatsJson: text('solver_stats_json'),
+  unsatisfiedConstraintsJson: text('unsatisfied_constraints_json'),
+  effectiveFromDate: text('effective_from_date'),
+  publishedAt: text('published_at'),
+  createdByStaffId: text('created_by_staff_id'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const timetableConstraints = sqliteTable('timetable_constraints', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  constraintType: text('constraint_type').notNull(), // teacher_unavailability, fixed_slot, consecutive_limit, lab_double_period, class_teacher_first_period
+  entityId: text('entity_id').notNull(), // teacherId, subjectId, classId
+  dayOfWeek: text('day_of_week'),
+  periodNumber: integer('period_number'),
+  parametersJson: text('parameters_json'),
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const teacherSubstitutionRecords = sqliteTable('teacher_substitution_records', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  date: text('date').notNull(),
+  absentTeacherId: text('absent_teacher_id').notNull(),
+  substituteTeacherId: text('substitute_teacher_id').notNull(),
+  timetableEntryId: text('timetable_entry_id').notNull(),
+  periodNumber: integer('period_number').notNull(),
+  subjectId: text('subject_id').notNull(),
+  classId: text('class_id').notNull(),
+  sectionId: text('section_id').notNull(),
+  status: text('status').notNull().default('assigned'), // assigned, conducted, cancelled
+  compensationType: text('compensation_type').notNull().default('honorarium'), // honorarium, comp_off, none
+  honorariumPaise: integer('honorarium_paise').notNull().default(35000),
+  createdAt: text('created_at').notNull(),
+});
+
+export const examDateSheets = sqliteTable('exam_date_sheets', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examId: text('exam_id').notNull(),
+  classId: text('class_id').notNull(),
+  subjectId: text('subject_id').notNull(),
+  examDate: text('exam_date').notNull(),
+  startTime: text('start_time').notNull(),
+  endTime: text('end_time').notNull(),
+  durationMinutes: integer('duration_minutes').notNull(),
+  maxMarks: real('max_marks').notNull(),
+  isGapDayBefore: integer('is_gap_day_before', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('created_at').notNull(),
+});
+
+export const examInvigilationRosters = sqliteTable('exam_invigilation_rosters', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examId: text('exam_id').notNull(),
+  examDate: text('exam_date').notNull(),
+  session: text('session').notNull().default('morning'), // morning, afternoon
+  roomNumber: text('room_number').notNull(),
+  teacherId: text('teacher_id').notNull(),
+  role: text('role').notNull().default('chief_invigilator'), // chief_invigilator, assistant_invigilator, relief_reserve
+  honorariumPaise: integer('honorarium_paise').notNull().default(50000),
+  attendanceStatus: text('attendance_status').notNull().default('scheduled'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const examBundleLogistics = sqliteTable('exam_bundle_logistics', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  examId: text('exam_id').notNull(),
+  dateSheetId: text('date_sheet_id').notNull(),
+  roomNumber: text('room_number').notNull(),
+  bundleCode: text('bundle_code').notNull(),
+  questionPapersCount: integer('question_papers_count').notNull(),
+  answerSheetsReceived: integer('answer_sheets_received'),
+  absentStudentsCount: integer('absent_students_count').notNull().default(0),
+  invigilatorHandoverStaffId: text('invigilator_handover_staff_id'),
+  evaluatorAssignedStaffId: text('evaluator_assigned_staff_id'),
+  evaluationDeadline: text('evaluation_deadline'),
+  status: text('status').notNull().default('dispatched_to_room'), // dispatched_to_room, collected_at_control_room, assigned_to_evaluator, evaluation_completed
+  createdAt: text('created_at').notNull(),
+});
+
+export const libraryBookCopies = sqliteTable('library_book_copies', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  bookId: text('book_id').notNull(),
+  accessionNumber: text('accession_number').notNull().unique(),
+  barcode: text('barcode').notNull().unique(),
+  condition: text('condition').notNull().default('good'), // new, good, damaged, lost, weeded
+  status: text('status').notNull().default('available'), // available, issued, reserved, maintenance
+  createdAt: text('created_at').notNull(),
+});
+
+export const libraryReservations = sqliteTable('library_reservations', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  bookId: text('book_id').notNull(),
+  memberType: text('member_type').notNull(), // student, staff
+  memberId: text('member_id').notNull(),
+  reservedAt: text('reserved_at').notNull(),
+  queuePosition: integer('queue_position').notNull(),
+  status: text('status').notNull().default('waiting'), // waiting, ready_for_pickup, fulfilled, cancelled
+  notifiedAt: text('notified_at'),
+});
+
+export const libraryDigitalAssets = sqliteTable('library_digital_assets', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  title: text('title').notNull(),
+  author: text('author').notNull(),
+  category: text('category').notNull(),
+  allowedClassesJson: text('allowed_classes_json').notNull(),
+  fileKey: text('file_key').notNull(),
+  fileSize: integer('file_size').notNull(),
+  readingChallengeTag: text('reading_challenge_tag'),
+  readCount: integer('read_count').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+});
+
+export const libraryBookRequests = sqliteTable('library_book_requests', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  requestedByType: text('requested_by_type').notNull(), // student, staff
+  requestedById: text('requested_by_id').notNull(),
+  bookTitle: text('book_title').notNull(),
+  author: text('author'),
+  isbn: text('isbn'),
+  reason: text('reason'),
+  status: text('status').notNull().default('pending'), // pending, approved, procuring, available, rejected
+  createdAt: text('created_at').notNull(),
+});
+
+export const canteenItems = sqliteTable('canteen_items', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  category: text('category').notNull(), // breakfast, lunch, snacks, beverages
+  pricePaise: integer('price_paise').notNull(),
+  allergensJson: text('allergens_json').notNull().default('[]'),
+  nutritionalCalories: integer('nutritional_calories'),
+  dailyStock: integer('daily_stock').notNull().default(100),
+  availableStock: integer('available_stock').notNull().default(100),
+  isAvailable: integer('is_available', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').notNull(),
+});
+
+export const canteenWallets = sqliteTable('canteen_wallets', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull().unique(),
+  balancePaise: integer('balance_paise').notNull().default(0),
+  dailySpendLimitPaise: integer('daily_spend_limit_paise').notNull().default(20000),
+  blockedItemCategoriesJson: text('blocked_item_categories_json').notNull().default('[]'),
+  isLocked: integer('is_locked', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const canteenWalletTransactions = sqliteTable('canteen_wallet_transactions', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  walletId: text('wallet_id').notNull(),
+  transactionType: text('transaction_type').notNull(), // top_up, debit_order, refund
+  amountPaise: integer('amount_paise').notNull(),
+  balanceAfterPaise: integer('balance_after_paise').notNull(),
+  referenceId: text('reference_id'),
+  description: text('description').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const canteenOrders = sqliteTable('canteen_orders', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  studentId: text('student_id').notNull(),
+  itemsJson: text('items_json').notNull(),
+  totalPaise: integer('total_paise').notNull(),
+  paymentMethod: text('payment_method').notNull().default('wallet'), // wallet, cash, card
+  orderStatus: text('order_status').notNull().default('completed'),
+  servedByStaffId: text('served_by_staff_id'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const schoolStoreItems = sqliteTable('school_store_items', {
+  id: text('id').primaryKey(),
+  schoolId: text('school_id').notNull(),
+  name: text('name').notNull(),
+  itemType: text('item_type').notNull(), // uniform, textbook, stationery
+  sku: text('sku').notNull().unique(),
+  sizeOrVariant: text('size_or_variant'),
+  pricePaise: integer('price_paise').notNull(),
+  stockQuantity: integer('stock_quantity').notNull(),
+  reorderLevel: integer('reorder_level').notNull().default(10),
+  supplierName: text('supplier_name'),
+  createdAt: text('created_at').notNull(),
+});
+

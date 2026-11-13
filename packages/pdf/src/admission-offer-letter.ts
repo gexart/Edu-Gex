@@ -191,3 +191,4 @@ export async function generateAdmissionOfferLetterPdf(
 
   return doc.pdf.save();
 }
+

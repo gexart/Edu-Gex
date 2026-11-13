@@ -418,3 +418,4 @@ export function calculateLeadConversionProbability(lead: LeadAttributes): {
     factors,
   };
 }
+

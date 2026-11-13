@@ -490,6 +490,57 @@ All notable changes and architectural milestones for Edugex are documented in th
   - `admission-application-summary.ts`: Official application dossier with applicant photo box, parent undertaking, document verification checklist, and tear-off receipt slip.
   - `admission-offer-letter.ts`: Formal admission offer letter with seat lock expiry countdown, fee schedule, and parent acceptance tear-off slip.
 
+---
+
+## [Phase 10.0.0] — 2026-11-14
+
+### Automated Timetable Engine & Constraint Solver
+- **Deterministic Backtracking Solver (`packages/shared/src/timetable_solver_engine.ts`)**:
+  - Most Constrained Variable (MRV) heuristic with Forward Checking for slot assignments.
+  - Hard constraint enforcement: strict no-faculty-double-booking, no-room-overlap, consecutive double-period science/computer laboratory blocks, teacher unavailability windows, and fixed school assembly/recess periods.
+  - Soft penalty optimization: even subject distribution across week days, morning scheduling preference for rigorous STEM subjects, and minimization of idle teacher gap periods.
+  - Execution run logging with execution telemetry (`executionTimeMs`, `slotsFilled`, `hardConstraintViolations: 0`, `softPenaltyScore`).
+- **Fairness-Scored Teacher Substitution (`recommendSubstitutes`)**:
+  - Automated ranking of available faculty during teacher leaves based on daily period caps, subject match, weekly period workload, and historical substitution duty equity score.
+  - 1-click substitute allocation with automated honorarium tracking (`teacher_substitution_records`).
+- **Pure-JS Vector Class Timetable PDF (`packages/pdf/src/class-timetable-grid.ts`)**:
+  - A4 Landscape weekly grid with subject titles, faculty initials, room locations, and principal signature block.
+- **Master Timetable Web Console (`apps/web/src/pages/TimetableAdvanced.tsx`)**:
+  - 5-day × 6-period interactive master schedule grid with lab block indicators and section selector.
+  - Solver telemetry dashboard and substitution duty register modal.
+
+### Examination Scheduling, Seating & Bundle Logistics
+- **Date-Sheet Generator & Elective Clash Check (`packages/shared/src/exam_scheduling_engine.ts`)**:
+  - Automatic elective conflict matrix detector checking candidate subject enrollment against time slots.
+  - Prep gap-day calculation between heavy examination papers.
+- **Anti-Collusion Mixed-Class Seating Planner (`generateMixedClassSeating`)**:
+  - Bipartite alternating bench seat allocator (Left seat: Class A, Right seat: Class B) across multiple examination halls to eliminate academic dishonesty.
+- **Invigilation Duty Roster Generator (`generateInvigilationRoster`)**:
+  - Conflict-free duty distribution ensuring subject teachers are never assigned to invigilate their own subject's exam room.
+  - Balanced duty count distribution with per-session honorarium accounting.
+- **Pure-JS Room Door Slip & Seating Chart PDF (`packages/pdf/src/exam-seating-chart.ts`)**:
+  - Room door slip detailing bench layout, roll numbers, candidate names, invigilator assignments, and sign-off table.
+- **Tamper-Evident Question Paper Bundle Custody Desk (`apps/api/src/routes/exam_logistics.ts`)**:
+  - Barcode security seal codes, question paper count verification, and real-time custody progression (`sealed_vault` -> `dispatched_to_hall` -> `opened_in_room` -> `answers_collected` -> `returned_to_strongroom`).
+- **Examination Logistics Web Console (`apps/web/src/pages/ExamLogistics.tsx`)**:
+  - 3 tabs: Date-Sheets & Clash Check, Mixed-Class Seating Plan with instant PDF download, and Invigilation & Bundle Custody.
+
+### Library Depth, Canteen POS & Uniform Store
+- **Individual Book Copy Accessioning & Barcode Circulation (`apps/api/src/routes/library_depth.ts`)**:
+  - Granular copy-level accessioning (`library_book_copies`) with individual barcode scanning.
+  - Mathematical overdue fine calculator with institutional loan periods (14 days), grace days (2 days), and daily penal rates.
+  - Multi-tier book physical condition tracking (`mint`, `good`, `worn`, `damaged`).
+- **Digital Library & Extracurricular Reading Challenge**:
+  - Class-gated NCERT and digital e-book repository (`library_digital_assets`).
+  - Student reading milestone tracker and annual reading challenge leaderboard with tier badges (`Bronze`, `Silver`, `Gold`, `Platinum`).
+- **Canteen POS & Student Prepaid Meal Wallets (`apps/api/src/routes/canteen_pos.ts`)**:
+  - Indian allergen screening engine (`screenCanteenOrderAllergens`) cross-referencing ordered menu items against student medical records with prominent UI warning banners.
+  - Student prepaid smart wallets (`canteen_wallets`) with parental daily spend caps and transaction ledger.
+  - School store uniform and book kit inventory tracking with low-stock reorder thresholds.
+- **Library & Canteen Web Console (`apps/web/src/pages/LibraryCanteenDepth.tsx`)**:
+  - 4 tabs: Accession Desk with barcode return, Digital Assets & Reading Leaderboard, Canteen POS with allergen screening, and Uniform Store Inventory.
+
+
 
 
 

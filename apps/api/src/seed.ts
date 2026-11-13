@@ -118,6 +118,17 @@ import {
   admissionCrmLeads,
   admissionLeadActivities,
   cmsPublicEnquiries,
+  timetableGenerationRuns,
+  teacherSubstitutionRecords,
+  examDateSheets,
+  examSeatingPlans,
+  examInvigilationRosters,
+  examBundleLogistics,
+  libraryBookCopies,
+  libraryDigitalAssets,
+  canteenItems,
+  canteenWallets,
+  schoolStoreItems,
 } from './db/schema.ts';
 import { hashPassword } from './auth/crypto.ts';
 import { calculateGradeAndPoints } from '@edugex/shared';
@@ -3287,6 +3298,290 @@ export async function seedDatabase(d1: D1Database) {
       createdAt: now,
     },
   ]).onConflictDoNothing();
+
+  // ============================================================================
+  // PHASE 10: AUTO TIMETABLE, EXAM LOGISTICS, LIBRARY & CANTEEN DEPTH
+  // ============================================================================
+
+  // 1. Timetable Generation Run
+  await db
+    .insert(timetableGenerationRuns)
+    .values({
+      id: 'tt_run_01',
+      schoolId,
+      academicYearId: 'ay_2026_27',
+      runName: 'Academic Term 1 Master Schedule (Deterministic)',
+      status: 'published',
+      solverStatsJson: JSON.stringify({
+        slotsFilled: 30,
+        totalSlots: 30,
+        executionTimeMs: 38,
+        hardConstraintViolations: 0,
+        softPenaltyScore: 8,
+      }),
+      unsatisfiedConstraintsJson: '[]',
+      effectiveFromDate: '2026-07-01',
+      publishedAt: now,
+      createdByStaffId: 'stf_01',
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
+
+  // 2. Teacher Substitution Record
+  await db
+    .insert(teacherSubstitutionRecords)
+    .values({
+      id: 'sub_rec_01',
+      schoolId,
+      date: '2026-08-10',
+      absentTeacherId: 'stf_01',
+      substituteTeacherId: 'stf_02',
+      timetableEntryId: 'tt_slot_demo',
+      periodNumber: 2,
+      subjectId: 'sub_math',
+      classId: 'cls_10',
+      sectionId: 'sec_10a',
+      status: 'conducted',
+      compensationType: 'honorarium',
+      honorariumPaise: 35000,
+      createdAt: now,
+    })
+    .onConflictDoNothing();
+
+  // 3. Exam Date-Sheets (4 papers: Math, Science, Physics, Chemistry for Class 9 and 11)
+  const sampleDateSheets = [
+    {
+      id: 'ds_01',
+      schoolId,
+      examId: 'exam_term1',
+      classId: 'cls_09',
+      subjectId: 'sub_math',
+      examDate: '2026-09-15',
+      startTime: '09:30 AM',
+      endTime: '12:30 PM',
+      durationMinutes: 180,
+      maxMarks: 80,
+      isGapDayBefore: false,
+      createdAt: now,
+    },
+    {
+      id: 'ds_02',
+      schoolId,
+      examId: 'exam_term1',
+      classId: 'cls_09',
+      subjectId: 'sub_sci',
+      examDate: '2026-09-18',
+      startTime: '09:30 AM',
+      endTime: '12:30 PM',
+      durationMinutes: 180,
+      maxMarks: 80,
+      isGapDayBefore: true,
+      createdAt: now,
+    },
+    {
+      id: 'ds_03',
+      schoolId,
+      examId: 'exam_term1',
+      classId: 'cls_11',
+      subjectId: 'sub_phy',
+      examDate: '2026-09-15',
+      startTime: '09:30 AM',
+      endTime: '12:30 PM',
+      durationMinutes: 180,
+      maxMarks: 70,
+      isGapDayBefore: false,
+      createdAt: now,
+    },
+    {
+      id: 'ds_04',
+      schoolId,
+      examId: 'exam_term1',
+      classId: 'cls_11',
+      subjectId: 'sub_chem',
+      examDate: '2026-09-18',
+      startTime: '09:30 AM',
+      endTime: '12:30 PM',
+      durationMinutes: 180,
+      maxMarks: 70,
+      isGapDayBefore: true,
+      createdAt: now,
+    },
+  ];
+
+  for (const ds of sampleDateSheets) {
+    await db.insert(examDateSheets).values(ds).onConflictDoNothing();
+  }
+
+  // 4. Seating Plans (Mixed-Class alternating benches in Room 201)
+  const sampleSeating = [
+    { id: 'seat_demo_01', schoolId, examId: 'exam_term1', roomNumber: 'Room 201', deskNumber: '1', studentId: 'st_001', seatLabel: 'Room 201-B01-L' },
+    { id: 'seat_demo_02', schoolId, examId: 'exam_term1', roomNumber: 'Room 201', deskNumber: '1', studentId: 'st_051', seatLabel: 'Room 201-B01-R' },
+    { id: 'seat_demo_03', schoolId, examId: 'exam_term1', roomNumber: 'Room 201', deskNumber: '2', studentId: 'st_002', seatLabel: 'Room 201-B02-L' },
+    { id: 'seat_demo_04', schoolId, examId: 'exam_term1', roomNumber: 'Room 201', deskNumber: '2', studentId: 'st_052', seatLabel: 'Room 201-B02-R' },
+  ];
+  for (const sp of sampleSeating) {
+    await db.insert(examSeatingPlans).values(sp).onConflictDoNothing();
+  }
+
+  // 5. Invigilation Rosters
+  await db.insert(examInvigilationRosters).values([
+    {
+      id: 'inv_01',
+      schoolId,
+      examId: 'exam_term1',
+      examDate: '2026-09-15',
+      session: 'morning',
+      roomNumber: 'Room 201',
+      teacherId: 'stf_03',
+      role: 'chief_invigilator',
+      honorariumPaise: 50000,
+      attendanceStatus: 'scheduled',
+      createdAt: now,
+    },
+    {
+      id: 'inv_02',
+      schoolId,
+      examId: 'exam_term1',
+      examDate: '2026-09-15',
+      session: 'morning',
+      roomNumber: 'Room 201',
+      teacherId: 'stf_04',
+      role: 'assistant_invigilator',
+      honorariumPaise: 35000,
+      attendanceStatus: 'scheduled',
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 6. Question Paper & Answer Sheet Bundles
+  await db.insert(examBundleLogistics).values([
+    {
+      id: 'bnd_01',
+      schoolId,
+      examId: 'exam_term1',
+      dateSheetId: 'ds_01',
+      roomNumber: 'Room 201',
+      bundleCode: 'BND-2026-T1-201',
+      questionPapersCount: 40,
+      answerSheetsReceived: 40,
+      absentStudentsCount: 0,
+      invigilatorHandoverStaffId: 'stf_03',
+      status: 'returned_to_strongroom',
+      createdAt: now,
+    },
+    {
+      id: 'bnd_02',
+      schoolId,
+      examId: 'exam_term1',
+      dateSheetId: 'ds_02',
+      roomNumber: 'Room 202',
+      bundleCode: 'BND-2026-T1-202',
+      questionPapersCount: 35,
+      answerSheetsReceived: 0,
+      absentStudentsCount: 0,
+      invigilatorHandoverStaffId: 'stf_04',
+      status: 'sealed_vault',
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 7. Library Book Copies (Accessioned copies with Barcodes)
+  const accessionCopies = [
+    { id: 'lbc_01', schoolId, bookId: 'bk_1', accessionNumber: 'ACC-2026-0001', barcode: '89010010001', condition: 'good', status: 'available', createdAt: now },
+    { id: 'lbc_02', schoolId, bookId: 'bk_1', accessionNumber: 'ACC-2026-0002', barcode: '89010010002', condition: 'good', status: 'issued', createdAt: now },
+    { id: 'lbc_03', schoolId, bookId: 'bk_2', accessionNumber: 'ACC-2026-0003', barcode: '89010010003', condition: 'new', status: 'available', createdAt: now },
+    { id: 'lbc_04', schoolId, bookId: 'bk_2', accessionNumber: 'ACC-2026-0004', barcode: '89010010004', condition: 'good', status: 'available', createdAt: now },
+    { id: 'lbc_05', schoolId, bookId: 'bk_3', accessionNumber: 'ACC-2026-0005', barcode: '89010010005', condition: 'new', status: 'available', createdAt: now },
+    { id: 'lbc_06', schoolId, bookId: 'bk_4', accessionNumber: 'ACC-2026-0006', barcode: '89010010006', condition: 'good', status: 'available', createdAt: now },
+    { id: 'lbc_07', schoolId, bookId: 'bk_5', accessionNumber: 'ACC-2026-0007', barcode: '89010010007', condition: 'good', status: 'issued', createdAt: now },
+    { id: 'lbc_08', schoolId, bookId: 'bk_6', accessionNumber: 'ACC-2026-0008', barcode: '89010010008', condition: 'new', status: 'available', createdAt: now },
+    { id: 'lbc_09', schoolId, bookId: 'bk_7', accessionNumber: 'ACC-2026-0009', barcode: '89010010009', condition: 'good', status: 'available', createdAt: now },
+    { id: 'lbc_10', schoolId, bookId: 'bk_8', accessionNumber: 'ACC-2026-0010', barcode: '89010010010', condition: 'new', status: 'available', createdAt: now },
+  ];
+  for (const c of accessionCopies) {
+    await db.insert(libraryBookCopies).values(c).onConflictDoNothing();
+  }
+
+  // 8. Digital Library Assets
+  await db.insert(libraryDigitalAssets).values([
+    {
+      id: 'lda_01',
+      schoolId,
+      title: 'NCERT Exemplar Problems - Mathematics Class 10',
+      author: 'National Council of Educational Research and Training',
+      category: 'Curriculum Exemplar',
+      allowedClassesJson: JSON.stringify(['cls_09', 'cls_10']),
+      fileKey: 'digital_books/ncert_math_10.pdf',
+      fileSize: 4850000,
+      readingChallengeTag: 'STEM Olympiad Track',
+      readCount: 142,
+      createdAt: now,
+    },
+    {
+      id: 'lda_02',
+      schoolId,
+      title: 'Wings of Fire: An Autobiography',
+      author: 'Dr. A.P.J. Abdul Kalam & Arun Tiwari',
+      category: 'Inspirational Autobiography',
+      allowedClassesJson: JSON.stringify(['cls_06', 'cls_07', 'cls_08', 'cls_09', 'cls_10', 'cls_11', 'cls_12']),
+      fileKey: 'digital_books/wings_of_fire.pdf',
+      fileSize: 3200000,
+      readingChallengeTag: 'National Reading Month 2026',
+      readCount: 389,
+      createdAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 9. Canteen POS Menu Items (with Indian allergens)
+  const canteenMenuItems = [
+    { id: 'cant_01', schoolId, name: 'Steamed Idli Sambar (2 pcs)', category: 'breakfast', pricePaise: 4000, allergensJson: JSON.stringify([]), nutritionalCalories: 180, isAvailable: true, createdAt: now },
+    { id: 'cant_02', schoolId, name: 'Paneer Vegetable Roll', category: 'snacks', pricePaise: 6500, allergensJson: JSON.stringify(['Dairy', 'Gluten']), nutritionalCalories: 310, isAvailable: true, createdAt: now },
+    { id: 'cant_03', schoolId, name: 'Peanut Butter Whole Wheat Toast', category: 'breakfast', pricePaise: 5000, allergensJson: JSON.stringify(['Peanuts', 'Gluten']), nutritionalCalories: 280, isAvailable: true, createdAt: now },
+    { id: 'cant_04', schoolId, name: 'Thali Meals (Dal, Rice, Roti, Subzi)', category: 'lunch', pricePaise: 9000, allergensJson: JSON.stringify(['Gluten']), nutritionalCalories: 520, isAvailable: true, createdAt: now },
+    { id: 'cant_05', schoolId, name: 'Fresh Masala Buttermilk (Chaas)', category: 'beverages', pricePaise: 2500, allergensJson: JSON.stringify(['Dairy']), nutritionalCalories: 60, isAvailable: true, createdAt: now },
+    { id: 'cant_06', schoolId, name: 'Baked Vegetable Samosa', category: 'snacks', pricePaise: 3000, allergensJson: JSON.stringify(['Gluten']), nutritionalCalories: 190, isAvailable: true, createdAt: now },
+    { id: 'cant_07', schoolId, name: 'Cold Pressed Orange Juice', category: 'beverages', pricePaise: 5000, allergensJson: JSON.stringify([]), nutritionalCalories: 110, isAvailable: true, createdAt: now },
+    { id: 'cant_08', schoolId, name: 'Fruit Salad Bowl with Honey', category: 'snacks', pricePaise: 4500, allergensJson: JSON.stringify([]), nutritionalCalories: 140, isAvailable: true, createdAt: now },
+  ];
+  for (const item of canteenMenuItems) {
+    await db.insert(canteenItems).values(item).onConflictDoNothing();
+  }
+
+  // 10. Student Canteen Prepaid Smart Wallets
+  await db.insert(canteenWallets).values([
+    {
+      id: 'wal_demo_01',
+      schoolId,
+      studentId: 'st_001',
+      balancePaise: 50000, // Rs. 500.00
+      dailySpendLimitPaise: 15000, // Rs. 150.00 max daily cap
+      blockedItemCategoriesJson: JSON.stringify([]),
+      isLocked: false,
+      updatedAt: now,
+    },
+    {
+      id: 'wal_demo_02',
+      schoolId,
+      studentId: 'st_002',
+      balancePaise: 75000, // Rs. 750.00
+      dailySpendLimitPaise: 20000, // Rs. 200.00
+      blockedItemCategoriesJson: JSON.stringify([]),
+      isLocked: false,
+      updatedAt: now,
+    },
+  ]).onConflictDoNothing();
+
+  // 11. School Store Uniform & Book Kit Items
+  const schoolStoreGoods = [
+    { id: 'store_01', schoolId, name: 'Senior School Blazer (Navy Woolen)', itemType: 'uniform', sku: 'UNIF-BLZ-M', sizeOrVariant: 'Size 38 (M)', pricePaise: 185000, stockQuantity: 45, reorderLevel: 10, supplierName: 'Raymond School Apparel', createdAt: now },
+    { id: 'store_02', schoolId, name: 'Boys Formal Trouser (Grey Twill)', itemType: 'uniform', sku: 'UNIF-TRS-32', sizeOrVariant: 'Waist 32', pricePaise: 85000, stockQuantity: 60, reorderLevel: 15, supplierName: 'Raymond School Apparel', createdAt: now },
+    { id: 'store_03', schoolId, name: 'White Short-Sleeve Oxford Shirt', itemType: 'uniform', sku: 'UNIF-SHT-36', sizeOrVariant: 'Chest 36', pricePaise: 55000, stockQuantity: 12, reorderLevel: 15, supplierName: 'Raymond School Apparel', createdAt: now },
+    { id: 'store_04', schoolId, name: 'Chemistry & Biology Lab Coat', itemType: 'stationery', sku: 'LAB-COT-L', sizeOrVariant: 'Large', pricePaise: 65000, stockQuantity: 30, reorderLevel: 8, supplierName: 'BioLab Instruments Delhi', createdAt: now },
+  ];
+  for (const good of schoolStoreGoods) {
+    await db.insert(schoolStoreItems).values(good).onConflictDoNothing();
+  }
 
   return {
     success: true,

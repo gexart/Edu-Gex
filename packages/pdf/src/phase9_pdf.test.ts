@@ -87,3 +87,4 @@ describe('Phase 9 PDF Generators', () => {
     expect(pdfBytes.byteLength).toBeGreaterThan(1000);
   });
 });
+

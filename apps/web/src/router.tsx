@@ -49,6 +49,9 @@ import { ExamGradingAnalytics } from './pages/ExamGradingAnalytics';
 import { PublicWebsiteCms } from './pages/PublicWebsiteCms';
 import { OnlineAdmissionPortal } from './pages/OnlineAdmissionPortal';
 import { EnquiryCrm } from './pages/EnquiryCrm';
+import { TimetableAdvanced } from './pages/TimetableAdvanced';
+import { ExamLogistics } from './pages/ExamLogistics';
+import { LibraryCanteenDepth } from './pages/LibraryCanteenDepth';
 
 function RequireAuth() {
   const { data: session, isLoading } = useSession();
@@ -338,6 +341,24 @@ const enquiryCrmRoute = createRoute({
   component: EnquiryCrm,
 });
 
+const timetableAdvancedRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/timetable/advanced',
+  component: TimetableAdvanced,
+});
+
+const examLogisticsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/exams/logistics',
+  component: ExamLogistics,
+});
+
+const libraryCanteenDepthRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: '/campus/library-canteen',
+  component: LibraryCanteenDepth,
+});
+
 // Build Route Tree
 const routeTree = rootRoute.addChildren([
   loginRoute,
@@ -360,6 +381,9 @@ const routeTree = rootRoute.addChildren([
     publicWebsiteCmsRoute,
     onlineAdmissionPortalRoute,
     enquiryCrmRoute,
+    timetableAdvancedRoute,
+    examLogisticsRoute,
+    libraryCanteenDepthRoute,
     academicsRoute,
     studentsRoute,
     staffRoute,

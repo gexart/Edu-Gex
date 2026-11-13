@@ -16,3 +16,5 @@ export * from './cbt-result-dossier';
 export * from './admission-application-summary';
 export * from './admission-admit-card';
 export * from './admission-offer-letter';
+export * from './class-timetable-grid';
+export * from './exam-seating-chart';

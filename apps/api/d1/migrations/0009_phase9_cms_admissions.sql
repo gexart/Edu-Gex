@@ -237,3 +237,4 @@ CREATE INDEX IF NOT EXISTS idx_admission_slots_school_date ON admission_test_slo
 CREATE INDEX IF NOT EXISTS idx_admission_crm_leads_school_stage ON admission_crm_leads(school_id, stage);
 CREATE INDEX IF NOT EXISTS idx_admission_lead_activities_lead ON admission_lead_activities(lead_id);
 CREATE INDEX IF NOT EXISTS idx_cms_enquiries_school_status ON cms_public_enquiries(school_id, status);
+

@@ -144,3 +144,4 @@ export async function generateAdmissionAdmitCardPdf(
 
   return doc.pdf.save();
 }
+
